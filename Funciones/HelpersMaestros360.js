@@ -7,6 +7,7 @@ import {
     eliminarFilaGrid360,
     eliminarFilaSiExiste360,
     filtrarPor,
+    minimizarMenu360,
     cerrarPestana360,
     cerrarSesion360,
     ingresarAplicacion
@@ -20,7 +21,7 @@ import { abrirMaestroConfig360 } from './MenuMaestros360.js';
  *  - grid [data-testid="grid..."] con buscador "Buscar..." (los grids están paginados)
  *  - botón Nuevo  #BtnNuevo<Maestro>
  *  - formulario con campos #<id> (TextBox, NumberBox, Lookup, CheckBox) y botón Guardar #<id>_btn
- *  - al guardar aparece un toast .erp-toast[data-type="success"]:
+ *  - al guardar aparece un toast .erp-toast[data-type="success"] (en POS Gourmet no: el formulario solo se cierra):
  *      "Registro almacenado con éxito" (crear) / "Registro actualizado con éxito" (editar)
  *  - acciones de fila por aria-label (Ver | Editar | Eliminar) y confirmación button.swal2-confirm
  *
@@ -41,7 +42,9 @@ const toastExito = texto => Selector('.erp-toast[data-type="success"]').withText
 const toastProblema = Selector('.erp-toast[data-type="error"], .erp-toast[data-type="warning"]').filterVisible();
 const avisoVisible = Selector('.swal2-container:not(.swal2-backdrop-hide) .swal2-popup').filterVisible();
 // Solo opciones visibles: al elegir en varias listas seguidas, la anterior puede seguir en el DOM cerrándose
-const opciones = Selector('.dx-overlay-content').filterVisible().find('.dx-item-content').filterVisible();
+// 25-nov-2026: solo los elementos de la lista (.dx-list-item-content). Con .dx-item-content también entraban los campos
+// del popup de edición, y una opción parcial como "GENERAL" coincidía con otro campo ya lleno (p. ej. Línea en Precios).
+const opciones = Selector('.dx-overlay-content').filterVisible().find('.dx-list-item-content').filterVisible();
 
 const escaparRegex = texto => String(texto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -121,12 +124,24 @@ export async function elegirOpcion(t, opcion) {
     } else {
         candidata = opciones.withText(String(opcion));
     }
-    await t
-        .expect(candidata.with({ timeout: 10000 }).exists).ok(`No apareció la opción "${opcion}" en la lista`)
-        .click(candidata.nth(0));
-    // Se espera a que la lista se cierre para que la siguiente no tome opciones de esta
-    await t.expect(Selector('.dx-overlay-content[aria-label="Dropdown"]').filterVisible().exists)
-        .notOk(`No se cerró la lista después de elegir "${opcion}"`, { timeout: 5000 });
+    const listaAbierta = Selector('.dx-overlay-content[aria-label="Dropdown"]').filterVisible();
+    await t.expect(candidata.with({ timeout: 10000 }).exists).ok(`No apareció la opción "${opcion}" en la lista`);
+    // 23-nov-2026: si la lista todavía está cargando sus datos el clic se pierde y la lista sigue abierta:
+    // se reintenta hasta 3 veces y se espera a que se cierre para que la siguiente lista no tome opciones de esta
+    for (let intento = 0; intento < 3; intento++) {
+        if (intento > 0 && !await candidata.exists) {
+            break;
+        }
+        await t.wait(intento === 0 ? 300 : 1000).click(candidata.nth(0));
+        const inicio = Date.now();
+        while (await listaAbierta.exists && Date.now() - inicio < 3000) {
+            await t.wait(300);
+        }
+        if (!await listaAbierta.exists) {
+            break;
+        }
+    }
+    await t.expect(listaAbierta.exists).notOk(`No se cerró la lista después de elegir "${opcion}"`, { timeout: 5000 });
 }
 
 /** Llena los campos del formulario abierto. */
@@ -176,21 +191,42 @@ export async function llenarCampos(t, campos = []) {
     }
 }
 
-/** Pulsa Guardar y espera el toast de éxito; si no llega, falla mostrando el mensaje de la aplicación. */
+/**
+ * Pulsa Guardar y espera la confirmación. Se da por guardado si aparece el toast/aviso de éxito o,
+ * como en POS Gourmet (que no muestra toast), si el formulario se cierra sin aviso de error.
+ * Si nada de eso pasa, falla mostrando el mensaje de la aplicación.
+ */
 export async function guardarYConfirmar(t, idGuardar, textoExito, accion) {
-    await t.click(Selector(`#${idGuardar}`).filterVisible());
+    const guardar = Selector(`#${idGuardar}`).filterVisible();
+    await t.click(guardar);
 
-    // Terceros confirma con un diálogo "Registro guardado" que pregunta si se quiere llenar la información adicional
+    // Terceros y Establecimientos preguntan con un diálogo si se quiere llenar la información adicional
     const infoAdicional = avisoVisible.withText(/informaci[oó]n adicional/i);
     const exito = Selector('.erp-toast, .swal2-container:not(.swal2-backdrop-hide) .swal2-popup')
         .filterVisible()
         .withText(textoExito);
+    // 25-nov-2026: en POS Gourmet no hay toast de éxito; el formulario simplemente se cierra
+    const formularioCerrado = async () => {
+        if (await guardar.exists || await avisoVisible.exists) {
+            return false;
+        }
+        await t.wait(1000);
+        return !await guardar.exists && !await toastProblema.exists;
+    };
     // Se consulta en ciclo: en Terceros la respuesta llega unos segundos después y `exists` no siempre espera el timeout
     const inicio = Date.now();
-    while (!await exito.exists && !await toastProblema.exists && Date.now() - inicio < 60000) {
+    let guardado = false;
+    while (Date.now() - inicio < 60000) {
+        if (await exito.exists || await infoAdicional.exists || await formularioCerrado()) {
+            guardado = true;
+            break;
+        }
+        if (await toastProblema.exists) {
+            break;
+        }
         await t.wait(500);
     }
-    if (await exito.exists) {
+    if (guardado) {
         const inicioInfo = Date.now();
         while (!await infoAdicional.exists && Date.now() - inicioInfo < 3000) {
             await t.wait(500);
@@ -208,6 +244,22 @@ export async function guardarYConfirmar(t, idGuardar, textoExito, accion) {
         mensaje = await avisoVisible.innerText;
     }
     await t.expect(false).ok(`${accion}: la aplicación no confirmó el guardado. Mensaje: ${mensaje.replace(/\s+/g, ' ')}`);
+}
+
+/**
+ * Busca en el grid y, si la fila no aparece, pulsa "Actualizar" (#BtnRefresh...) y vuelve a buscar.
+ * 25-nov-2026: en POS Gourmet (Cajas, Establecimientos, Ensamble) el grid no se refresca solo al guardar.
+ */
+export async function buscarConRefresco360(t, gridId, buscar, textoFila = buscar) {
+    await buscarEnGrid360(t, gridId, buscar);
+    if (await filaGrid360(gridId, textoFila).with({ timeout: 5000 }).exists) {
+        return;
+    }
+    const actualizar = Selector('[id^="BtnRefresh"]').filterVisible();
+    if (await actualizar.exists) {
+        await t.click(actualizar.nth(0)).wait(2000);
+        await buscarEnGrid360(t, gridId, buscar);
+    }
 }
 
 /**
@@ -252,13 +304,14 @@ export async function ejecutarCrudMaestro(t, config, m) {
     await ingresarAplicacion(t, config);
     // Despliega el "Ver más" de la tarjeta según el módulo del usuario (config.modulo): ver MenuMaestros360.js
     await abrirMaestroConfig360(t, config, m.maestro, m.grupo);
+    await minimizarMenu360(t);
     await eliminarFilaSiExiste360(t, m.grid, m.codigo);
 
     // Crear
     await nuevoRegistroGrid360(t, m.grid);
     await llenarCampos(t, [{ id: m.campoCodigo, valor: m.codigo }, ...(m.crear || [])]);
     await guardarYConfirmar(t, m.guardar, CREADO, `Crear ${m.maestro} ${m.codigo}`);
-    await buscarEnGrid360(t, m.grid, m.codigo);
+    await buscarConRefresco360(t, m.grid, m.codigo);
     await t
         .expect(filaGrid360(m.grid, m.codigo).with({ timeout: 15000 }).exists)
         .ok(`No se encontró ${m.codigo} en ${m.maestro} después de crearlo`);
@@ -273,7 +326,7 @@ export async function ejecutarCrudMaestro(t, config, m) {
     } else {
         await guardarYConfirmar(t, m.guardar, ACTUALIZADO, `Editar ${m.maestro} ${m.codigo}`);
     }
-    await buscarEnGrid360(t, m.grid, m.codigo);
+    await buscarConRefresco360(t, m.grid, m.codigo, m.validarEditado !== undefined ? m.validarEditado : m.codigo);
     if (m.validarEditado !== undefined) {
         await t
             .expect(filaGrid360(m.grid, m.validarEditado).with({ timeout: 15000 }).exists)

@@ -17,7 +17,9 @@ const MAESTRO = {
         { id: 'txtBancos_Tipo', tipo: 'lookup', opcion: 'Ahorros' },
         { id: 'txtBancos_NroCuenta', valor: '24006124298' },
         { id: 'txtMaestroBancos_EntidadFin', tipo: 'lookup', filtro: '07', opcion: '07 - BANCOLOMBIA' },
-        { id: 'txtBancos_Formato', tipo: 'lookup', opcion: 'BancolombiaSAP' }
+        { id: 'txtBancos_Formato', tipo: 'lookup', opcion: 'BancolombiaSAP' },
+        { id: 'txtBancos_Oficina', valor: 'OficinaQA' },
+        { id: 'txtBancos_Identificacion', valor: '900123456' }
     ],
     editar: [
         { id: 'txtBancos_Descripcion', valor: 'minuevadescripcion' }
@@ -25,7 +27,7 @@ const MAESTRO = {
     validarEditado: 'minuevadescripcion'
 };
 
-fixture `Prueba Banco - Test Hgi360`
+fixture `Prueba Banco - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -34,6 +36,6 @@ fixture `Prueba Banco - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba Banco CRUD hgi360 test - Test Hgi360', async t => {
+test('Prueba Banco CRUD hgi360 test - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });

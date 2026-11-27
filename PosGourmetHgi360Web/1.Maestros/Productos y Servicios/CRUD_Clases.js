@@ -14,7 +14,10 @@ const MAESTRO = {
     crear: [
         { id: 'txtClase_Descripcion', valor: 'MiDescripcionClase' },
         { id: 'txtClases_IntTipo', tipo: 'lookup', opcion: 'Productos' },
-        { id: 'txtClases_StrConcepto', tipo: 'lookup', filtro: 'GENERAL', opcion: '0 - GENERAL' }
+        { id: 'txtClases_StrConcepto', tipo: 'lookup', filtro: 'GENERAL', opcion: '0 - GENERAL' },
+        { id: 'txtMaestroClases_Cuenta', tipo: 'lookup', opcion: '0 - Cuenta Inicial' },
+        { id: 'txtMaestroClases_Banco', tipo: 'lookup', opcion: '0 - GENERAL' },
+        { id: 'txtMaestroClases_BancoTCredito', tipo: 'lookup', opcion: '0 - GENERAL' }
     ],
     editar: [
         { id: 'txtClase_Descripcion', valor: 'MiNuevaDescripciónClase' }
@@ -22,7 +25,7 @@ const MAESTRO = {
     validarEditado: 'MiNuevaDescripciónClase'
 };
 
-fixture `Prueba Clases - Test Hgi360`
+fixture `Prueba Clases - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -31,6 +34,6 @@ fixture `Prueba Clases - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba Clases Completo Test Hgi360 - Test Hgi360', async t => {
+test('Prueba Clases Completo Test Hgi360 - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });

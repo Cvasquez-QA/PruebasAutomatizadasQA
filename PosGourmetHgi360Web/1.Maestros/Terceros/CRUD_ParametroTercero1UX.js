@@ -6,7 +6,7 @@ import { testGourmetConfig } from '../../../ParametrosPruebas/ParametrosPruebas.
 // está en Funciones/HelpersMaestros360.js.
 // El nombre del menú (PT11) es el configurado en Herramientas > Parámetros > Parámetros.
 const MAESTRO = {
-    maestro: 'PT11',
+    maestro: 'TerParQA2', // nombre del parámetro de tercero 1 en el menú de POS Gourmet
     grupo: 'terceros',
     grid: 'gridTerParametro1',
     guardar: 'BtnGuardarTerParametro1_btn',
@@ -21,7 +21,7 @@ const MAESTRO = {
     validarEditado: 'MINUEVADESCRIPCION'
 };
 
-fixture `CRUD_ParametroTercero1UX - Test Hgi360`
+fixture `CRUD_ParametroTercero1UX - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -30,6 +30,6 @@ fixture `CRUD_ParametroTercero1UX - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba PARAMETRO TERCERO 1 testerp CRUD - Test Hgi360', async t => {
+test('Prueba PARAMETRO TERCERO 1 testerp CRUD - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });

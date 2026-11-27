@@ -23,7 +23,7 @@ const MAESTRO = {
     validarEditado: 'minuevadescripcion'
 };
 
-fixture `Prueba Tarifas de IVA - Test Hgi360`
+fixture `Prueba Tarifas de IVA - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -32,6 +32,6 @@ fixture `Prueba Tarifas de IVA - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba Tarifas de IVA CRUD Test Hgi360 - Test Hgi360', async t => {
+test('Prueba Tarifas de IVA CRUD Test Hgi360 - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });

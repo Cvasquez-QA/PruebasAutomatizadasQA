@@ -13,15 +13,22 @@ const MAESTRO = {
     codigo: 'QATT1',
     crear: [
         { id: 'txtTipoTerceros_Descripcion', valor: 'descTipoTercero' },
-        { id: 'txtTiposTerceros_IntPrecio', tipo: 'lookup', opcion: '1 - Precio 1' }
+        { id: 'txtTiposTerceros_IntPrecio', tipo: 'lookup', opcion: '1 - Precio 1' },
+        { id: 'chkTiposTerceros_NoBloqueaxCupo', tipo: 'check' },
+        // Agrupación solo se habilita con Valor Unitario "Por Rango"
+        { id: 'rgTiposTerceros_ModoValor', tipo: 'radio', opcion: 'Por Rango' },
+        { id: 'chkTiposTerceros_Agrupa', tipo: 'check' },
+        { id: 'txtTiposTerceros_CantidadMinima', valor: '5' },
+        { id: 'txtTiposTerceros_ValorMinimo', valor: '1000' }
     ],
     editar: [
-        { id: 'txtTipoTerceros_Descripcion', valor: 'NuevaDescripciónTipoTerceros' }
+        { id: 'txtTipoTerceros_Descripcion', valor: 'NuevaDescripciónTipoTerceros' },
+        { id: 'rgTiposTerceros_ModoValor', tipo: 'radio', opcion: 'Por Lista' }
     ],
     validarEditado: 'NuevaDescripciónTipoTerceros'
 };
 
-fixture `Prueba Tipo Terceros - Test Hgi360`
+fixture `Prueba Tipo Terceros - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -30,6 +37,6 @@ fixture `Prueba Tipo Terceros - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba Tipo Tercero Test Hgi360 - Test Hgi360', async t => {
+test('Prueba Tipo Tercero Test Hgi360 - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });

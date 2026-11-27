@@ -34,7 +34,7 @@ const MAESTRO = {
     validarEditado: 'MINUEVADESCRIPCION'
 };
 
-fixture `Prueba Productos - Test Hgi360`
+fixture `Prueba Productos - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -43,6 +43,6 @@ fixture `Prueba Productos - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba CRUD Productos Test Hgi360 - Test Hgi360', async t => {
+test('Prueba CRUD Productos Test Hgi360 - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });

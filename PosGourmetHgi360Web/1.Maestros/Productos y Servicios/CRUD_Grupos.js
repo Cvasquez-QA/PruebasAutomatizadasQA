@@ -16,7 +16,8 @@ const MAESTRO = {
         { id: 'txtGrupo_Producto', tipo: 'lookup', filtro: 'GENERAL', opcion: '0 - GENERAL' },
         { id: 'txtGrupo_TipoGrupo', valor: '2' },
         { id: 'txtGrupo_StrConcepto', tipo: 'lookup', filtro: 'GENERAL', opcion: '0 - GENERAL' },
-        { id: 'txtGrupo_IntPrioridad', valor: '10' }
+        { id: 'txtGrupo_IntPrioridad', valor: '10' },
+        { id: 'txtGrupo_Imagen', tipo: 'imagen', archivo: '_uploads_/ImagenQA.png', vistaPrevia: '#PnlImagenGrupo img' }
     ],
     editar: [
         { id: 'txtGrupo_Descripcion', valor: 'MiNuevaDescripciónGrupo' }
@@ -24,7 +25,7 @@ const MAESTRO = {
     validarEditado: 'MiNuevaDescripciónGrupo'
 };
 
-fixture `Prueba Grupos - Test Hgi360`
+fixture `Prueba Grupos - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -33,6 +34,6 @@ fixture `Prueba Grupos - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba CRUD Grupos Test Hgi360 - Test Hgi360', async t => {
+test('Prueba CRUD Grupos Test Hgi360 - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });

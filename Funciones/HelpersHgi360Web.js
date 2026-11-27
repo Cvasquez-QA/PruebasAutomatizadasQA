@@ -137,11 +137,26 @@ export const accionFilaGrid360 = async (t, gridId, texto, accion) => {
 
 /** Elimina la fila indicada y valida que desaparezca. */
 export const eliminarFilaGrid360 = async (t, gridId, texto) => {
+    const toastError = Selector('.erp-toast[data-type="error"], .erp-toast[data-type="warning"]').filterVisible();
+    const toastOk = Selector('.erp-toast[data-type="success"]').withText(/eliminad/i).filterVisible();
+    const buscador = selectorGrid(gridId).find('.dx-datagrid-search-panel .dx-texteditor-input');
+
     await accionFilaGrid360(t, gridId, texto, 'Eliminar');
+    await t.click(btnConfirmarDialogo.with({ timeout: 10000 }));
+
+    // Si la app rechaza el borrado, falla con el mensaje del toast
+    if (await toastError.with({ timeout: 2000 }).exists) {
+        const mensaje = (await toastError.innerText).replace(/\s+/g, ' ').trim();
+        await t.expect(false).ok(`No se pudo eliminar "${texto}" en ${gridId}: ${mensaje}`);
+    }
+    // El grid filtrado a veces sigue mostrando la fila hasta que se vuelve a buscar (p. ej. Terceros)
+    await toastOk.with({ timeout: 8000 }).exists;
+    if (await buscador.exists) {
+        await buscarEnGrid360(t, gridId, texto);
+    }
     await t
-        .click(btnConfirmarDialogo.with({ timeout: 10000 }))
-        .expect(filaGrid360(gridId, texto).with({ timeout: 15000 }).exists)
-        .notOk(`La fila "${texto}" sigue en ${gridId} después de eliminarla`);
+        .expect(filaGrid360(gridId, texto).exists)
+        .notOk(`La fila "${texto}" sigue en ${gridId} después de eliminarla`, { timeout: 15000 });
 };
 
 /** Busca el registro en el grid y lo elimina solo si existe. */
@@ -401,6 +416,17 @@ export const parseValorNumerico = async selector => {
         return castearValorEntero(valor);
     }
     return castearValorEntero(await elemento.innerText);
+};
+
+/** Minimiza el menú lateral (botón "Minimizar menú"). Si ya está minimizado, no hace nada. */
+export const minimizarMenu360 = async t => {
+    const btn = Selector('button.erp-sidebar-collapse-btn')
+        .withAttribute('aria-label', 'Minimizar menú')
+        .filterVisible();
+    await t.switchToMainWindow();
+    if (await btn.exists) {
+        await t.click(btn);
+    }
 };
 
 export const cerrarPestana360 = async t => {

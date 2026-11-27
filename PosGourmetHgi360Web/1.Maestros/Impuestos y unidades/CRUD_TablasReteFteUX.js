@@ -28,7 +28,7 @@ const MAESTRO = {
     validarEditado: 'NuevaDescripciónReteFuente'
 };
 
-fixture `Prueba Tablas de Rte Fnte - Test Hgi360`
+fixture `Prueba Tablas de Rte Fnte - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -37,6 +37,6 @@ fixture `Prueba Tablas de Rte Fnte - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba Rte Fnte CRUD Test Hgi360 - Test Hgi360', async t => {
+test('Prueba Rte Fnte CRUD Test Hgi360 - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });

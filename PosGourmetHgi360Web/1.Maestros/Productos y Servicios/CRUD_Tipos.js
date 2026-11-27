@@ -12,7 +12,8 @@ const MAESTRO = {
     campoCodigo: 'txtIdTipo',
     codigo: 'QATIP1',
     crear: [
-        { id: 'txtTipo_Descripcion', valor: 'MiDescripcionTipo' }
+        { id: 'txtTipo_Descripcion', valor: 'MiDescripcionTipo' },
+        { id: 'txtMaestroTipo_ConceptoAux', tipo: 'lookup', opcion: '0 - GENERAL' }
     ],
     editar: [
         { id: 'txtTipo_Descripcion', valor: 'minuevadescripcion' },
@@ -21,7 +22,7 @@ const MAESTRO = {
     validarEditado: 'minuevadescripcion'
 };
 
-fixture `Prueba Tipos - Test Hgi360`
+fixture `Prueba Tipos - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -30,6 +31,6 @@ fixture `Prueba Tipos - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba CRUD Tipos Test Hgi360 - Test Hgi360', async t => {
+test('Prueba CRUD Tipos Test Hgi360 - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });

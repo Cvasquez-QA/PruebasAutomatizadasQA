@@ -20,7 +20,7 @@ const MAESTRO = {
     validarEditado: 'NuevaDescripcionZona'
 };
 
-fixture `Prueba Zonas - Test Hgi360`
+fixture `Prueba Zonas - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -29,6 +29,6 @@ fixture `Prueba Zonas - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba Zonas Test Hgi360 CRUD - Test Hgi360', async t => {
+test('Prueba Zonas Test Hgi360 CRUD - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });

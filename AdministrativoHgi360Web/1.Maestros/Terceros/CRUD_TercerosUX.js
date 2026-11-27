@@ -13,7 +13,6 @@ import {
     eliminarFilaGrid360,
     escribirCampoPopup360,
     filaGrid360,
-    guardarPopup360,
     popupEdicion360
 } from '../../../Funciones/HelpersHgi360Web.js';
 import { testAdminConfig } from '../../../ParametrosPruebas/ParametrosPruebas.js';
@@ -44,7 +43,7 @@ const pestana = id => ({ id, tipo: 'pestana' });
 const GENERAL = [
     pestana('tabs_tercero_General'),
     { id: 'txtTercero_Tipo_Id', tipo: 'lookup', opcion: 'CC - Cedula de Ciudadania' },
-    { id: 'txtTercero_Tipo_Persona', tipo: 'lookup', opcion: '1 - Natural' },
+    { id: 'txtTercero_Tipo_Persona', tipo: 'lookup', opcion: 'Natural' },
     { id: 'txtTercero_PApellido', valor: 'PruebaQA' },
     { id: 'txtTercero_SApellido', valor: 'Automatica' },
     { id: 'txtTercero_PNombre', valor: 'Tercero' },
@@ -60,11 +59,11 @@ const GENERAL = [
     { id: 'txtTercero_Web', valor: 'www.terceroqa.com' },
     { id: 'txtTercero_TipoTercero', tipo: 'lookup', opcion: '2 - Clientes' },
     { id: 'txtTercero_Direccion', valor: 'Calle 1 QA' },
-    { id: 'txtTercero_Ciudad', tipo: 'lookup', opcion: '01 - MEDELLIN' },
-    { id: 'txtTercero_Sector', tipo: 'lookup', opcion: '01 - INDUSTRIAL' },
-    { id: 'txtTercero_Sucursal', tipo: 'lookup', opcion: '01 - MEDELLIN' },
-    { id: 'txtTercero_Barrio', tipo: 'lookup', opcion: '0 - GENERAL' },
-    { id: 'txtTercero_Vendedor', tipo: 'lookup', opcion: '0 - GENERAL' },
+    { id: 'txtTercero_Ciudad', tipo: 'lookup', opcion: 'MEDELLIN' },
+    { id: 'txtTercero_Sector', tipo: 'lookup', opcion: 'INDUSTRIAL' },
+    { id: 'txtTercero_Sucursal', tipo: 'lookup', opcion: 'MEDELLIN' },
+    { id: 'txtTercero_Barrio', tipo: 'lookup', opcion: '0' },
+    { id: 'txtTercero_Vendedor', tipo: 'lookup', opcion: '0' },
     { id: 'txtTercero_LineaNegocio', valor: 'Linea QA' },
     { id: 'txtTercero_CodigoPostalDIAN', tipo: 'lookup', opcion: '050001' },
     { id: 'txtTercero_Direccion2', valor: 'Carrera 2 QA' },
@@ -102,15 +101,15 @@ const TRIBUTARIA = [
     { id: 'txtTercero_NoManejaBaseReteFte', tipo: 'check' },
     { id: 'txtTercero_ContratoEstabilidadJuridica', tipo: 'check' },
     { id: 'txtTercero_ImpuestoSaludable', tipo: 'check' },
-    { id: 'txtTercero_TipoContrato', tipo: 'lookup', opcion: '0 - Ninguno' }
+    { id: 'txtTercero_TipoContrato', tipo: 'lookup', opcion: '0' }
 ];
 
 const PARAMETROS = [
     pestana('tabs_tercero_Parametros'),
     { id: 'txtTercero_Cuenta', valor: '123456789' },
-    { id: 'txtTipo', tipo: 'lookup', opcion: '2 - Ahorros' },
-    { id: 'txtTercero_Entidad', tipo: 'lookup', opcion: '02 - BANCOLOMBIA' },
-    { id: 'txtTercero_CiudadBanco', tipo: 'lookup', opcion: '01 - MEDELLIN' },
+    { id: 'txtTipo', tipo: 'lookup', opcion: 'Ahorros' },
+    { id: 'txtTercero_Entidad', tipo: 'lookup', opcion: 'BANCOLOMBIA' },
+    { id: 'txtTercero_CiudadBanco', tipo: 'lookup', opcion: 'MEDELLIN' },
     { id: 'txtTercero_CodigoBanco', valor: '07' },
     { id: 'TxtTerceros_Observaciones', valor: 'Observacion tercero QA', tipo: 'area' },
     { id: 'TxtTerceros_StrDato0', valor: 'Dato0 QA' },
@@ -226,20 +225,75 @@ const nuevoEnGrid = async (t, grid) => {
     await t.expect(popupEdicion360.with({ timeout: 5000 }).exists).ok(`No se abrió el popup de ${grid}`);
 };
 
-const editarEnGrid = async (t, grid, texto) => {
-    await esperarCarga(t);
-    await accionFilaGrid360(t, grid, texto, 'Editar');
-    await t.expect(popupEdicion360.with({ timeout: 10000 }).exists).ok(`No se abrió el popup para editar "${texto}" en ${grid}`);
+/**
+ * Abre la edición de la fila y espera a que el popup muestre los datos del registro (listo: selector que debe
+ * existir cuando ya cargó). Si se cambia un campo antes, la carga lo sobrescribe, "Guardar" queda deshabilitado
+ * y el popup no se cierra (23-nov-2026).
+ */
+const editarEnGrid = async (t, grid, texto, listo = null) => {
+    // 24-nov-2026: si el clic en "Editar" cae mientras el grid se recarga no abre nada: se reintenta
+    for (let intento = 0; intento < 3 && !await popupEdicion360.exists; intento++) {
+        await esperarCarga(t);
+        await accionFilaGrid360(t, grid, texto, 'Editar');
+        await popupEdicion360.with({ timeout: 5000 }).exists;
+    }
+    await t.expect(popupEdicion360.with({ timeout: 5000 }).exists).ok(`No se abrió el popup para editar "${texto}" en ${grid}`);
+    if (listo) {
+        await t.expect(listo.with({ timeout: 15000 }).exists).ok(`El popup de ${grid} no cargó los datos de "${texto}"`);
+    }
+    await t.wait(1000);
 };
 
+const enLookup = (campo, texto) => lookupPopup(campo).withText(texto);
+const enInput = (campo, valor) => popupEdicion360.find(`input[id$="_${campo}"]`)
+    // El filtro corre en el navegador: "valorBuscado" llega como dependencia del Selector
+    .filter(nodo => nodo.value.indexOf(valorBuscado) !== -1, { valorBuscado: String(valor) });
+
+/**
+ * Guardar del popup: espera a que el cambio quede aplicado, pulsa Guardar y, si el popup sigue abierto con el botón
+ * habilitado, lo vuelve a pulsar (a veces el primer clic no hace nada). Falla con el mensaje de la aplicación.
+ */
+const guardarPopupSeguro = async t => {
+    const guardar = popupEdicion360.find('.dx-button[aria-label="Guardar"]');
+    await esperarSinAvisos(t);
+    await t.wait(1500);
+    for (let intento = 0; intento < 3 && await popupEdicion360.exists; intento++) {
+        if (await guardar.hasClass('dx-state-disabled')) {
+            break;
+        }
+        await t.click(guardar);
+        const inicio = Date.now();
+        while (await popupEdicion360.exists && Date.now() - inicio < 8000) {
+            await t.wait(400);
+        }
+    }
+    if (await popupEdicion360.exists) {
+        const deshabilitado = await guardar.hasClass('dx-state-disabled');
+        const error = Selector('.erp-toast[data-type="error"], .erp-toast[data-type="warning"]').filterVisible();
+        const mensaje = await error.exists ? await error.innerText : (deshabilitado ? 'Guardar quedó deshabilitado (la app no detectó cambios)' : 'sin mensaje');
+        await t.expect(false).ok(`El popup no se cerró al guardar. ${mensaje.replace(/\s+/g, ' ')}`);
+    }
+};
+
+/**
+ * Elige la opción en un lookup del popup y verifica que quedó en el campo. Si no quedó (p. ej. Grupo en Precios,
+ * cuya lista se recarga al cambiar Línea), lo vuelve a intentar (24-nov-2026).
+ */
 const elegirEnPopup = async (t, campo, opcion) => {
-    await t.click(lookupPopup(campo));
-    await elegirOpcion(t, opcion);
+    const campoSel = lookupPopup(campo);
+    const quedo = campoSel.withText(opcion instanceof RegExp ? opcion : String(opcion));
+    for (let intento = 0; intento < 3; intento++) {
+        await t.wait(intento === 0 ? 500 : 1500).click(campoSel);
+        await elegirOpcion(t, opcion);
+        if (await quedo.with({ timeout: 3000 }).exists) {
+            return;
+        }
+    }
+    await t.expect(quedo.exists).ok(`No quedó "${opcion}" en el campo ${campo} del popup`);
 };
 
 const guardarEnGrid = async (t, grid, texto) => {
-    await esperarSinAvisos(t);
-    await guardarPopup360(t);
+    await guardarPopupSeguro(t);
     await esperarCarga(t);
     await t.expect(filaGrid360(grid, texto).with({ timeout: 15000 }).exists)
         .ok(`No se ve "${texto}" en ${grid} después de guardar`);
@@ -320,10 +374,10 @@ async function crearRegistrosGrids(t) {
     // Precios
     await abrirPestana(t, 'tabs_tercero_Precios');
     await nuevoEnGrid(t, GRID.precios);
-    await elegirEnPopup(t, 'StrLinea', '* - Todos');
-    await elegirEnPopup(t, 'StrGrupo', '* - Todos');
-    await elegirEnPopup(t, 'StrProducto', '1 - PR BALANZA');
-    await elegirEnPopup(t, 'StrVinculado', '0 - Dependencia');
+    await elegirEnPopup(t, 'StrLinea', 'GENERAL');
+    await elegirEnPopup(t, 'StrGrupo', 'GENERAL');
+    await elegirEnPopup(t, 'StrProducto', '1');
+    await elegirEnPopup(t, 'StrVinculado', '0');
     await escribirCampoPopup360(t, 'IntPrecio', '5000');
     await escribirCampoPopup360(t, 'IntLista', '1');
     await guardarEnGrid(t, GRID.precios, PRECIO_EN_GRID);
@@ -355,12 +409,12 @@ async function crearRegistrosGrids(t) {
 async function editarYEliminarRegistrosGrids(t) {
     // Información Tributaria
     await abrirPestana(t, 'tabs_tercero_Tributaria');
-    await editarEnGrid(t, GRID.responsabilidades, RESPONSABILIDAD);
+    await editarEnGrid(t, GRID.responsabilidades, RESPONSABILIDAD, enLookup('StrResponsabilidad', RESPONSABILIDAD));
     await elegirEnPopup(t, 'StrResponsabilidad', RESPONSABILIDAD_EDIT);
     await guardarEnGrid(t, GRID.responsabilidades, RESPONSABILIDAD_EDIT);
     await eliminarEnGrid(t, GRID.responsabilidades, RESPONSABILIDAD_EDIT);
 
-    await editarEnGrid(t, GRID.actividades, ACTIVIDAD);
+    await editarEnGrid(t, GRID.actividades, ACTIVIDAD, enLookup('StrActividad', '0111 - '));
     await elegirEnPopup(t, 'StrActividad', ACTIVIDAD_EDIT);
     await guardarEnGrid(t, GRID.actividades, ACTIVIDAD_EDIT);
     await eliminarEnGrid(t, GRID.actividades, ACTIVIDAD_EDIT);
@@ -372,42 +426,41 @@ async function editarYEliminarRegistrosGrids(t) {
     await esperarCarga(t);
 
     // El cargo es la llave del registro: en edición queda bloqueado, se valida y se cierra sin cambios
-    await editarEnGrid(t, GRID.cargos, CARGO);
-    await t.expect(lookupPopup('StrCargo').withText(CARGO).exists).ok('El popup del cargo no muestra el cargo');
+    await editarEnGrid(t, GRID.cargos, CARGO, enLookup('StrCargo', CARGO));
     await cerrarPopup360(t);
     await eliminarEnGrid(t, GRID.cargos, CARGO);
 
-    await editarEnGrid(t, GRID.referencias, REFERENCIA);
+    await editarEnGrid(t, GRID.referencias, REFERENCIA, enLookup('StrReferencia', REFERENCIA));
     await escribirCampoPopup360(t, 'IntChequeo1', '2');
-    await esperarSinAvisos(t);
-    await guardarPopup360(t);
+    await guardarPopupSeguro(t);
+    await esperarCarga(t);
     await t.expect(celda(GRID.referencias, REFERENCIA, '2').with({ timeout: 15000 }).exists)
         .ok('No se ve el Cap editado en las referencias del contacto');
     await eliminarEnGrid(t, GRID.referencias, REFERENCIA);
 
-    await editarEnGrid(t, GRID.contactos, CONTACTO);
+    await editarEnGrid(t, GRID.contactos, CONTACTO, enInput('StrIdContacto', CONTACTO));
     await escribirCampoPopup360(t, 'StrNombres', CONTACTO_NOMBRE_EDIT);
-    await esperarSinAvisos(t);
-    await guardarPopup360(t);
+    await guardarPopupSeguro(t);
+    await esperarCarga(t);
     await t.expect(celda(GRID.contactos, CONTACTO, CONTACTO_NOMBRE_EDIT).with({ timeout: 15000 }).exists)
         .ok('No se ve el nombre editado del contacto');
     await eliminarEnGrid(t, GRID.contactos, CONTACTO);
 
     // Precios (línea, grupo y producto quedan bloqueados en edición)
     await abrirPestana(t, 'tabs_tercero_Precios');
-    await editarEnGrid(t, GRID.precios, PRECIO_EN_GRID);
+    await editarEnGrid(t, GRID.precios, PRECIO_EN_GRID, enInput('IntPrecio', '5.000'));
     await escribirCampoPopup360(t, 'IntPrecio', '6000');
     await guardarEnGrid(t, GRID.precios, PRECIO_EDIT_EN_GRID);
     await eliminarEnGrid(t, GRID.precios, PRECIO_EDIT_EN_GRID);
 
     // Otros
     await abrirPestana(t, 'tabs_tercero_Otros');
-    await editarEnGrid(t, GRID.vinculados, VINCULADO);
+    await editarEnGrid(t, GRID.vinculados, VINCULADO, enInput('StrNombre', VINCULADO));
     await escribirCampoPopup360(t, 'StrNombre', VINCULADO_EDIT);
     await guardarEnGrid(t, GRID.vinculados, VINCULADO_EDIT);
     await eliminarEnGrid(t, GRID.vinculados, VINCULADO_EDIT);
 
-    await editarEnGrid(t, GRID.telefonos, TELEFONO);
+    await editarEnGrid(t, GRID.telefonos, TELEFONO, enInput('StrTelefono', TELEFONO));
     await escribirCampoPopup360(t, 'StrTelefono', TELEFONO_EDIT);
     await guardarEnGrid(t, GRID.telefonos, TELEFONO_EDIT);
     await eliminarEnGrid(t, GRID.telefonos, TELEFONO_EDIT);

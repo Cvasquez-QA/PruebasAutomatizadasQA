@@ -22,7 +22,7 @@ const MAESTRO = {
     validarEditado: 'MINUEVADESC'
 };
 
-fixture `Prueba Tarifa AUT. RETENCION - Test Hgi360`
+fixture `Prueba Tarifa AUT. RETENCION - Test Hgi360 Gourmet`
     .page(testGourmetConfig.pagina)
     .beforeEach(async t => {
         await prepararNavegador360(t, testGourmetConfig.pagina);
@@ -31,6 +31,6 @@ fixture `Prueba Tarifa AUT. RETENCION - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba Tarifa AUT. RETENCIÓN Test Hgi360 - Test Hgi360', async t => {
+test('Prueba Tarifa AUT. RETENCIÓN Test Hgi360 - Test Hgi360 Gourmet', async t => {
     await ejecutarCrudMaestro(t, testGourmetConfig, MAESTRO);
 });
