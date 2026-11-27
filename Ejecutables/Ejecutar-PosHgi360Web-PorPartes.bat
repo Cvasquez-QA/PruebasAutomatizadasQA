@@ -20,7 +20,7 @@ set TC_DOCS=--concurrency 1 --test-execution-timeout 600000 --assertion-timeout 
 
 set MODULO=PosHgi360Web
 set BASE_REP=Reportes\Hgi360\PosWeb
-set BASE_SRC=PosHgi360Web
+set BASE_SRC=Hgi360Enterprise/PosWeb
 set TOTAL=20
 set LOG=%BASE_REP%\ejecucion_%FECHA%.log
 

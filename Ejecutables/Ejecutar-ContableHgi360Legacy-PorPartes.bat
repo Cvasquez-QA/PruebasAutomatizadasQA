@@ -20,7 +20,7 @@ REM Documentos / movimientos / FE: assertion un poco mas holgado
 set TC_DOCS=--concurrency 1 --test-execution-timeout 600000 --assertion-timeout 15000 --selector-timeout 5000 --page-load-timeout 5000 --browser-init-timeout 30000 --ajax-request-timeout 5000 %TC_FILTRO%
 
 set BASE_REP=Reportes/Hgi360/ContableLegacy
-set BASE_SRC=ContableHgi360Legacy
+set BASE_SRC=Hgi360Legacy/ContableHgi360Legacy
 set LOG=%BASE_REP%/ejecucion_%FECHA%.log
 
 if not exist "%BASE_REP%" mkdir "%BASE_REP%"

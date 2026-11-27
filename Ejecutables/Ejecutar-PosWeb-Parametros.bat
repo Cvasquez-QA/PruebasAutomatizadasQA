@@ -4,7 +4,7 @@ cd /d "%~dp0.."
 set OUT=Reportes\Hgi360\PosWeb\Parametros
 if not exist "%OUT%" mkdir "%OUT%"
 if exist "%OUT%\_FIN.txt" del "%OUT%\_FIN.txt"
-set DIR=PosHgi360Web\4.Herramientas\Administracion\Parametros
+set DIR=Hgi360Enterprise\PosWeb\4.Herramientas\Administracion\Parametros
 echo Inicio %DATE% %TIME% > "%OUT%\_RESUMEN.txt"
 for %%F in ("%DIR%\*.js") do call :correr "%%~nF"
 echo Fin %DATE% %TIME% >> "%OUT%\_RESUMEN.txt"

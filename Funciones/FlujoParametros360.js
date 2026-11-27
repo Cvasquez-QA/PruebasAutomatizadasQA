@@ -18,9 +18,12 @@ export const despuesDeCadaParametros = async t => {
     await limpiarCache360(t);
 };
 
-/** Ingresa, abre Parámetros, ejecuta el cuerpo y siempre sale de edición, cierra la pestaña y la sesión. */
-export async function conParametros360(t, cuerpo) {
-    await ingresarAplicacion(t, CONFIG_PARAMETROS);
+/**
+ * Ingresa, abre Parámetros, ejecuta el cuerpo y siempre sale de edición, cierra la pestaña y la sesión.
+ * config (opcional): empresa/usuario a usar; por defecto CONFIG_PARAMETROS (p. ej. Hgi360Standard pasa testAdmin8901Config).
+ */
+export async function conParametros360(t, cuerpo, config = CONFIG_PARAMETROS) {
+    await ingresarAplicacion(t, config);
     await abrirParametros360(t);
     let fallo = null;
     try {

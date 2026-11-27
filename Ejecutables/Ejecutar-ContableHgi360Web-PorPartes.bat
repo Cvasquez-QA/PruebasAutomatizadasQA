@@ -21,7 +21,7 @@ set TC_DOCS=--concurrency 1 --test-execution-timeout 600000 --assertion-timeout 
 
 set MODULO=ContableHgi360Web
 set BASE_REP=Reportes\Hgi360\ContableWeb
-set BASE_SRC=ContableHgi360Web
+set BASE_SRC=Hgi360Enterprise/ContableWeb
 set TOTAL=18
 set LOG=%BASE_REP%\ejecucion_%FECHA%.log
 

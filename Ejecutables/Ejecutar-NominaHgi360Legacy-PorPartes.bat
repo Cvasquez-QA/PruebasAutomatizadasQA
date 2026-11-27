@@ -20,7 +20,7 @@ REM Novedades / liquidacion: assertion un poco mas holgado
 set TC_DOCS=--concurrency 1 --test-execution-timeout 600000 --assertion-timeout 15000 --selector-timeout 5000 --page-load-timeout 5000 --browser-init-timeout 30000 --ajax-request-timeout 5000 %TC_FILTRO%
 
 set BASE_REP=Reportes/Hgi360/NominaLegacy
-set BASE_SRC=NominaHgi360Legacy
+set BASE_SRC=Hgi360Legacy/NominaHgi360Legacy
 set LOG=%BASE_REP%/ejecucion_%FECHA%.log
 
 if not exist "%BASE_REP%" mkdir "%BASE_REP%"

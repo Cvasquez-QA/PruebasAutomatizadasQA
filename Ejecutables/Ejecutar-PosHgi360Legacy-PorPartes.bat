@@ -15,7 +15,7 @@ set TC_OPTS=--concurrency 1 --test-execution-timeout 300000 --assertion-timeout 
 set TC_DOCS=--concurrency 1 --test-execution-timeout 600000 --assertion-timeout 15000 --selector-timeout 5000 --page-load-timeout 5000 --browser-init-timeout 30000 --ajax-request-timeout 5000 %TC_FILTRO%
 
 set BASE_REP=Reportes/Hgi360/PosLegacy
-set BASE_SRC=PosHgi360Legacy
+set BASE_SRC=Hgi360Legacy/PosHgi360Legacy
 set LOG=%BASE_REP%/ejecucion_%FECHA%.log
 
 if not exist "%BASE_REP%" mkdir "%BASE_REP%"

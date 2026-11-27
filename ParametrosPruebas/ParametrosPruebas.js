@@ -299,6 +299,23 @@ export const testAdminConfig = {
     docFacturaE: '990053000'
 };
 
+
+export const testAdmin8901Config = {
+    pagina: 'https://test.hgi360.com',
+    modulo: 'Contable',
+    empresa: '8901',
+    usuario: 'AutAdmin',
+    clave: 'Calidad2026*',
+    idEmpleado: '111111113',
+    nombEmpleado: 'Camilo',
+    apellido1Empleado: 'Prueba 1',
+    apellido2Empleado: 'QA',
+    nombreEmpleado: 'Prueba 1 QA Camilo',
+    fecha: '2026-01-28',
+    docFacturaE: '990053000'
+};
+
+
 export const testCRMConfig = {
     pagina: 'https://test.hgi360.com',
     modulo: 'CRM',
@@ -342,7 +359,7 @@ export const testContable8901Config = {
     nombreEmpleado: 'Prueba 1 QA Camilo',
     fecha: '2026-01-28',
     docFacturaE: '990053000'
-}; // antes en TestErpContable8901.js
+};
 
 export const testGourmetConfig = {
     pagina: 'https://test.hgi360.com',

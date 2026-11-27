@@ -19,7 +19,7 @@ set TC_DOCS=--concurrency 1 --test-execution-timeout 600000 --assertion-timeout 
 
 set MODULO=NominaHgi360Web
 set BASE_REP=Reportes\Hgi360\NominaWeb
-set BASE_SRC=NominaHgi360Web
+set BASE_SRC=Hgi360Enterprise/NominaWeb
 set TOTAL=28
 set LOG=%BASE_REP%\ejecucion_%FECHA%.log
 

@@ -21,7 +21,7 @@ REM Documentos / movimientos / FE: assertion un poco mas holgado
 set TC_DOCS=--concurrency 1 --test-execution-timeout 600000 --assertion-timeout 15000 --selector-timeout 5000 --page-load-timeout 5000 --browser-init-timeout 30000 --ajax-request-timeout 60000 %TC_FILTRO%
 
 set BASE_REP=Reportes/Hgi360/AdministrativoWeb
-set BASE_SRC=AdministrativoHgi360Web
+set BASE_SRC=Hgi360Enterprise/AdministrativoWeb
 set LOG=%BASE_REP%/ejecucion_%FECHA%.log
 
 if not exist "%BASE_REP%" mkdir "%BASE_REP%"
