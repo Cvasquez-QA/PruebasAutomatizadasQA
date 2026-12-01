@@ -14,7 +14,8 @@ const CODIGO_PERFIL = '0001';
 const DESCRIPCION = 'MiDescPerfilQA';
 const DESCRIPCION_EDIT = 'MiNuevaDescPerfilQA2';
 const FILTRO_PERFIL = Selector('#gridPerfiles .dx-texteditor-input').nth(0);
-const BTN_EDITAR = Selector('#gridPerfiles [class^="dx-button-mode-contained dx-link dx-link-edit"]').filterVisible().nth(0);
+// El primer botón dx-link-edit de la fila es "Ver gestión" (dx-icon-info); el de editar es dx-icon-edit
+const BTN_EDITAR = Selector('#gridPerfiles tr.dx-data-row .dx-link-edit.dx-icon-edit').filterVisible().nth(0);
 const BTN_GUARDAR = Selector('#BtnGuardarPerfiles span').withText('Guardar');
 
 async function esperarFiltroGrid(t) {
@@ -79,7 +80,10 @@ async function ejecutarPrueba(t, config, ingresar) {
         .wait(3000);
 
     await volverAlGridPerfiles(t);
-    await eliminarRegistroSiExiste(t, '#gridPerfiles', CODIGO_PERFIL);
+    await filtrarPerfil(t, CODIGO_PERFIL);
+    await t.expect(Selector('#gridPerfiles td').withText(DESCRIPCION_EDIT).exists).ok('No se editó la descripción del perfil');
+    // El perfil 0001 se deja creado: lo usan Permisos x Perfil y Usuarios x Perfil.
+    // Herramientas-EliminarRegistrosPerfiles (se ejecuta primero) lo elimina al iniciar.
     await cerrarPestana(t);
     await cerrarSesion(t);
 }

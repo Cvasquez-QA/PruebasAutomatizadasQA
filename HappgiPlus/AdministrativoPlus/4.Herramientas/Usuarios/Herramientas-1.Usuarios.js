@@ -17,7 +17,8 @@ const NOMBRE = 'NombreMiUsuarioQA';
 const CORREO = 'MICORREO@gmail.COM';
 const CORREO_SUFIJO_EDIT = '.co';
 const VENDEDOR = '0 - GENERAL';
-const CLAVE = '123';
+// La clave debe tener al menos 12 caracteres, una mayúscula, una minúscula y un número
+const CLAVE = 'PruebaQa12345';
 
 async function ejecutarPrueba(t, config, ingresar) {
     await ingresar(t, config);

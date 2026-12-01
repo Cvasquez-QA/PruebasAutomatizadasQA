@@ -1,5 +1,6 @@
 import { Selector } from 'testcafe';
 import {
+    abrirMenuHappgi,
     abrirMovimiento,
     cerrarPestana,
     cerrarSesion,
@@ -12,7 +13,7 @@ import { miHappgiAdminConfig } from '../../../ParametrosPruebas/ParametrosPrueba
 import { testHappgiAdminConfig } from '../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const FILTRO_TX = '01FE';
-const TX_DOCUMENTO = '01FE - PRUEBA FACTURA DE VENTA ELECTRÓNICA QA';
+const TX_DOCUMENTO = '01FE - PRUEBA FACTURA DE VENTA ELECTRONICA QA';
 const PRODUCTO = '01';
 const CANTIDAD = '1';
 const VALOR_UNITARIO = '1000';
@@ -52,12 +53,8 @@ async function ejecutarPrueba(t, config, ingresar) {
             .wait(3000);
     
         await cerrarPestana(t);
+        await abrirMenuHappgi(t, 'Facturación Electrónica', 'Facturador');
         await t
-            .click(Selector('a').withText('Facturación Electrónica'))
-            .click(Selector('a').withText('FACTURADOR'))
-            .wait(1500)
-            .switchToIframe(Selector('iframe').withAttribute('id', /^iframe_tab_/))
-            .wait(1500)
             .click('#Documentos_Electronicos_Transaccion .dx-lookup-field');
     
         await filtrarPor(t, FILTRO_TX);

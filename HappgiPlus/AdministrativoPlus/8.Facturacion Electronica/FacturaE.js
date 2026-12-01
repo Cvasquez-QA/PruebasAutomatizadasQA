@@ -1,5 +1,6 @@
 import { Selector } from 'testcafe';
 import {
+    abrirMenuHappgi,
     abrirMovimiento,
     cerrarPestana,
     cerrarSesion,
@@ -11,10 +12,11 @@ import {
 import { miHappgiAdminConfig } from '../../../ParametrosPruebas/ParametrosPruebas.js';
 import { testHappgiAdminConfig } from '../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const FILTRO_TX = '01';
-const TX_DOCUMENTO = '01H - FACTURA DE VENTA ELECTRÓNICA';
+// La transacción 01H ya no existe en la empresa 8902: se usa la 01FE de pruebas
+const FILTRO_TX = '01FE';
+const TX_DOCUMENTO = '01FE - PRUEBA FACTURA DE VENTA ELECTRONICA QA';
 const FILTRO_TERCERO = 'hgi';
-const TERCERO = '811021438 - HGI S.A.S - HGI S.A.S';
+const TERCERO = '811021438 - HGI S.A.S';
 const PRODUCTO = '02';
 
 async function ejecutarPrueba(t, config, ingresar) {
@@ -31,8 +33,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             ;
     await seleccionarOpcion(t, TX_DOCUMENTO);
     await t
-            .click('#txtDocumento')
-            .typeText('#txtDocumento', testHappgiAdminConfig.docFacturaE)
+            // El número lo asigna el consecutivo de la transacción (se lee después de guardar)
             .click(Selector('#Documento_Tercero .dx-lookup-field'));
     
         await filtrarPor(t, FILTRO_TERCERO);
@@ -47,11 +48,12 @@ async function ejecutarPrueba(t, config, ingresar) {
             .typeText('#txtDocumento_Fecha_Vence .dx-texteditor-input', testHappgiAdminConfig.fecha)
             .click(Selector('#BtnGuardarDocumento span').withText('Guardar'))
             .wait(3000);
+        const numeroDocumento = await Selector('#txtDocumento .dx-texteditor-input').value;
+        await t.expect(numeroDocumento).ok('No se asignó número al documento');
     
         await cerrarPestana(t);
+        await abrirMenuHappgi(t, 'Facturación Electrónica', 'Facturador');
         await t
-            .click(Selector('a').withText('Facturación Electrónica'))
-            .click(Selector('span').withText('FACTURA E'))
             .click('#Documentos_Electronicos_Transaccion .dx-lookup-field');
     
         await filtrarPor(t, FILTRO_TX);
@@ -60,17 +62,20 @@ async function ejecutarPrueba(t, config, ingresar) {
             ;
     await seleccionarOpcion(t, TX_DOCUMENTO);
     await t
-            .click(Selector('#DocumentosElectronicosConsultaController span').withText('Cargar'))
+            .click(Selector('#BtnConsultarDocumentosElectronicos span').withText('Cargar'))
             .wait(2000)
-            .typeText('#ListagridDocumentosElectronicos .dx-texteditor-input', testHappgiAdminConfig.docFacturaE)
+            .typeText('#ListagridDocumentosElectronicos .dx-texteditor-input', numeroDocumento)
             .wait(2000)
-            .expect((Selector('#ListagridDocumentosElectronicos td').withText(testHappgiAdminConfig.docFacturaE)).exists).ok('no existe el documento');
+            .expect((Selector('#ListagridDocumentosElectronicos td').withText(numeroDocumento)).exists).ok('no existe el documento');
     
         await cerrarPestana(t);
         await abrirMovimiento(t, 'DOCUMENTOS');
         await t
+            // El grid de documentos solo carga al pulsar Consultar (por defecto, documentos de hoy)
+            .click(Selector('#ButtonConsultar span').withText('Consultar'))
+            .wait(4000)
             .click(Selector('#ListagridDocumentos .dx-texteditor-input').nth(1))
-            .typeText(Selector('#ListagridDocumentos .dx-texteditor-input').nth(1), testHappgiAdminConfig.docFacturaE)
+            .typeText(Selector('#ListagridDocumentos .dx-texteditor-input').nth(1), numeroDocumento)
             .wait(3000)
             .click('#ListagridDocumentos [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]')
             .wait(2000)
@@ -80,9 +85,8 @@ async function ejecutarPrueba(t, config, ingresar) {
             .click(Selector('#BtnGuardarDocumento div').withText('Guardar'));
     
         await cerrarPestana(t);
+        await abrirMenuHappgi(t, 'Facturación Electrónica', 'Facturador');
         await t
-            .click(Selector('a').withText('Facturación Electrónica'))
-            .click(Selector('span').withText('FACTURA E'))
             .click('#Documentos_Electronicos_Transaccion .dx-lookup-field');
     
         await filtrarPor(t, FILTRO_TX);
@@ -91,17 +95,17 @@ async function ejecutarPrueba(t, config, ingresar) {
             ;
     await seleccionarOpcion(t, TX_DOCUMENTO);
     await t
-            .click(Selector('#DocumentosElectronicosConsultaController span').withText('Cargar'))
+            .click(Selector('#BtnConsultarDocumentosElectronicos span').withText('Cargar'))
             .wait(2000)
-            .typeText('#ListagridDocumentosElectronicos .dx-texteditor-input', testHappgiAdminConfig.docFacturaE)
+            .typeText('#ListagridDocumentosElectronicos .dx-texteditor-input', numeroDocumento)
             .wait(2000)
-            .click(Selector('#ListagridDocumentosElectronicos td').withText(testHappgiAdminConfig.docFacturaE))
+            .click(Selector('#ListagridDocumentosElectronicos td').withText(numeroDocumento))
             .click(Selector('#BtnEnvioDian span').withText('ENVIAR'))
             .wait(5000)
             .click('#tabs_documento_Consulta')
-            .click(Selector('#tabs_documento_electronico_content_Consulta span').withText('Consultar'))
+            .click(Selector('#BtnCargarDocumentosElectronicos span').withText('Consultar'))
             .wait(5000)
-            .expect((Selector('#ListagridDocumentosElectronicosEnviados td').withText(testHappgiAdminConfig.docFacturaE)).exists).ok('No se encontró el documento enviado');
+            .expect((Selector('#ListagridDocumentosElectronicosEnviados td').withText(numeroDocumento)).exists).ok('No se encontró el documento enviado');
     
         await cerrarPestana(t);
         await cerrarSesion(t);

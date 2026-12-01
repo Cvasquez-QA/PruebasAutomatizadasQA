@@ -44,7 +44,9 @@ async function ejecutarPrueba(t, config, ingresar) {
     await t
             .click(Selector('#BtnGrabarDocumentosPago span').withText('Guardar'));
     
-        const documento = await Selector('#TxtDocumentosPago_Documento .dx-texteditor-input');
+        // El número del pago lo asigna el sistema al guardar: se espera a que aparezca
+        const documento = Selector('#TxtDocumentosPago_Documento .dx-texteditor-input');
+        await t.expect(documento.value).notEql('', 'No se asignó número al pago', { timeout: 20000 });
         const numeroPago = await documento.value;
     
         await cerrarPestana(t);

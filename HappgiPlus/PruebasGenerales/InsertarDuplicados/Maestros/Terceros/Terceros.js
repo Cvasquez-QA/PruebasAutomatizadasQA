@@ -37,11 +37,11 @@ async function ejecutarPrueba(t, config, ingresar) {
             .wait(100)
             .typeText('#txtTipoTerceros_Descripcion .dx-texteditor-input', DESCRIPCION_TIPO_TERCERO)
             //.click(Selector('#txtTiposTerceros_IntPrecio div').withText('[Vacío]').nth(1))
-            .click(Selector('#BtnActualizarTipoTerceros div').withText('Guardar'))
+            .click(Selector('#BtnGuardarTipoTerceros span').withText('Guardar'))
             let mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     ///PRUEBA VENDEDORES
           //Se ingresa al maestro de VENDEDORES
             
@@ -59,11 +59,11 @@ async function ejecutarPrueba(t, config, ingresar) {
     await seleccionarOpcion(t, SUCURSAL);
     await t
             .click('#txtVendedores_Activo .dx-checkbox-icon')
-            .click(Selector('#BtnActualizarVendedor div').withText('Guardar'))
+            .click(Selector('#BtnGuardarVendedor span').withText('Guardar'))
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     //PRUEBA ACTIVIDADES ECO
        //Se ingresa al maestro de Actividades Eco     
             
@@ -81,7 +81,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     ///PRUEBA TERCEROS
             //Se ingresa al maestro de terceros
             
@@ -158,7 +158,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
         await cerrarPestana(t);
         await cerrarSesion(t);
 }

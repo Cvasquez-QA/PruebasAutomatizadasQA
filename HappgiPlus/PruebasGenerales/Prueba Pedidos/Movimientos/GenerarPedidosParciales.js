@@ -12,7 +12,7 @@ import { miHappgiAdminConfig } from '../../../../ParametrosPruebas/ParametrosPru
 import { testHappgiAdminConfig } from '../../../../ParametrosPruebas/ParametrosPruebas.js'; 
 
 const TX_PEDIDOS = '12 - PEDIDOS';
-const TERCERO = '222222222222 - FINAL CONSUMIDOR';
+const TERCERO = '222222222222 - CONSUMIDOR';
 const PRODUCTO_01 = '01';
 const PRODUCTO_02 = '02';
 const PRODUCTO_03 = '03';
@@ -48,10 +48,12 @@ async function ejecutarPrueba(t, config, ingresar) {
             .click('#Documento_Transaccion .dx-lookup-field')
             .wait(3000)
             ;
-    await seleccionarOpcion(t, TX_PEDIDOS)
+    await seleccionarOpcion(t, TX_PEDIDOS);
+    await t
             //.typeText('#txtDocumento_Fecha .dx-texteditor-input','2024-10-24')
             .click(Selector('#Documento_Tercero .dx-lookup-field'))    
             ;
+    await t.typeText(Selector('.dx-overlay-content .dx-texteditor-input').filterVisible().nth(0), '222222222222').wait(2000);
     await seleccionarOpcion(t, TERCERO);
     await t
             .click('#txtDocumento_Fecha_Vence .dx-texteditor-input')

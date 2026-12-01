@@ -19,7 +19,7 @@ async function ejecutarPrueba(t, config, ingresar) {
         await abrirHerramientas(t, 'PERMISOS X USUARIO');
         await t
             .wait(2000)
-            .click('#txt_lista_UsuariosPermisos_Usuario .dx-lookup-field')
+            .click('#UsuariosPermisos_Usuario .dx-lookup-field')
             .pressKey('m')
             .pressKey('i')
             .wait(2000)
@@ -62,7 +62,7 @@ async function ejecutarPrueba(t, config, ingresar) {
         await cerrarPestana(t);
         await abrirHerramientas(t, 'PERMISOS X USUARIO');
         await t
-            .click('#txt_lista_UsuariosPermisos_Usuario .dx-lookup-field')
+            .click('#UsuariosPermisos_Usuario .dx-lookup-field')
             .pressKey('m')
             .pressKey('i')
             .wait(2000)
@@ -88,7 +88,7 @@ async function ejecutarPrueba(t, config, ingresar) {
         await cerrarPestana(t);
         await abrirHerramientas(t, 'PERMISOS X USUARIO');
         await t
-            .click('#txt_lista_UsuariosPermisos_Usuario .dx-lookup-field')
+            .click('#UsuariosPermisos_Usuario .dx-lookup-field')
             .pressKey('m')
             .pressKey('i')
             .wait(2000)

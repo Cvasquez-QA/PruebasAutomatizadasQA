@@ -10,7 +10,8 @@ import {
 import { miHappgiAdminConfig } from '../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { testHappgiAdminConfig } from '../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const PERFIL = '0001 - MiNuevaDescPerfilQA2';
+// Se busca por el código: la descripción depende de si la prueba de Perfiles alcanzó a editarla
+const PERFIL = '0001 - ';
 
 async function ejecutarPrueba(t, config, ingresar) {
     await ingresar(t, config);
@@ -23,14 +24,14 @@ async function ejecutarPrueba(t, config, ingresar) {
     await t
             .wait(3000)
             .click(Selector('#treeListOpcionesPermisosPerfil .dx-treelist-empty-space.dx-treelist-collapsed'))
-            .click('#Consultar_23 .dx-checkbox-icon')
-            .click('#Editar_23101 .dx-checkbox-icon')
-            .click('#Crear_23102 .dx-checkbox-icon')
-            .click('#Eliminar_231023 .dx-checkbox-icon')
-            .click('#Anular_23103 .dx-checkbox-icon')
-            .click('#Imprimir_23104 .dx-checkbox-icon')
-            .click('#Gestion_23105 .dx-checkbox-icon')
-            .click('#Servicios_23106 .dx-checkbox-icon')
+            .click('#Consultar_Perfil_23 .dx-checkbox-icon')
+            .click('#Editar_Perfil_23101 .dx-checkbox-icon')
+            .click('#Crear_Perfil_23102 .dx-checkbox-icon')
+            .click('#Eliminar_Perfil_231023 .dx-checkbox-icon')
+            .click('#Anular_Perfil_23103 .dx-checkbox-icon')
+            .click('#Imprimir_Perfil_23104 .dx-checkbox-icon')
+            .click('#Gestion_Perfil_23105 .dx-checkbox-icon')
+            .click('#Servicios_Perfil_23106 .dx-checkbox-icon')
             .click(Selector('#BtnGuardarPermisosPerfil span').withText('Guardar'))
             .click(Selector('button').withText('Aceptar'))
         await cerrarPestana(t);

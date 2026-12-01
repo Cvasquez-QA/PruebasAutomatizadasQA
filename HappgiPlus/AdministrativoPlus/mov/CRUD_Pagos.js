@@ -12,7 +12,7 @@ import { testHappgiAdminConfig } from '../../../ParametrosPruebas/ParametrosPrue
 
 const TX_RECIBO_CAJA = '06 - RECIBO DE CAJA';
 const TX_EGRESO = '07 - EGRESO';
-const TERCERO_TEXTO = '222222222222 - FINAL CONSUMIDOR';
+const TERCERO_TEXTO = '222222222222 - CONSUMIDOR';
 const CONCEPTO_PAGO = '01';
 const NATURALEZA = '1';
 const NATURALEZA_ALTERNA = '2';
@@ -39,11 +39,14 @@ async function ejecutarPruebaReciboDeCaja(t, config, ingresar) {
     await t
             .click('#TxtDocumentosPago_Tercero .dx-lookup-field')
             ;
+    await t.typeText(Selector('.dx-overlay-content .dx-texteditor-input').filterVisible().nth(0), '222222222222').wait(2000);
     await seleccionarOpcion(t, TERCERO_TEXTO);
     await t
-            .click(Selector('#BtnGrabarDocumentosPago div').withText('Grabar'))
+            .click(Selector('#BtnGrabarDocumentosPago'))
     
-            const documento = await Selector('#TxtDocumentosPago_Documento .dx-texteditor-input')
+            // El número del pago lo asigna el sistema al guardar: se espera a que aparezca
+            const documento = Selector('#TxtDocumentosPago_Documento .dx-texteditor-input');
+            await t.expect(documento.value).notEql('', 'No se asignó número al pago', { timeout: 20000 });
             const numeroPago = await documento.value;
     //Se descarga el pago de cartera
             
@@ -99,7 +102,7 @@ async function ejecutarPruebaReciboDeCaja(t, config, ingresar) {
             .wait(3000)
     //
             .typeText('#TxtDocumentosPago_Observaciones .dx-texteditor-input', OBSERVACION_PAGO)
-            .click(Selector('#BtnGrabarDocumentosPago span').withText('Grabar'))
+            .click(Selector('#BtnGrabarDocumentosPago'))
             .wait(2000)
             .click(Selector('#BtnCerrarDocumentosPago span').withText('Atras'))
             .wait(3000)
@@ -119,7 +122,7 @@ async function ejecutarPruebaReciboDeCaja(t, config, ingresar) {
             .click('#txtdocumento_banco_pago_Boton_1 .dx-icon.dx-icon-check')
             .typeText('#TxtDocumentosPago_Observaciones .dx-texteditor-input', OBSERVACION_EDIT)
             .wait(4000)
-            .click(Selector('#BtnGrabarDocumentosPago span').withText('Grabar'))
+            .click(Selector('#BtnGrabarDocumentosPago'))
             .wait(2000);
         await cerrarPestana(t);
         await cerrarSesion(t);
@@ -137,11 +140,14 @@ async function ejecutarPruebaReciboDeCajaConVariosPagos(t, config, ingresar) {
     await t
             .click('#TxtDocumentosPago_Tercero .dx-lookup-field')
             ;
+    await t.typeText(Selector('.dx-overlay-content .dx-texteditor-input').filterVisible().nth(0), '222222222222').wait(2000);
     await seleccionarOpcion(t, TERCERO_TEXTO);
     await t
-            .click(Selector('#BtnGrabarDocumentosPago div').withText('Grabar'))
+            .click(Selector('#BtnGrabarDocumentosPago'))
     
-            const documento = Selector('#TxtDocumentosPago_Documento .dx-texteditor-input')
+            // El número del pago lo asigna el sistema al guardar: se espera a que aparezca
+            const documento = Selector('#TxtDocumentosPago_Documento .dx-texteditor-input');
+            await t.expect(documento.value).notEql('', 'No se asignó número al pago', { timeout: 20000 });
             const numeroPago = await documento.value;
     //Se descarga el pago de cartera
             
@@ -315,7 +321,7 @@ async function ejecutarPruebaReciboDeCajaConVariosPagos(t, config, ingresar) {
             .wait(2000)
     //
             .typeText('#TxtDocumentosPago_Observaciones .dx-texteditor-input', OBSERVACION_PAGOS)
-            .click(Selector('#BtnGrabarDocumentosPago span').withText('Grabar'))
+            .click(Selector('#BtnGrabarDocumentosPago'))
             .wait(1000)
             .click(Selector('#BtnCerrarDocumentosPago span').withText('Atras'))
             .wait(4000)
@@ -335,7 +341,7 @@ async function ejecutarPruebaReciboDeCajaConVariosPagos(t, config, ingresar) {
             .click('#txtdocumento_banco_pago_Boton_1 .dx-icon.dx-icon-check')
             .typeText('#TxtDocumentosPago_Observaciones .dx-texteditor-input', OBSERVACION_ACTUALIZADA)
             .wait(4000)
-            .click(Selector('#BtnGrabarDocumentosPago span').withText('Grabar'))
+            .click(Selector('#BtnGrabarDocumentosPago'))
             .wait(2000);
         await cerrarPestana(t);
         await cerrarSesion(t);
@@ -354,11 +360,14 @@ async function ejecutarPruebaEgresosConVariosPagos(t, config, ingresar) {
     await t
             .click('#TxtDocumentosPago_Tercero .dx-lookup-field')
             ;
+    await t.typeText(Selector('.dx-overlay-content .dx-texteditor-input').filterVisible().nth(0), '222222222222').wait(2000);
     await seleccionarOpcion(t, TERCERO_TEXTO);
     await t
-            .click(Selector('#BtnGrabarDocumentosPago div').withText('Grabar'))
+            .click(Selector('#BtnGrabarDocumentosPago'))
     
-            const documento = Selector('#TxtDocumentosPago_Documento .dx-texteditor-input')
+            // El número del pago lo asigna el sistema al guardar: se espera a que aparezca
+            const documento = Selector('#TxtDocumentosPago_Documento .dx-texteditor-input');
+            await t.expect(documento.value).notEql('', 'No se asignó número al pago', { timeout: 20000 });
             const numeroPago = await documento.value;
     //Se descarga el pago de cartera
             
@@ -533,7 +542,7 @@ async function ejecutarPruebaEgresosConVariosPagos(t, config, ingresar) {
             .wait(2000)
     //
             .typeText('#TxtDocumentosPago_Observaciones .dx-texteditor-input', OBSERVACION_PAGOS)
-            .click(Selector('#BtnGrabarDocumentosPago span').withText('Grabar'))
+            .click(Selector('#BtnGrabarDocumentosPago'))
             .wait(1000)
             .click(Selector('#BtnCerrarDocumentosPago span').withText('Atras'))
             .wait(4000)
@@ -553,7 +562,7 @@ async function ejecutarPruebaEgresosConVariosPagos(t, config, ingresar) {
             .click('#txtdocumento_banco_pago_Boton_1 .dx-icon.dx-icon-check')
             .typeText('#TxtDocumentosPago_Observaciones .dx-texteditor-input', OBSERVACION_ACTUALIZADA)
             .wait(4000)
-            .click(Selector('#BtnGrabarDocumentosPago span').withText('Grabar'))
+            .click(Selector('#BtnGrabarDocumentosPago'))
             .wait(2000);
         await cerrarPestana(t);
         await cerrarSesion(t);

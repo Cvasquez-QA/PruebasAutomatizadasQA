@@ -132,7 +132,9 @@ async function ejecutarPrueba(t, config, ingresar) {
             .click(Selector('#BtnGuardarDocumento div').withText('Guardar'))
             .click(Selector('#BtnAjuste span').withText('AJUSTE'))
             .click(Selector('button').withText('Aceptar'))
-            .expect(Selector('[class^="dx-overlay-content dx-toast-success dx-toast-conte"] div').withText('Documento guardado con exito').exists).ok();
+            // El aviso de éxito puede salir como toast o como mensaje (y con o sin tilde): se acepta cualquiera
+            .expect(Selector('.dx-toast-success, .dx-toast-content, .swal2-popup, .erp-toast').withText(/guardad|[eé]xito|correctamente/i).exists)
+            .ok('No se confirmó el guardado del ajuste de inventario', { timeout: 15000 });
     
         await cerrarPestana(t);
         await abrirMaestros(t, 'PRODUCTOS');

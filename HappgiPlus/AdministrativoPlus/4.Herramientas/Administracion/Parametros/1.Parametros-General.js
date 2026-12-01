@@ -40,18 +40,22 @@ const DECIMALES_PORCENTAJE_RESTAURAR = '2';
 const VALUACION_ESPERADA = 'Promedio ponderado';
 const COSTEO_ESPERADO = 'Desactivo';
 const DIAS_BLOQUEO = '30';
+const DIAS_BLOQUEO_RESTAURAR = '0';
 const CARTERA_FORMA_ESPERADA = 'Tipo';
 const CONTROL_DIAS_ESPERADO = 'Bloqueo';
 const DESC_SERIE = 'seriee';
 const DESC_SERIE1 = 'seriee1';
 const DESC_SERIE2 = 'seriee2';
 const DESC_SERIE3 = 'seriee3';
-const IVA_GENERAL = '19%';
+const IVA_GENERAL = '1 - 19';
 const DESC_SERIE_RESTAURAR = 'Serie';
 const DESC_SERIE1_RESTAURAR = 'Serie1';
 const DESC_SERIE2_RESTAURAR = 'Serie2';
 const DESC_SERIE3_RESTAURAR = 'Serie3';
-const IVA_SIN = 'Sin Iva';
+const IVA_SIN = '0 - Sin Iva';
+
+/** Texto de la opción marcada en un grupo de radios (p. ej. '#TxtParametrosGenerales_ControlDias'). */
+const radioMarcado = grupo => Selector(`${grupo} .dx-radiobutton[aria-checked="true"]`).innerText.then(t => t.replace(/\s+/g, ' ').trim());
 
 async function ejecutarPruebaGeneral(t, config, ingresar) {
     await ingresar(t, config);
@@ -114,7 +118,7 @@ async function ejecutarPruebaGeneral(t, config, ingresar) {
             .pressKey('ctrl+a')
             .pressKey('backspace')
             .typeText('#TxtPrm_AdminGeneral_IntDecimalesPorcentaje .dx-texteditor-input', DECIMALES_PORCENTAJE)
-            .click('#TxtPrm_AdminGeneral_IntFormatoTerceroPuntos .dx-lookup-field')
+            // Formato tercero con puntos: el campo está oculto en Happgi Plus
             .click(Selector('#BtnGuardar span').withText('Guardar'))
             .wait(2000)
             .expect((Selector('#swal2-content').innerText)).eql(MENSAJE_GUARDADO)
@@ -217,7 +221,8 @@ async function ejecutarPruebaInventario(t, config, ingresar) {
         await abrirHerramientas(t, 'PARÁMETROS');
         await t
             .wait(2000)
-            .click('#tabs_parametrosAdmin_Inventarios')   
+            .click('#tabs_parametros_Administrativo')
+            .click('#tabs_parametrosAdmin_Inventarios')
             .wait(2000) 
             .click('#BtnEditar .dx-icon.dx-icon-edit')
             .wait(4000)
@@ -272,7 +277,8 @@ async function ejecutarPruebaInventario(t, config, ingresar) {
         await cerrarPestana(t);
         await abrirHerramientas(t, 'PARÁMETROS');
         await t
-            .click('#tabs_parametrosAdmin_Inventarios')   
+            .click('#tabs_parametros_Administrativo')
+            .click('#tabs_parametrosAdmin_Inventarios')
             .wait(2000) 
             .click('#BtnEditar .dx-icon.dx-icon-edit')
             .wait(2000)
@@ -307,7 +313,7 @@ async function ejecutarPruebaCartera(t, config, ingresar) {
     await ingresar(t, config);
         await abrirHerramientas(t, 'PARÁMETROS');
         await t
-            .click(Selector('#tabs_parametros_Admin'))
+            .click('#tabs_parametros_Administrativo')
             .click('#tabs_parametrosAdmin_Cartera')
             .click(Selector('#BtnEditar div').withText('Editar'))
             .wait(2000)
@@ -337,25 +343,25 @@ async function ejecutarPruebaCartera(t, config, ingresar) {
         await cerrarPestana(t);
         await abrirHerramientas(t, 'PARÁMETROS');
         await t
-            .click(Selector('#tabs_parametros_Admin'))
+            .click('#tabs_parametros_Administrativo')
             .click('#tabs_parametrosAdmin_Cartera')
             .click(Selector('#BtnEditar div').withText('Editar'))
             .wait(2000)
             //
-            .expect(Selector('[class^="dx-item dx-item-selected dx-radiobutton-checked dx"]').nth(3).find('.dx-item-content').innerText).eql(CARTERA_FORMA_ESPERADA,'no guardó')
-            .expect(Selector('[class^="dx-item dx-item-selected dx-radiobutton-checked dx"]').nth(4).find('.dx-item-content').innerText).eql(CARTERA_FORMA_ESPERADA,'no guardó')
-            .expect(Selector('[class^="dx-item dx-item-selected dx-radiobutton-checked dx"]').nth(5).find('.dx-item-content').innerText).eql(CONTROL_DIAS_ESPERADO,'no guardó')
+            .expect(radioMarcado('#TxtParametrosGenerales_CarteraFormaCxC')).eql(CARTERA_FORMA_ESPERADA,'no guardó la forma CxC')
+            .expect(radioMarcado('#TxtParametrosGenerales_CarteraFormaCxP')).eql(CARTERA_FORMA_ESPERADA,'no guardó la forma CxP')
+            .expect(radioMarcado('#TxtParametrosGenerales_ControlDias')).eql(CONTROL_DIAS_ESPERADO,'no guardó el control de días')
             .expect(Selector('#TxtParametrosGenerales_DiasBloqueo .dx-texteditor-input').value).eql(DIAS_BLOQUEO,'No guardó')
         //'Restaurar Parametros Generales - Cartera'
-            .click(Selector('#tabs_parametros_Admin'))
+            .click('#tabs_parametros_Administrativo')
             .click('#tabs_parametrosAdmin_Cartera')
-            .click(Selector('#TxtParametrosGenerales_CarteraFormaCxC .dx-radiobutton-icon').nth(1))
-            .click('#TxtParametrosGenerales_CarteraFormaCxP .dx-radiobutton-icon')
-            .click('#TxtParametrosGenerales_ControlDias .dx-radiobutton-icon')
+            .click(Selector('#TxtParametrosGenerales_CarteraFormaCxC .dx-radiobutton-icon').nth(0))
+            .click(Selector('#TxtParametrosGenerales_CarteraFormaCxP .dx-radiobutton-icon').nth(0))
+            .click(Selector('#TxtParametrosGenerales_ControlDias .dx-radiobutton-icon').nth(0))
             .click(Selector('#TxtParametrosGenerales_DiasBloqueo .dx-texteditor-input'))
             .pressKey('ctrl+a')
             .pressKey('backspace')
-            .typeText('#TxtParametrosGenerales_DiasBloqueo .dx-texteditor-input', DIAS_BLOQUEO)
+            .typeText('#TxtParametrosGenerales_DiasBloqueo .dx-texteditor-input', DIAS_BLOQUEO_RESTAURAR)
             .click(Selector('#BtnGuardar span').withText('Guardar'))
             .click(Selector('button').withText('Aceptar'))
             .wait(2000);
@@ -364,76 +370,35 @@ async function ejecutarPruebaCartera(t, config, ingresar) {
 }
 
 async function ejecutarPruebaDocumentos(t, config, ingresar) {
+    // En Happgi Plus la pestaña Documentos solo muestra el IVA general (descripción por lista y series están ocultos)
+    const abrirDocumentos = async () => {
+        await abrirHerramientas(t, 'PARÁMETROS');
+        await t
+            .click('#tabs_parametros_Administrativo')
+            .click('#tabs_parametrosAdmin_Documentos')
+            .click(Selector('#BtnEditar div').withText('Editar'))
+            .wait(2000);
+    };
+    const elegirIva = async iva => {
+        await t
+            .click(Selector('#TxtParametrosGenerales_StrIvaGeneral .dx-lookup-field'))
+            .click(Selector('.dx-overlay-content .dx-list-item').filterVisible().withText(iva).nth(0))
+            .click(Selector('#BtnGuardar span').withText('Guardar'))
+            .click(Selector('button').withText('Aceptar'))
+            .wait(2000);
+    };
+
     await ingresar(t, config);
-        await abrirHerramientas(t, 'PARÁMETROS');
-        await t
-            .click(Selector('#tabs_parametros_Admin'))
-            .click('#tabs_parametrosAdmin_Documentos')
-            .click(Selector('#BtnEditar div').withText('Editar'))
-            .wait(2000)
-            ///.click('#tabs_parametros_Admin')
-            .click('#TxtParametrosGenerales_IntDescLista .dx-checkbox-icon')
-            .click('#TxtParametrosGenerales_StrDescSerie .dx-texteditor-input')
-            .pressKey('ctrl+a')
-            .pressKey('backspace')
-            .typeText('#TxtParametrosGenerales_StrDescSerie .dx-texteditor-input', DESC_SERIE)
-            .click('#TxtParametrosGenerales_StrDescSerie1 .dx-texteditor-input')
-            .pressKey('ctrl+a')
-            .pressKey('backspace')
-            .typeText('#TxtParametrosGenerales_StrDescSerie1 .dx-texteditor-input', DESC_SERIE1)
-            .click('#TxtParametrosGenerales_StrDescSerie2 .dx-texteditor-input')
-            .pressKey('backspace')
-            .pressKey('ctrl+a')
-            .typeText('#TxtParametrosGenerales_StrDescSerie2 .dx-texteditor-input', DESC_SERIE2)
-            .click('#TxtParametrosGenerales_StrDescSerie3 .dx-texteditor-input')
-            .pressKey('ctrl+a')
-            .pressKey('backspace')
-            .typeText('#TxtParametrosGenerales_StrDescSerie3 .dx-texteditor-input', DESC_SERIE3)
-            .click(Selector('#TxtParametrosGenerales_StrIvaGeneral .dx-lookup-field'))
-            .click(Selector('.dx-overlay-content .dx-list-item').withText(IVA_GENERAL).nth(0))
-            .click(Selector('#BtnGuardar span').withText('Guardar'))
-            .click(Selector('button').withText('Aceptar'))
-            .wait(2000);
-    
-        await cerrarPestana(t);
-        await abrirHerramientas(t, 'PARÁMETROS');
-        await t
-            .click(Selector('#tabs_parametros_Admin'))
-            .click('#tabs_parametrosAdmin_Documentos')
-            .click(Selector('#BtnEditar div').withText('Editar'))
-            .wait(2000)
-            .expect(Selector('#TxtParametrosGenerales_StrDescSerie .dx-texteditor-input').value).eql(DESC_SERIE,'El sistema no guardó el cambio')
-            .expect(Selector('#TxtParametrosGenerales_StrDescSerie1 .dx-texteditor-input').value).eql(DESC_SERIE1,'El sistema no guardó el cambio')
-            .expect(Selector('#TxtParametrosGenerales_StrDescSerie2 .dx-texteditor-input').value).eql(DESC_SERIE2,'El sistema no guardó el cambio')
-            .expect(Selector('#TxtParametrosGenerales_StrDescSerie3 .dx-texteditor-input').value).eql(DESC_SERIE3,'El sistema no guardó el cambio')
-    
-            .click('#tabs_parametros_Admin')
-            .click('#tabs_parametrosAdmin_Documentos')
+    await abrirDocumentos();
+    await elegirIva(IVA_GENERAL);
+    await cerrarPestana(t);
+
+    await abrirDocumentos();
+    await t.expect(Selector('#TxtParametrosGenerales_StrIvaGeneral .dx-lookup-field').innerText).contains('19', 'El sistema no guardó el IVA general');
     //'Restaurar Parametros Generales - Documentos'
-            .click('#TxtParametrosGenerales_IntDescLista .dx-checkbox-icon')
-            .click('#TxtParametrosGenerales_StrDescSerie .dx-texteditor-input')
-            .pressKey('ctrl+a')
-            .pressKey('backspace')
-            .typeText('#TxtParametrosGenerales_StrDescSerie .dx-texteditor-input', DESC_SERIE_RESTAURAR)
-            .click('#TxtParametrosGenerales_StrDescSerie1 .dx-texteditor-input')
-            .pressKey('ctrl+a')
-            .pressKey('backspace')
-            .typeText('#TxtParametrosGenerales_StrDescSerie1 .dx-texteditor-input', DESC_SERIE1_RESTAURAR)
-            .click('#TxtParametrosGenerales_StrDescSerie2 .dx-texteditor-input')
-            .pressKey('backspace')
-            .pressKey('ctrl+a')
-            .typeText('#TxtParametrosGenerales_StrDescSerie2 .dx-texteditor-input', DESC_SERIE2_RESTAURAR)
-            .click('#TxtParametrosGenerales_StrDescSerie3 .dx-texteditor-input')
-            .pressKey('ctrl+a')
-            .pressKey('backspace')
-            .typeText('#TxtParametrosGenerales_StrDescSerie3 .dx-texteditor-input', DESC_SERIE3_RESTAURAR)
-            .click(Selector('#TxtParametrosGenerales_StrIvaGeneral .dx-lookup-field'))
-            .click(Selector('.dx-overlay-content .dx-list-item').withText(IVA_SIN).nth(0))
-            .click(Selector('#BtnGuardar span').withText('Guardar'))
-            .click(Selector('button').withText('Aceptar'))
-            .wait(2000);
-        await cerrarPestana(t);
-        await cerrarSesion(t);
+    await elegirIva(IVA_SIN);
+    await cerrarPestana(t);
+    await cerrarSesion(t);
 }
 
 fixture `Prueba Parametros Generales - Test Happgi`

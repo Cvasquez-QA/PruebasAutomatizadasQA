@@ -13,10 +13,12 @@ import {
 import { miHappgiAdminConfig } from '../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { testHappgiAdminConfig } from '../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const CODIGO = 'mibanco123';
+// Código único por ejecución: un banco que quedó de otra ejecución puede tener movimientos y no se deja eliminar
+const CODIGO = `qab${Date.now().toString().slice(-7)}`;
 const DESCRIPCION = 'midescripcion';
 const CONSECUTIVO = '1212';
-const OPCION_CUENTA_ACTIVO = 'ACTIVO';
+const FILTRO_CUENTA_ACTIVO = 'ACTIVO';
+const OPCION_CUENTA_ACTIVO = '1 - ACTIVO';
 const OPCION_TIPO_AHORROS = 'Ahorros';
 const NUMERO_CUENTA = '24006124298';
 const FILTRO_ENTIDAD_FIN = '07';
@@ -45,10 +47,14 @@ async function ejecutarPrueba(t, config, ingresar) {
             .click(Selector('#txtBancos_AutoIncremento span').withText('AutoIncremento'))
             .click(Selector('#txtMaestroBancos_CuentaPCGA div'))
             ;
+    // La lista de cuentas es larga: se filtra para que aparezca la cuenta 1 - ACTIVO
+    await t.typeText(Selector('.dx-overlay-content .dx-texteditor-input').filterVisible().nth(0), FILTRO_CUENTA_ACTIVO).wait(2000);
     await seleccionarOpcion(t, OPCION_CUENTA_ACTIVO);
     await t
             .click(Selector('#txtMaestroBancos_CuentaNIIF div'))
             ;
+    // La lista de cuentas es larga: se filtra para que aparezca la cuenta 1 - ACTIVO
+    await t.typeText(Selector('.dx-overlay-content .dx-texteditor-input').filterVisible().nth(0), FILTRO_CUENTA_ACTIVO).wait(2000);
     await seleccionarOpcion(t, OPCION_CUENTA_ACTIVO);
     await t
             .click(Selector('#txtBancos_Tipo div'))

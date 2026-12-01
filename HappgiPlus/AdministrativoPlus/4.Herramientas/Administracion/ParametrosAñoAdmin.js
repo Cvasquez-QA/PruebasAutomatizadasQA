@@ -34,7 +34,7 @@ async function ejecutarPruebaValidaciNValoresAOPorDefecto(t, config, ingresar) {
         await abrirHerramientas(t, 'PARAMETROS AÑO');
         await t
             .click('#gridParametrosAno .dx-icon.dx-icon-add')
-            .typeText(Selector('#txtParametrosAno_Año').nth(1), ANO)
+            .typeText('#txtParametrosAno_Ano .dx-texteditor-input', ANO)
             .click(Selector('#BtnCargarParametrosAno div').withText('Cargar'))
             .wait(3000)
             if(await Selector('.swal2-content div').exists){
@@ -54,7 +54,7 @@ async function ejecutarPruebaValidaciNValoresAOPorDefecto(t, config, ingresar) {
         await abrirHerramientas(t, 'PARAMETROS AÑO');
         await t
             .click('#gridParametrosAno .dx-icon.dx-icon-add')
-                            .typeText(Selector('#txtParametrosAno_Año').nth(1), ANO)
+                            .typeText('#txtParametrosAno_Ano .dx-texteditor-input', ANO)
                             .click(Selector('#BtnCargarParametrosAno div').withText('Cargar'))
                             .wait(3000)
                     }
@@ -150,7 +150,7 @@ async function ejecutarPruebaCRUDParametrosAO(t, config, ingresar) {
         await abrirHerramientas(t, 'PARAMETROS AÑO');
         await t
             .click('#gridParametrosAno .dx-icon.dx-icon-add')    
-            .typeText('#txtParametrosAno_Año .dx-texteditor-input', ANO)
+            .typeText('#txtParametrosAno_Ano .dx-texteditor-input', ANO)
             .click(Selector('#BtnCargarParametrosAno div').withText('Cargar'))
             .wait(2000)
             .click('#txtParametrosAno_Adm .dx-texteditor-input')

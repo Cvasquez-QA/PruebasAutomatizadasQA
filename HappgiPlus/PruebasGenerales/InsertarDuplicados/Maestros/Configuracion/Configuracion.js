@@ -24,7 +24,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             let mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro con','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1))
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0))
             .wait(2000);
     /////PRUEBA CALENDARIO
         //Se ingresa al maestro de Calendario
@@ -57,7 +57,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             .pressKey('1')
             .click(Selector('#BtnGuardarCalendario div').withText('Guardar'))
             .wait(1000)
-            .click(Selector('button').withText('Aceptar').nth(1))
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0))
             //.click(Selector('#BtnGuardarCalendario div').withText('Guardar'))
             .expect(mensaje).contains('Ya existe un registro con','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.;
         await cerrarPestana(t);

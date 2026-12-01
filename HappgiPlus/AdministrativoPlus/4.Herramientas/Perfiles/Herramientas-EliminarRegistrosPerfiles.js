@@ -5,7 +5,7 @@ import {
     ingresarAplicacion,
     ingresarAplicacionMiHappgi,
     cerrarPestana,
-    eliminarRegistroDesdeGrid,
+    eliminarRegistroSiExiste,
 } from '../../../../Funciones/HelpersHappgi.js';
 import { miHappgiAdminConfig } from '../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { testHappgiAdminConfig } from '../../../../ParametrosPruebas/ParametrosPruebas.js';
@@ -15,10 +15,8 @@ const CODIGO_PERFIL = '0001';
 async function ejecutarPrueba(t, config, ingresar) {
     await ingresar(t, config);
         await abrirHerramientas(t, 'PERFILES');
-        
-        await t
-           
-        await t.click(Selector('.dx-icon.dx-icon-close'));
+        // Elimina el perfil de prueba si quedó de una ejecución anterior
+        await eliminarRegistroSiExiste(t, '#gridPerfiles', CODIGO_PERFIL);
         await cerrarPestana(t);
         await cerrarSesion(t);
 }

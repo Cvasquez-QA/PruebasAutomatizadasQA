@@ -1,5 +1,6 @@
 import { Selector } from 'testcafe';
 import {
+    abrirMenuHappgi,
     cerrarPestana,
     cerrarSesion,
     iframeTab,
@@ -12,16 +13,14 @@ import { testHappgiAdminConfig } from '../../../ParametrosPruebas/ParametrosPrue
 const btnConfirmarSwal = Selector('.swal2-confirm.btn.btn-success');
 const btnAceptarValidacion = Selector('#ModalValidaciones button').withText('Aceptar');
 
-async function abrirMenuProceso(t, nombreProceso, usarSpan = true) {
-    const opcion = usarSpan
-        ? Selector('span').withText(nombreProceso)
-        : Selector('a').withText(nombreProceso);
-
-    await t
-        .click(Selector('a').withText('Procesos'))
-        .wait(1500)
-        .click(opcion)
-        .wait(3000);
+/**
+ * Abre la opción del menú Procesos. En Happgi Plus las opciones se llaman "Cartera", "Pedidos", "Inventario"
+ * e "Inventario con saldo inicial" (antes se buscaban en mayúsculas en todo el documento).
+ * Se busca dentro del módulo Procesos porque "Cartera", "Pedidos" e "Inventario" también existen en otros menús.
+ */
+async function abrirMenuProceso(t, nombreProceso) {
+    await abrirMenuHappgi(t, 'Procesos', nombreProceso);
+    await t.switchToMainWindow().wait(1500);
 }
 
 async function confirmarProceso(t) {
@@ -39,11 +38,12 @@ async function aceptarValidacionesSiExisten(t) {
     }
 }
 
-async function ejecutarProcesoConIframeOpcional(t, nombreProceso, usarSpan = true) {
-    await abrirMenuProceso(t, nombreProceso, usarSpan);
+async function ejecutarProcesoConIframeOpcional(t, nombreProceso) {
+    const pestanasAntes = await iframeTab.count;
+    await abrirMenuProceso(t, nombreProceso);
 
-    if (await iframeTab.exists) {
-        await t.switchToIframe(iframeTab).wait(1500);
+    if (await iframeTab.count > pestanasAntes) {
+        await t.switchToIframe(iframeTab.nth(-1)).wait(1500);
         await aceptarValidacionesSiExisten(t);
         await confirmarProceso(t);
         await cerrarPestana(t);
@@ -58,19 +58,19 @@ async function ejecutarPrueba(t, config, ingresar) {
     await ingresar(t, config);
     
         // CARTERA
-        await abrirMenuProceso(t, 'CARTERA');
+        await abrirMenuProceso(t, 'Cartera');
         await t.wait(5000);
         await confirmarProceso(t);
     
         // PEDIDOS
-        await abrirMenuProceso(t, 'PEDIDOS');
+        await abrirMenuProceso(t, 'Pedidos');
         await confirmarProceso(t);
     
         // INVENTARIO
-        await ejecutarProcesoConIframeOpcional(t, 'INVENTARIO');
+        await ejecutarProcesoConIframeOpcional(t, 'Inventario');
     
         // INVENTARIO CON SALDO INICIAL
-        await ejecutarProcesoConIframeOpcional(t, 'INVENTARIO CON SALDO INICIAL', false);
+        await ejecutarProcesoConIframeOpcional(t, 'Inventario con saldo inicial');
     
         await cerrarSesion(t);
 }

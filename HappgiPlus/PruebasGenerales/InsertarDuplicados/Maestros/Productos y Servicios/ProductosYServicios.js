@@ -53,7 +53,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             let mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     ///PRUEBA GRUPOS
      ///Se ingresa al maestro de Grupos
             
@@ -70,7 +70,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     ///PRUEBA LINEAS
          //Se ingresa al maestro de líneas
             
@@ -83,13 +83,13 @@ async function ejecutarPrueba(t, config, ingresar) {
             .wait(100)
             //El sistema permite cualquier caracter para el còdigo de la lìnea
             .typeText('#txtLineas_Descripcion .dx-texteditor-input', DESCRIPCION_LINEA)
-            .typeText('#txtLineas_UVT .dx-texteditor-input', UVT)
+            // El campo UVT ya no está en el formulario de Líneas de Happgi Plus
             //El sistema permite escribir %&E/ Pero a la hora de guardar se borra el campo, sólo permite números
             .click(Selector('#BtnGuardarLinea div').withText('Guardar'))
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     //PRUEBA TIPOS
        //Se ingresa al maestro de Tipos
            
@@ -107,7 +107,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     //PRUEBA PRODUCTOS
             //Se ingresa al maestro de productos
             
@@ -183,7 +183,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
         await cerrarPestana(t);
         await cerrarSesion(t);
 }

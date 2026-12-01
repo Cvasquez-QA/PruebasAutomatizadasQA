@@ -54,7 +54,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             let mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     ///PRUEBA CONCEPTOS DE PAGO
      //Se ingresa al maestro de Conceptos pago   
             
@@ -85,7 +85,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     ///PRUEBA CONCEPTOS DE PAGO
         //Se ingresa al maestro de entidad financiera
             
@@ -102,7 +102,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     //PRUEBA FORMAS DE PAGO
         //Se ingresa al maestro de Tablade Retención en la fuente     
             
@@ -129,7 +129,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     //PRUEBA MONEDAS
         //Se ingresa al maestro de Moneda
             
@@ -147,7 +147,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     //PRUEBA TABLAS RETEFUENTE
         //Se ingresa al maestro de Tablade Retención en la fuente     
             
@@ -169,7 +169,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     //PRUEBA TARIFAS CREE
         //Se ingresa al maestro de Tarifa CREE
             
@@ -186,7 +186,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     //PRUEBA TARIFAS DE IMPUESTOS
             //Se ingresa al maestro de tarifa de impuesto
             
@@ -203,7 +203,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
     //PRUEBA TARIFAS DE IVA
             //Se ingresa al maestro de Tarifa de Iva     
             
@@ -221,7 +221,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
         //PRUEBA UNIDADES
              //Se ingresa al maestro de unidad
             
@@ -240,7 +240,7 @@ async function ejecutarPrueba(t, config, ingresar) {
             mensaje= Selector('#swal2-content').innerText;
             await t
             .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
-            .click(Selector('button').withText('Aceptar').nth(1));
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
         await cerrarPestana(t);
         await cerrarSesion(t);
 }

@@ -9,7 +9,8 @@ import { abrirHerramientas,
 import { miHappgiAdminConfig } from '../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { testHappgiAdminConfig } from '../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const PERFIL = '0001 - MiNuevaDescPerfilQA2';
+// Se busca por el código: la descripción depende de si la prueba de Perfiles alcanzó a editarla
+const PERFIL = '0001 - ';
 const USUARIO = 'H11';
 const USUARIO_TEXTO = 'H11 - H11';
 const FILTRO_USUARIO = 'h11';

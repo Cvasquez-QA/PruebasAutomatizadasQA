@@ -29,10 +29,11 @@ const VALOR_UNITARIO_4 = '4000';
 const CANTIDAD_EDIT_1 = '2';
 const CANTIDAD_EDIT_2 = '3';
 const PREFIJO_DOCUMENTO = 'SETP - ';
-const TX_DOCUMENTO_ENVIO = '0101';
-const TX_DOCUMENTO_ENVIO_TEXTO = '0101Doc - PRUEBA FACTURA DE VENTA';
+// La transacción 0101Doc ya no existe en la empresa 8902: se usa la 01FE de pruebas
+const TX_DOCUMENTO_ENVIO = '01FE';
+const TX_DOCUMENTO_ENVIO_TEXTO = '01FE - PRUEBA FACTURA DE VENTA ELECTRONICA QA';
 const TERCERO_FILTRO = 'hgi';
-const TERCERO_TEXTO = '811021438 - HGI S.A.S - HGI S.A.S';
+const TERCERO_TEXTO = '811021438 - HGI S.A.S';
 const PRODUCTO = '010203';
 const CANTIDAD = '1';
 const VALOR_UNITARIO = '1000';
@@ -52,12 +53,8 @@ async function ejecutarPruebaDocumentos(t, config, ingresar) {
     await seleccionarOpcion(t, TX_DOCUMENTO_TEXTO);
     await t
             .click(Selector('#BtnGuardarDocumento span').withText('Guardar'))
-            .expect(Selector('.dx-item.dx-validationsummary-item div').withText('Debe seleccionar la dependencia').visible).ok('No muestra el mensaje de seleccionar la dependencia')
-            .click(Selector('#modal_Documento_validacion .close'))
-            .click('#Documento_Dependencia .dx-lookup-field')
-            .pressKey('down')
-            .pressKey('enter')
-            .click(Selector('#BtnGuardarDocumento div').withText('Guardar'))
+            // En Happgi Plus el campo Dependencia está oculto: el documento se guarda sin pedirla
+            .wait(2000)
             .click('#txtDocumento_Fecha_Vence .dx-texteditor-input')
             .pressKey('ctrl+a')
             .pressKey('backspace');
@@ -70,7 +67,7 @@ async function ejecutarPruebaDocumentos(t, config, ingresar) {
             .click(Selector('#BtnGuardarDocumento span').withText('Guardar'))
             .wait(2000);
     
-        const documento = Selector('#txtDocumento');
+        const documento = Selector('#txtDocumento .dx-texteditor-input');
         const numero = await documento.value;
         await t
             .typeText('#txtDocumento_Detalle_Producto_cursor_1', PRODUCTO_1)
@@ -126,6 +123,9 @@ async function ejecutarPruebaDocumentos(t, config, ingresar) {
         await t.wait(3000);
         await abrirMovimiento(t, 'DOCUMENTOS');
         await t
+            // El grid de documentos solo carga al pulsar Consultar (por defecto, documentos de hoy)
+            .click(Selector('#ButtonConsultar span').withText('Consultar'))
+            .wait(4000)
             .click(Selector('#ListagridDocumentos .dx-texteditor-input').nth(1))
             .pressKey('ctrl+a')
             .pressKey('backspace')
@@ -164,6 +164,9 @@ async function ejecutarPruebaDocumentos(t, config, ingresar) {
         await t.wait(3000);
         await abrirMovimiento(t, 'DOCUMENTOS');
         await t
+            // El grid de documentos solo carga al pulsar Consultar (por defecto, documentos de hoy)
+            .click(Selector('#ButtonConsultar span').withText('Consultar'))
+            .wait(4000)
             .click(Selector('#ListagridDocumentos .dx-texteditor-input').nth(1))
             .pressKey('ctrl+a')
             .pressKey('backspace')
@@ -201,15 +204,11 @@ async function ejecutarPruebaENVIODocumentos(t, config, ingresar) {
             await seleccionarOpcion(t, TERCERO_TEXTO);
     await t
             .click(Selector('#BtnGuardarDocumento span').withText('Guardar'))
-            .expect(Selector('.dx-item.dx-validationsummary-item div').withText('Debe seleccionar la dependencia').visible).ok('No muestra el mensaje de seleccionar la dependencia')
-            .click(Selector('#modal_Documento_validacion .close'))
-            .click('#Documento_Dependencia .dx-lookup-field')
-            .pressKey('down')
-            .pressKey('enter')
-            .click(Selector('#BtnGuardarDocumento div').withText('Guardar'))
+            // En Happgi Plus el campo Dependencia está oculto: el documento se guarda sin pedirla
+            .wait(2000)
             .wait(3000);
     
-        const documento = Selector('#txtDocumento');
+        const documento = Selector('#txtDocumento .dx-texteditor-input');
         const numero = await documento.value;
         await t
             .typeText('#txtDocumento_Detalle_Producto_cursor_1', PRODUCTO)

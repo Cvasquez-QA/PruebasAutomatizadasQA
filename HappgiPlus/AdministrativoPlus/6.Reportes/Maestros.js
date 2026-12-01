@@ -10,31 +10,25 @@ import { miHappgiAdminConfig } from '../../../ParametrosPruebas/ParametrosPrueba
 import { testHappgiAdminConfig } from '../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const PLANTILLAS = [
-    { nombre: 'Terceros', nth: 1, validarDatos: true, waitMs: 12000 },
-    { nombre: 'Productos', nth: 2, validarDatos: true, waitMs: 12000 },
+    { nombre: 'Terceros', validarDatos: true },
+    { nombre: 'Productos', validarDatos: true },
 ];
 
-/** Prefijo de controles de reporte varía por aplicativo (2350001, 2650001, etc.) */
-const listaPlantillas = Selector('[id$="_SlbListaPlantillas"]');
+/** Prefijo de controles de reporte varía por aplicativo (2350001, 2650001, etc.).
+ *  En Happgi Plus la lista de plantillas es un lookup "Reporte" con id <prefijo>_Lista_Plantillas. */
+const listaPlantillas = Selector('[id$="_Lista_Plantillas"] .dx-lookup-field');
 const btnGenerar = Selector('[id$="_BtnGenerar"] span').withText('Generar');
-const gridSinDatos = Selector('[id$="_GridReportes"] span').withText('Sin datos');
+const filasReporte = Selector('[id$="_GridReportes"] tr.dx-data-row');
 
-async function generarReporte(t, { nombre, nth, validarDatos, waitMs }) {
-    await t.click(listaPlantillas);
-
-    const opcion =
-        nth > 0
-            ? Selector('.dx-item.dx-list-item').nth(nth).find('div').withText(nombre)
-            : Selector('.dx-item.dx-list-item div').withText(nombre);
-
-    await t.click(opcion).click(btnGenerar);
-
-    if (waitMs > 0) {
-        await t.wait(waitMs);
-    }
+async function generarReporte(t, { nombre, validarDatos }) {
+    await t
+        .click(listaPlantillas)
+        .click(Selector('.dx-overlay-content .dx-list-item').filterVisible().withExactText(nombre))
+        .wait(1000)
+        .click(btnGenerar);
 
     if (validarDatos) {
-        await t.expect(gridSinDatos.visible).notOk(`El reporte ${nombre} no devolvió datos`);
+        await t.expect(filasReporte.exists).ok(`El reporte ${nombre} no devolvió datos`, { timeout: 60000 });
     }
 }
 
