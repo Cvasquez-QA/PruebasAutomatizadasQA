@@ -1,0 +1,62 @@
+import { test, expect } from '@playwright/test';
+import { testCRMConfig } from '../../ParametrosPruebas/ParametrosPruebas.js';
+import { cerrarSesion360, ingresarAplicacion, escribir, rutaArchivo } from '../../Funciones/HelpersHgi360PW.js';
+
+test.describe('Prueba INC058 CRM testerp - Archivos en Casos', () => {
+    test.beforeEach(async ({ page }) => {
+        await page.goto(testCRMConfig.pagina);
+    });
+
+    test('Prueba INC058 archivos en Casos CRM testerp', async ({ page }) => {
+        await ingresarAplicacion(page, testCRMConfig);
+        await page.waitForTimeout(4000);
+        await page.locator('a').filter({ hasText: 'Gestión' }).click();
+        await page.locator('span').filter({ hasText: 'Casos' }).click();
+        await page.waitForTimeout(1500);
+        await page.locator('#CasosConsulta_FiltroCaso .dx-texteditor-input').click();
+        await escribir(page.locator('#CasosConsulta_FiltroCaso .dx-texteditor-input'), '801523');
+        await page.locator('#CasosConsulta_BtnFiltrar div').filter({ hasText: 'Consultar' }).click();
+        await page.waitForTimeout(1500);
+        await page.locator('[class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').click();
+        await page.waitForTimeout(1500);
+        await page.locator('#TabsMenu .dx-icon.dx-icon-close').click();
+        await page.waitForTimeout(1500);
+        await page.locator('#Casos_frmGestion a').filter({ hasText: 'Archivos' }).click();
+        await page.locator('#gridEventos_Archivos .dx-icon.dx-icon-edit-button-addrow').click();
+        await page.waitForTimeout(1500);
+        const editor = page.locator('[data-bind="dxControlsDescendantBindings: true"]').nth(1).locator('.dx-texteditor-input');
+        await escribir(editor, 'descTxt');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Enter');
+        await page.locator('.dx-dropdowneditor-icon').nth(21).click();
+        await page.locator('.dx-list-item').filter({ hasText: 'Casos' }).click();
+        await page.locator('.dx-dropdowneditor-icon').nth(22).click();
+        await page.locator('.dx-list-item').filter({ hasText: 'Internos' }).click();
+        await page.waitForTimeout(1500);
+        await page.locator('#file_uploader .dx-fileuploader-input').setInputFiles(rutaArchivo('../../../ArchivosDePrueba/Texto.txt'));
+        await page.locator('span').filter({ hasText: 'Guardar' }).nth(1).click();
+        await page.waitForTimeout(1500);
+        await expect(page.locator('td').filter({ hasText: 'descTxt' }), 'No se guardó el registro').toBeVisible();
+        await page.locator('#gridEventos_Archivos .dx-icon.dx-icon-edit-button-addrow').click();
+        await page.waitForTimeout(1500);
+        await escribir(editor, 'descImg');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Enter');
+        await page.locator('.dx-dropdowneditor-icon').nth(21).click();
+        await page.locator('.dx-list-item').filter({ hasText: 'Casos' }).click();
+        await page.locator('.dx-dropdowneditor-icon').nth(22).click();
+        await page.locator('.dx-list-item').filter({ hasText: 'Internos' }).click();
+        await page.waitForTimeout(1500);
+        await page.locator('#file_uploader .dx-fileuploader-input').setInputFiles(rutaArchivo('../../../ArchivosDePrueba/Imagen.png'));
+        await page.locator('span').filter({ hasText: 'Guardar' }).nth(1).click();
+        await expect(page.locator('div').filter({ hasText: 'Registro guardado' }).nth(2), 'No salió el mensaje de confirmación').toBeVisible();
+        await expect(page.locator('td').filter({ hasText: 'descImg' }), 'No se guardó el registro').toBeVisible();
+        await page.locator('.dx-link.dx-link-delete.dx-icon-trash.dx-link-icon').first().click();
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(1500);
+        await page.locator('.dx-link.dx-link-delete.dx-icon-trash.dx-link-icon').first().click();
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(2000);
+        await cerrarSesion360(page);
+    });
+});

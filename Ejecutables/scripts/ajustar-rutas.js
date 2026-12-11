@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 /**
  * Ajusta las rutas relativas de las pruebas después de reorganizarlas en
- * Hgi360Enterprise/, Hgi360Legacy/ y Hgi360Standard/ (quedaron un nivel más abajo).
+ * Pruebas/PW/<Suite> y Pruebas/TestCafe/<Suite> (quedaron uno o más niveles más abajo
+ * que antes; Funciones/, ParametrosPruebas/, Planos/ siguen en la raíz). También revisa
+ * Inconsistencias/ (InconsistenciasWeb, InconsistenciasLegacy, InconsistenciasPW).
  *
  * Revisa cada .js de esas carpetas y, para cada texto que empiece por ../ o ..\\
  * (imports de Funciones/ParametrosPruebas, archivos de Planos/_uploads_, etc.):
  *   - si la ruta ya existe, no la toca;
- *   - si no existe pero agregando un nivel más (../) sí existe, la corrige.
+ *   - si no existe, prueba agregando 1, 2 o 3 niveles (../) y usa el primero que exista;
+ *   - si aun así no existe, prueba quitando 1 o 2 niveles (rutas con un nivel de más).
  * Se puede ejecutar varias veces: lo que ya está bien no se vuelve a cambiar.
  *
  * Uso (desde la carpeta PruebasAutomatizadasQA):
@@ -17,8 +20,9 @@ const fs = require('fs');
 const path = require('path');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
-const CARPETAS = ['Hgi360Enterprise', 'Hgi360Legacy', 'Hgi360Standard'];
+const CARPETAS = ['Pruebas/PW', 'Pruebas/TestCafe', 'Inconsistencias'];
 const SOLO_REVISAR = process.argv.includes('--revisar');
+const DETALLE = process.argv.includes('--detalle');
 
 function archivosJs(dir) {
     if (!fs.existsSync(dir)) return [];
@@ -55,10 +59,16 @@ for (const carpeta of CARPETAS) {
             const rel = subidas + resto;
             if (existe(base, rel)) return todo;
             const sep = subidas.includes('\\\\') ? '..\\\\' : '../';
-            const corregida = sep + rel;
-            if (existe(base, corregida)) {
-                cambios++;
-                return comilla + corregida + comilla;
+            const niveles = subidas.split(sep).length - 1;
+            const candidatas = [];
+            for (let n = 1; n <= 3; n++) candidatas.push(sep.repeat(niveles + n) + resto);
+            for (let n = 1; n <= 2 && niveles - n >= 1; n++) candidatas.push(sep.repeat(niveles - n) + resto);
+            for (const corregida of candidatas) {
+                if (existe(base, corregida)) {
+                    cambios++;
+                    if (DETALLE) console.log(`    ${rel}  ->  ${corregida}`);
+                    return comilla + corregida + comilla;
+                }
             }
             sinResolver.push(`${path.relative(RAIZ, archivo)}: ${rel}`);
             return todo;
@@ -74,6 +84,6 @@ for (const carpeta of CARPETAS) {
 
 console.log(`\n${SOLO_REVISAR ? 'Se cambiarían' : 'Se cambiaron'} ${rutasCambiadas} rutas en ${archivosCambiados} archivos.`);
 if (sinResolver.length) {
-    console.log(`\nRutas que no existen ni subiendo un nivel (revisar a mano): ${sinResolver.length}`);
+    console.log(`\nRutas que no existen ni agregando/quitando niveles (revisar a mano): ${sinResolver.length}`);
     for (const r of sinResolver) console.log('  - ' + r);
 }

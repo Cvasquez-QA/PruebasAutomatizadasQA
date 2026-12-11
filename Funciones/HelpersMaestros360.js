@@ -296,6 +296,7 @@ export async function guardarSinAviso(t, idGuardar, accion) {
  *   crear: [campos],           // campos adicionales al crear
  *   editar: [campos],          // campos a cambiar al editar
  *   validarEditado,            // texto que debe verse en la fila después de editar
+ *   antesDeGuardar,            // opcional: async (t, m) => {...} se ejecuta al crear, después de llenar los campos y antes de Guardar
  *   antesDeEliminar,           // opcional: async (t, m) => {...} se ejecuta antes de eliminar el registro
  *   editarSinAviso             // opcional: true si al guardar la edición la aplicación no muestra aviso (Terceros)
  * }
@@ -310,6 +311,10 @@ export async function ejecutarCrudMaestro(t, config, m) {
     // Crear
     await nuevoRegistroGrid360(t, m.grid);
     await llenarCampos(t, [{ id: m.campoCodigo, valor: m.codigo }, ...(m.crear || [])]);
+    // Validaciones propias del maestro sobre el formulario de creación (p. ej. pestañas E-Commerce de Productos)
+    if (m.antesDeGuardar) {
+        await m.antesDeGuardar(t, m);
+    }
     await guardarYConfirmar(t, m.guardar, CREADO, `Crear ${m.maestro} ${m.codigo}`);
     await buscarConRefresco360(t, m.grid, m.codigo);
     await t
@@ -385,4 +390,109 @@ export async function probarDuplicadoMaestro360(t, m, config = null) {
     await abrirMaestroConfig360(t, config, m.maestro, m.grupo);
     await eliminarFilaSiExiste360(t, m.grid, m.codigo);
     await cerrarPestana360(t);
+}
+
+/**
+ * Productos (hgi360 Standard y Enterprise): valida en el formulario abierto (crear) que existan
+ *  - la pestaña E-Commerce con: Visibilidad (lista de selección), Cantidad Máxima, Cantidad Mínima, Descripción Url,
+ *    Producto Habilitado Desde/Hasta, Producto Nuevo Desde/Hasta y los checks Habilitar Producto y Bajo Pedido
+ *  - la pestaña Descripción Corta con su editor de texto enriquecido, y que se pueda escribir en él.
+ * 10-dic-2026: los campos se ubican por el texto de su etiqueta (captura de test.hgi360.com), no por id:
+ * los ids de estos campos no se han validado en el navegador.
+ * Se usa en los MAESTRO de Productos como `antesDeGuardar: validarPestanasProducto360`.
+ */
+export const TEXTO_DESCRIPCION_CORTA = 'Descripcion corta QA';
+
+const pestanaFormulario = texto => Selector('.dx-tab, [role="tab"]').filterVisible().withText(texto);
+const editorPorEtiqueta = etiqueta => Selector('.dx-texteditor-label').filterVisible().withText(etiqueta)
+    .parent('.dx-texteditor');
+const checkPorTexto = texto => Selector('.dx-checkbox').filterVisible().withText(texto);
+const tituloSeccion = texto => Selector('div, span, label, p, h1, h2, h3, h4, h5, h6, legend')
+    .filterVisible()
+    .withText(texto)
+    .filter(nodo => !nodo.querySelector('.dx-texteditor'));
+
+async function abrirPestanaFormulario(t, texto, nombre) {
+    const pestana = pestanaFormulario(texto).nth(0);
+    await t
+        .expect(pestana.with({ timeout: 10000 }).exists).ok(`No existe la pestaña "${nombre}" en el formulario de Productos`)
+        // La barra de pestañas tiene flechas: las últimas pueden quedar fuera de la vista
+        .scrollIntoView(pestana)
+        .click(pestana)
+        .wait(500)
+        .expect(Selector('.erp-page-skeleton-bone').filterVisible().exists)
+        .notOk(`La pestaña "${nombre}" no terminó de cargar`, { timeout: 30000 });
+}
+
+const arriba = async selector => (await selector.boundingClientRect).top;
+
+export async function validarPestanaECommerceProducto360(t) {
+    await abrirPestanaFormulario(t, /^\s*E-?\s?Commerce\s*$/i, 'E-Commerce');
+
+    const visibilidad = editorPorEtiqueta(/^\s*Visibilidad\s*\*?\s*$/i).nth(0);
+    await t.expect(visibilidad.with({ timeout: 10000 }).exists).ok('E-Commerce: no existe el campo Visibilidad');
+    await t.expect(visibilidad.getAttribute('class')).match(/dx-selectbox|dx-lookup|dx-dropdowneditor/,
+        'E-Commerce: Visibilidad no es una lista de selección');
+
+    const campos = [
+        [/^\s*Cantidad M[aá]xima\s*\*?\s*$/i, 'Cantidad Máxima'],
+        [/^\s*Cantidad M[ií]nima\s*\*?\s*$/i, 'Cantidad Mínima'],
+        [/^\s*Descripci[oó]n Url\s*\*?\s*$/i, 'Descripción Url']
+    ];
+    for (const [etiqueta, nombre] of campos) {
+        const editor = editorPorEtiqueta(etiqueta).nth(0);
+        await t
+            .expect(editor.with({ timeout: 10000 }).exists).ok(`E-Commerce: no existe el campo ${nombre}`)
+            .expect(editor.find('.dx-texteditor-input').exists).ok(`E-Commerce: el campo ${nombre} no tiene caja de texto`);
+    }
+
+    // Producto Habilitado y Producto Nuevo: cada sección con sus fechas Desde y Hasta, en ese orden en pantalla
+    const habilitado = tituloSeccion(/^\s*Producto Habilitado\s*$/i).nth(-1);
+    const nuevo = tituloSeccion(/^\s*Producto Nuevo\s*$/i).nth(-1);
+    await t
+        .expect(habilitado.exists).ok('E-Commerce: no existe la sección Producto Habilitado')
+        .expect(nuevo.exists).ok('E-Commerce: no existe la sección Producto Nuevo');
+    const desde = editorPorEtiqueta(/^\s*Desde\s*\*?\s*$/i);
+    const hasta = editorPorEtiqueta(/^\s*Hasta\s*\*?\s*$/i);
+    await t
+        .expect(desde.count).gte(2, 'E-Commerce: deben existir 2 fechas "Desde" (Producto Habilitado y Producto Nuevo)')
+        .expect(hasta.count).gte(2, 'E-Commerce: deben existir 2 fechas "Hasta" (Producto Habilitado y Producto Nuevo)');
+    for (const editor of [desde.nth(0), desde.nth(1), hasta.nth(0), hasta.nth(1)]) {
+        await t.expect(editor.hasClass('dx-datebox')).ok('E-Commerce: un campo Desde/Hasta no es de fecha');
+    }
+    const yHabilitado = await arriba(habilitado);
+    const yNuevo = await arriba(nuevo);
+    const yDesde1 = await arriba(desde.nth(0));
+    const yHasta1 = await arriba(hasta.nth(0));
+    const yDesde2 = await arriba(desde.nth(1));
+    const yHasta2 = await arriba(hasta.nth(1));
+    await t
+        .expect(yHabilitado < yDesde1 && yDesde1 < yHasta1 && yHasta1 < yNuevo).ok('E-Commerce: Producto Habilitado no tiene sus fechas Desde y Hasta')
+        .expect(yNuevo < yDesde2 && yDesde2 < yHasta2).ok('E-Commerce: Producto Nuevo no tiene sus fechas Desde y Hasta');
+
+    // Checks
+    await t
+        .expect(checkPorTexto(/^\s*Habilitar Producto\s*$/i).exists).ok('E-Commerce: no existe el check Habilitar Producto')
+        .expect(checkPorTexto(/^\s*Bajo Pedido\s*$/i).exists).ok('E-Commerce: no existe el check Bajo Pedido');
+}
+
+export async function validarPestanaDescripcionCortaProducto360(t, texto = TEXTO_DESCRIPCION_CORTA) {
+    await abrirPestanaFormulario(t, /^\s*Descripci[oó]n Corta\s*$/i, 'Descripción Corta');
+
+    const editor = Selector('.dx-htmleditor').filterVisible().nth(0);
+    const contenido = editor.find('.ql-editor, [contenteditable]').nth(0);
+    await t
+        .expect(editor.with({ timeout: 10000 }).exists).ok('Descripción Corta: no existe el editor de texto')
+        .expect(editor.find('.dx-htmleditor-toolbar, .ql-toolbar, [role="toolbar"]').filterVisible().exists)
+        .ok('Descripción Corta: el editor no tiene la barra de formato')
+        .expect(contenido.getAttribute('contenteditable')).eql('true', 'Descripción Corta: el editor no es editable')
+        .click(contenido)
+        .typeText(contenido, texto, { replace: true })
+        .expect(contenido.innerText).contains(texto, 'Descripción Corta: no se pudo escribir en el editor');
+}
+
+/** Las dos validaciones anteriores; firma de los ganchos de ejecutarCrudMaestro: (t, m). */
+export async function validarPestanasProducto360(t) {
+    await validarPestanaECommerceProducto360(t);
+    await validarPestanaDescripcionCortaProducto360(t);
 }

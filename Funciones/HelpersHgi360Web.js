@@ -1,4 +1,16 @@
 import { ClientFunction, Selector } from 'testcafe';
+import { esperaInformacion } from './esperaInformacion.js';
+
+/** Mismo valor que Funciones/esperaInformacion.js. Editarlo allí cambia todas las pruebas. */
+export { esperaInformacion };
+
+/** Espera esperaInformacion segundos después de abrir un maestro o un movimiento. */
+const esperarInformacion = async t => {
+    const segundos = Number(esperaInformacion) || 0;
+    if (segundos > 0) {
+        await t.wait(segundos * 1000);
+    }
+};
 
 /**
  * Helpers para mi.hgi360.com (ERP web en React).
@@ -314,8 +326,8 @@ const abrirMenu360 = async (t, modulo, opcion) => {
         .expect(destino.filterVisible().with({ timeout: 8000 }).exists).ok(
             `No se encontró "${opcion}" en el menú ${modulo}`
         )
-        .click(destino.filterVisible().nth(0))
-        .wait(1500);
+        .click(destino.filterVisible().nth(0));
+    await esperarInformacion(t);
 };
 
 /**
@@ -343,8 +355,8 @@ export const abrirMaestros360 = async (t, nombreMaestro, grupo = null) => {
         .expect(opcionMenu.with({ timeout: 8000 }).exists).ok(
             `No se encontró el maestro "${nombreMaestro}" en el menú (grupo=${grupo || 'ninguno'})`
         )
-        .click(opcionMenu)
-        .wait(1500);
+        .click(opcionMenu);
+    await esperarInformacion(t);
 };
 
 export const abrirMovimientos360 = async (t, nombreMovimiento) => {
@@ -384,6 +396,37 @@ export const abrirAyuda360 = async (t, nombreOpcion) => {
 
 export const abrirIA360 = async (t, nombreOpcion) => {
     await abrirMenu360(t, 'IA', nombreOpcion);
+};
+
+/**
+ * Menú superior (enlace + opción): IA > INTELIGENCIA ARTIFICIAL,
+ * Facturación Electrónica > FACTURA E, y el mismo patrón en Procesos,
+ * Herramientas, Utilitarios o Reportes cuando no usan el menú lateral.
+ */
+export const abrirEnlace360 = async (t, menu, opcion) => {
+    await t.click(Selector('a').withText(menu));
+    if (opcion) {
+        await t.click(Selector('span').withText(opcion));
+    }
+    await esperarInformacion(t);
+};
+
+/** Facturación Electrónica: menú lateral si está visible; si no, el enlace superior. */
+export const abrirFacturacionElectronica360 = async (t, opcion = 'FACTURA E') => {
+    const lateral = Selector('#ErpSidebarModulos span').withExactText('Facturación Electrónica').filterVisible();
+    if (await lateral.with({ timeout: 1500 }).exists) {
+        await abrirMenu360(t, 'Facturación Electrónica', opcion);
+        return;
+    }
+    await abrirEnlace360(t, 'Facturación Electrónica', opcion);
+};
+
+/** Entrada del menú lateral que abre la pantalla directo, sin tarjetas (por ejemplo Chatea con Isa). */
+export const abrirOpcionLateral360 = async (t, nombre) => {
+    const boton = Selector('#ErpSidebarModulos span').withExactText(nombre).filterVisible();
+    await t.expect(boton.with({ timeout: 30000 }).exists).ok(`No apareció ${nombre} en el menú lateral`);
+    await t.click(boton);
+    await esperarInformacion(t);
 };
 
 export async function confirmarProceso(t) {
@@ -456,6 +499,7 @@ export const ingresarAplicacion = async (t, config) => {
     await t.switchToMainWindow();
     await t.maximizeWindow();
     await t.wait(2000);
+    await esperarInformacion(t);
     const empresa = Selector('input.dx-texteditor-input[placeholder="Identificación Empresa"]');
     const usuario = Selector('input.dx-texteditor-input[placeholder="Usuario"]');
     const clave = Selector('input.dx-texteditor-input[placeholder="Contraseña"]');

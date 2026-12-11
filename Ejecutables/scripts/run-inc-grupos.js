@@ -3,7 +3,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const projectRoot = path.resolve(__dirname, '..', '..');
-const incDir = path.join(projectRoot, 'Inconsistencias');
+const incDir = path.join(projectRoot, 'Inconsistencias', 'InconsistenciasLegacy');
 const gruposPath = path.join(incDir, 'grupos.json');
 const GROUP_SIZE = 10;
 
@@ -73,7 +73,7 @@ function runTestcafe(files, reportRel, tcArgs) {
 
     const args = [
         'chrome',
-        ...files.map(file => path.join('Inconsistencias', file).replace(/\\/g, '/')),
+        ...files.map(file => path.join('Inconsistencias', 'InconsistenciasLegacy', file).replace(/\\/g, '/')),
         ...tcArgs,
         '--reporter',
         `html:${reportRel.replace(/\\/g, '/')}`,
@@ -133,7 +133,7 @@ function runFn(tcArgs) {
 function main() {
     const [command = 'list', ...rest] = process.argv.slice(2);
     if (!fs.existsSync(incDir)) {
-        console.error(`No se encontro la carpeta Inconsistencias en ${projectRoot}`);
+        console.error(`No se encontro la carpeta Inconsistencias/InconsistenciasLegacy en ${projectRoot}`);
         process.exit(1);
     }
 

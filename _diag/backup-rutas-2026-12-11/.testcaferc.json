@@ -1,0 +1,9 @@
+{
+  "skipJsErrors": true,
+  "disableScreenshots": true,
+  "disableNativeAutomation": true,
+  "ajaxRequestTimeout": 60000,
+  "selectorTimeout": 5000,
+  "pageLoadTimeout": 5000,
+  "testExecutionTimeout": 480000
+}

@@ -483,6 +483,51 @@ export const testHappgiPosConfig = {
     docFacturaE: '990053000'
 };
 
+
+export const testHappgiLiteAdminConfig = {
+    pagina: 'https://test.happgi.com',
+    modulo: 'Administración',
+    empresa: '8901',
+    usuario: 'AutAdmin',
+    clave: 'Calidad2026*',
+    idEmpleado: '111111113',
+    nombEmpleado: 'Camilo',
+    apellido1Empleado: 'Prueba 1',
+    apellido2Empleado: 'QA',
+    nombreEmpleado: 'Prueba 1 QA Camilo',
+    fecha: '2026-01-28',
+    docFacturaE: '990053000'
+};
+
+export const testHappgiLiteContableConfig = {
+    pagina: 'https://test.happgi.com',
+    modulo: 'Contable',
+    empresa: '8901',
+    usuario: 'AutContable',
+    clave: 'Calidad2026*',
+    idEmpleado: '111111113',
+    nombEmpleado: 'Camilo',
+    apellido1Empleado: 'Prueba 1',
+    apellido2Empleado: 'QA',
+    nombreEmpleado: 'Prueba 1 QA Camilo',
+    fecha: '2026-01-28',
+    docFacturaE: '990053000'
+};
+
+export const testHappgiLiteNominaConfig = {
+    pagina: 'https://test.happgi.com',
+    modulo: 'Nomina',
+    empresa: '8901',
+    usuario: 'AutNomina',
+    clave: 'Calidad2026*',
+    idEmpleado: '111111113',
+    nombEmpleado: 'Camilo',
+    apellido1Empleado: 'PruebaEmp',
+    apellido2Empleado: 'QA',
+    nombreEmpleado: 'PruebaEmp QA Camilo',
+    fecha: '2026-01-28',
+    docFacturaE: '990053000'
+};
 /* ------------------------------------------------------------------
  * Ambientes Web (React) de test.hgi360.com por módulo.
  * Los usan las carpetas PosHgi360Web, NominaHgi360Web, PosGourmetHgi360Web y PhHgi360Web

@@ -1,4 +1,16 @@
 import { Selector } from 'testcafe';
+import { esperaInformacion } from './esperaInformacion.js';
+
+/** Mismo valor que Funciones/esperaInformacion.js. Editarlo allí cambia todas las pruebas. */
+export { esperaInformacion };
+
+/** Espera esperaInformacion segundos después de abrir un maestro o un movimiento. */
+const esperarInformacion = async t => {
+    const segundos = Number(esperaInformacion) || 0;
+    if (segundos > 0) {
+        await t.wait(segundos * 1000);
+    }
+};
 
 export const iframeTab = Selector('iframe').withAttribute('id', /^iframe_tab_/);
 export const filtrarPorInput = Selector('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input');
@@ -101,9 +113,8 @@ export const abrirMaestros = async (t, nombreMaestro) => {
     await t
         .click(Selector('a').withText('Maestros'))
         .click(Selector('span').withText(nombreMaestro))
-        .wait(1500)
-        .switchToIframe(iframeTab)
-        .wait(1500);
+        .switchToIframe(iframeTab);
+    await esperarInformacion(t);
 };
 
 export const mostrarMenu360 = async t => {
@@ -131,9 +142,8 @@ const abrirMenu360 = async (t, modulo, opcion) => {
     await t
         .click(Selector('#ErpSidebarModulos span').withText(modulo))
         .click(Selector('#ErpMenuCardGrid span').withText(opcion))
-        .wait(1500)
-        .switchToIframe(iframeTab)
-        .wait(1500);
+        .switchToIframe(iframeTab);
+    await esperarInformacion(t);
 };
 
 /**
@@ -169,10 +179,8 @@ export const abrirMaestros360 = async (t, nombreMaestro, grupo = null) => {
         .expect(opcionMenu.with({ timeout: 8000 }).exists).ok(
             `No se encontró el maestro "${nombreMaestro}" en el menú (grupo=${grupo || 'ninguno'})`
         )
-        .click(opcionMenu)
-        .wait(1500)
-        //.switchToIframe(iframeTab)
-        .wait(1500);
+        .click(opcionMenu);
+    await esperarInformacion(t);
 };
 
 export const abrirMovimientos360 = async (t, nombreMovimiento) => {
@@ -189,8 +197,8 @@ export const abrirHerramientas360 = async (t, nombreHerramienta) => {
 export const abrirProcesos360 = async (t, nombreProceso) => {
     await t
     .click(Selector('#ErpSidebarModulos span').withText('Procesos'))
-    .click(Selector('#ErpMenuCardGrid span').withText(nombreProceso))
-    .wait(1500)
+    .click(Selector('#ErpMenuCardGrid span').withText(nombreProceso));
+    await esperarInformacion(t);
 };
 
 const btnConfirmarSwal = Selector('.swal2-confirm.btn.btn-success');
@@ -232,22 +240,33 @@ export const abrirIA360 = async (t, nombreOpcion) => {
     await abrirMenu360(t, 'IA', nombreOpcion);
 };
 
+/** Menú superior (enlace + opción). Espera esperaInformacion antes de seguir. */
+export const abrirEnlace360 = async (t, menu, opcion) => {
+    await t.click(Selector('a').withText(menu));
+    if (opcion) {
+        await t.click(Selector('span').withText(opcion));
+    }
+    await esperarInformacion(t);
+};
+
+export const abrirFacturacionElectronica360 = async (t, opcion = 'FACTURA E') => {
+    await abrirEnlace360(t, 'Facturación Electrónica', opcion);
+};
+
 export const abrirHerramientas = async (t, nombreHerramienta) => {
     await t
         .click(Selector('a').withText('Herramientas'))
         .click(Selector('span').withText(nombreHerramienta))
-        .wait(1500)
-        .switchToIframe(iframeTab)
-        .wait(1500);
+        .switchToIframe(iframeTab);
+    await esperarInformacion(t);
 };
 
 export const abrirMovimiento = async (t, nombreMovimiento) => {
         await t
             .click(Selector('a').withText('Movimientos'))
             .click(Selector('a').withText(nombreMovimiento))
-            .wait(1500)
-            .switchToIframe(iframeTab)
-            .wait(1500);
+            .switchToIframe(iframeTab);
+    await esperarInformacion(t);
     };
 
 /** Menú Movimiento (singular) usado en PosHgi360Legacy */
@@ -260,8 +279,8 @@ export const abrirMovimientoPos = async (t, nombreMovimiento) => {
 
     await t
         .wait(10000)
-        .switchToIframe(iframeTab)
-        .wait(1500);
+        .switchToIframe(iframeTab);
+    await esperarInformacion(t);
 };
 
 export const abrirUtilitarios = async (t, nombreUtilitario) => {
@@ -273,35 +292,32 @@ export const abrirUtilitarios = async (t, nombreUtilitario) => {
 
     await t
         .wait(10000)
-        .switchToIframe(iframeTab)
-        .wait(1500);
+        .switchToIframe(iframeTab);
+    await esperarInformacion(t);
 };
 
 export const abrirProcesos = async (t, nombreProceso) => {
     await t
         .click(Selector('a').withText('Procesos'))
         .click(Selector('span').withText(nombreProceso))
-        .wait(1500)
-        .switchToIframe(iframeTab)
-        .wait(1500);
+        .switchToIframe(iframeTab);
+    await esperarInformacion(t);
 };
 
 export const abrirReportes = async (t, nombreReporte) => {
     await t
         .click(Selector('a').withText('Reportes'))
         .click(Selector('span').withText(nombreReporte))
-        .wait(1500)
-        .switchToIframe(iframeTab)
-        .wait(1500);
+        .switchToIframe(iframeTab);
+    await esperarInformacion(t);
 };
 
 export const abrirNominaE = async (t, nombreOpcion) => {
     await t
         .click(Selector('a').withText('NominaE'))
         .click(Selector('span').withText(nombreOpcion))
-        .wait(1500)
-        .switchToIframe(iframeTab)
-        .wait(1500);
+        .switchToIframe(iframeTab);
+    await esperarInformacion(t);
 };
 
 export const abrirTransaccion = async (t, texto) => {
