@@ -1,12 +1,19 @@
 {
   "name": "pruebas-automatizadas-qa",
   "version": "1.0.0",
-  "description": "Pruebas automatizadas TestCafe para HGI360 y Happgi",
+  "description": "Pruebas automatizadas TestCafe y Playwright para HGI360",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Usa los .bat en Ejecutables\" && exit 1",
+    "postinstall": "playwright install chrome",
+    "test": "echo Usa los .bat en Ejecutables o npm run pw / npm run tc && exit 1",
     "pw": "playwright test",
-    "pw:reporte": "playwright show-report Reportes/playwright"
+    "pw:inc": "playwright test --project=inconsistencias",
+    "pw:generales": "playwright test --project=generales",
+    "pw:reporte": "playwright show-report Reportes/playwright",
+    "tc": "node node_modules/testcafe/bin/testcafe-with-v8-flag-filter.js"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "keywords": [],
   "author": "",

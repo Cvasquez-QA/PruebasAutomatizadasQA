@@ -1,5 +1,38 @@
+# Dependencias (cada máquina corre npm install)
 node_modules/
+
+# Reportes y resultados locales
 Reportes/
+test-results/
+playwright-report/
+Reportes/playwright/
+Reportes/playwright-resultados/
+
+# Diagnósticos y temporales
+_diag/
+_tmp_diag/
+**/_tmp_*/
+**/_tmp_*.js
+**/_tmp_*.json
+
+# Secretos y entornos locales
+.env
+.env.*
+!.env.example
+usuarios.json
+**/credentials.json
+**/secrets.json
+
+# Logs y basura del SO / IDE
 *.log
+npm-debug.log*
 .DS_Store
 Thumbs.db
+*.tmp
+*.bak
+.vscode/
+.idea/
+
+# Capturas / traces sueltos fuera de Reportes
+**/test-failed-*.png
+**/trace.zip
