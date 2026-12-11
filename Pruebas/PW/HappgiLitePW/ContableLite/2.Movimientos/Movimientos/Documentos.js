@@ -4,246 +4,204 @@ import {
     abrirMovimiento,
     cerrarPestana,
     cerrarSesion,
-    filtrarPor,
-    ingresarAplicacion,
-    seleccionarOpcion,
     escribir,
     existe,
+    ingresarAplicacion,
+    seleccionarOpcion,
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiLiteAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiLiteContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const TX_DOCUMENTO = '25';
-const TX_DOCUMENTO_TEXTO = '25 - VALIDACION CAMPOS';
-const DESCUENTO = '10';
-const PRODUCTO_1 = '01';
-const CANTIDAD_1 = '1';
-const VALOR_UNITARIO_1 = '1000';
-const PRODUCTO_2 = '02';
-const CANTIDAD_2 = '2';
-const VALOR_UNITARIO_2 = '2000';
-const PRODUCTO_3 = '03';
-const CANTIDAD_3 = '3';
-const VALOR_UNITARIO_3 = '3000';
-const PRODUCTO_4 = '04';
-const CANTIDAD_4 = '4';
-const VALOR_UNITARIO_4 = '4000';
-const CANTIDAD_EDIT_1 = '2';
-const CANTIDAD_EDIT_2 = '3';
-const PREFIJO_DOCUMENTO = 'SETP - ';
-// La transacción 0101Doc ya no existe en la empresa 8902: se usa la 01FE de pruebas
-const TX_DOCUMENTO_ENVIO = '01FE';
-const TX_DOCUMENTO_ENVIO_TEXTO = '01FE - PRUEBA FACTURA DE VENTA ELECTRONICA QA';
-const TERCERO_FILTRO = 'hgi';
-const TERCERO_TEXTO = '811021438 - HGI S.A.S';
-const PRODUCTO = '010203';
-const CANTIDAD = '1';
-const VALOR_UNITARIO = '1000';
+/**
+ * HappgiLite Contable > Movimientos > Documentos (test.happgi.com, AutContable / 8901).
+ * [11-dic-2026] Ajustada al formulario Contable React (#BtnNuevoConDocumento / #ConDocumento_* /
+ * #BtnGuardarLineaConDocumentoDetalle), igual que Contable360 / ContablePlus.
+ */
 
-async function ejecutarPruebaDocumentos(page, config, ingresar) {
-    await ingresar(page, config);
-        await abrirMovimiento(page, 'DOCUMENTOS');
-        await page.locator('#ListagridDocumentos .dx-icon.dx-icon-add').first().click();
-        await page.locator('#Documento_Transaccion .dx-lookup-field').first().click();
-        await page.waitForTimeout(3000);
-    
-        await filtrarPor(page, TX_DOCUMENTO);
-        await page.waitForTimeout(2000);
-    await seleccionarOpcion(page, TX_DOCUMENTO_TEXTO);
-    await page.locator('#BtnGuardarDocumento span').filter({ hasText: 'Guardar' }).first().click();
-    await page.waitForTimeout(2000);
-    await page.locator('#txtDocumento_Fecha_Vence .dx-texteditor-input').first().click();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-    
-        const today = new Date();
-        const formattedDate = today.toISOString().split('T')[0];
-        await escribir(page.locator('#txtDocumento_Fecha_Vence .dx-texteditor-input'), formattedDate, { reemplazar: false });
-        await escribir(page.locator('#txtDocumento_Descuento .dx-texteditor-input'), DESCUENTO, { reemplazar: false });
-        await page.locator('#BtnGuardarDocumento span').filter({ hasText: 'Guardar' }).first().click();
-        await page.waitForTimeout(2000);
-    
-        const documento = page.locator('#txtDocumento .dx-texteditor-input');
-        const numero = await documento.first().inputValue();
-        await escribir(page.locator('#txtDocumento_Detalle_Producto_cursor_1'), PRODUCTO_1, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.keyboard.press('Enter');
-        await escribir(page.locator('#txtDocumento_Detalle_Cantidad_cursor_1'), CANTIDAD_1, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.locator('#txtDocumento_Detalle_ValorUnitario_cursor_1').first().click();
-        await page.keyboard.press('Control+A');
-        await page.keyboard.press('Backspace');
-        await escribir(page.locator('#txtDocumento_Detalle_ValorUnitario_cursor_1'), VALOR_UNITARIO_1, { reemplazar: false });
-        await page.locator('#txtDocumento_Detalle_Boton_1 .dx-icon.dx-icon-check').first().click();
-        await page.waitForTimeout(3000);
-        await expect(page.locator('#txtDocumento_Detalle_Boton_1 .dx-icon.dx-icon-check').first(), 'Sigue en la primera línea').toBeHidden();
-        await escribir(page.locator('#txtDocumento_Detalle_Producto_cursor_2'), PRODUCTO_2, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.keyboard.press('Enter');
-        await escribir(page.locator('#txtDocumento_Detalle_Cantidad_cursor_2'), CANTIDAD_2, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.locator('#txtDocumento_Detalle_ValorUnitario_cursor_2').first().click();
-        await page.keyboard.press('Control+A');
-        await page.keyboard.press('Backspace');
-        await escribir(page.locator('#txtDocumento_Detalle_ValorUnitario_cursor_2'), VALOR_UNITARIO_2, { reemplazar: false });
-        await page.locator('#txtDocumento_Detalle_Boton_2 .dx-icon.dx-icon-check').first().click();
-        await page.waitForTimeout(3000);
-        await expect(page.locator('#txtDocumento_Detalle_Boton_2 .dx-icon.dx-icon-check').first(), 'Sigue en la segunda línea').toBeHidden();
-        await escribir(page.locator('#txtDocumento_Detalle_Producto_cursor_3'), PRODUCTO_3, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.keyboard.press('Enter');
-        await escribir(page.locator('#txtDocumento_Detalle_Cantidad_cursor_3'), CANTIDAD_3, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.locator('#txtDocumento_Detalle_ValorUnitario_cursor_3').first().click();
-        await page.keyboard.press('Control+A');
-        await page.keyboard.press('Backspace');
-        await escribir(page.locator('#txtDocumento_Detalle_ValorUnitario_cursor_3'), VALOR_UNITARIO_3, { reemplazar: false });
-        await page.locator('#txtDocumento_Detalle_Boton_3 .dx-icon.dx-icon-check').first().click();
-        await page.waitForTimeout(3000);
-        await expect(page.locator('#txtDocumento_Detalle_Boton_3 .dx-icon.dx-icon-check').first(), 'Sigue en la tercera línea').toBeHidden();
-        await escribir(page.locator('#txtDocumento_Detalle_Producto_cursor_4'), PRODUCTO_4, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.keyboard.press('Enter');
-        await escribir(page.locator('#txtDocumento_Detalle_Cantidad_cursor_4'), CANTIDAD_4, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.locator('#txtDocumento_Detalle_ValorUnitario_cursor_4').first().click();
-        await page.keyboard.press('Control+A');
-        await page.keyboard.press('Backspace');
-        await escribir(page.locator('#txtDocumento_Detalle_ValorUnitario_cursor_4'), VALOR_UNITARIO_4, { reemplazar: false });
-        await page.locator('#txtDocumento_Detalle_Boton_4 .dx-icon.dx-icon-check').first().click();
-        await page.waitForTimeout(1500);
-        await page.locator('#BtnGuardarDocumento span').filter({ hasText: 'Guardar' }).first().click();
-    
-        await cerrarPestana(page);
-        await page.waitForTimeout(3000);
-        await abrirMovimiento(page, 'DOCUMENTOS');
-        await page.locator('#ButtonConsultar span').filter({ hasText: 'Consultar' }).first().click();
-        await page.waitForTimeout(4000);
-        await page.locator('#ListagridDocumentos .dx-texteditor-input').nth(1).click();
-        await page.keyboard.press('Control+A');
-        await page.keyboard.press('Backspace');
-        await escribir(page.locator('#ListagridDocumentos .dx-texteditor-input').nth(1), (PREFIJO_DOCUMENTO + numero), { reemplazar: false });
-        await page.waitForTimeout(6000);
-        await expect(page.locator('td').filter({ hasText: PREFIJO_DOCUMENTO + numero }).first(), 'no se encuentra el documento').toBeAttached();
-        await page.waitForTimeout(3000);
-        await page.locator('#ListagridDocumentos [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').first().click();
-        await page.waitForTimeout(4000);
-    
-        const button = page.locator('#BtnImprimirDocumento');
-        const ariaDisabledValue = await button.first().getAttribute('aria-disabled');
-        if (page.locator('#frmDocumento label').filter({ hasText: 'No recibido' })) {
-            expect(ariaDisabledValue, 'El botón imprimir está  habilitado sin el documento haber sido enviado a la DIAN').toEqual('true');
-        }
-    
-        await page.waitForTimeout(3000);
-        await page.locator('#txtDocumento_Detalle_Cantidad_cursor_1').first().click();
-        await page.keyboard.press('Control+A');
-        await page.keyboard.press('Backspace');
-        await escribir(page.locator('#txtDocumento_Detalle_Cantidad_cursor_1'), CANTIDAD_EDIT_1, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.locator('#txtDocumento_Detalle_Boton_1 .dx-icon.dx-icon-check').first().click();
-        await page.waitForTimeout(4000);
-        await page.locator('#txtDocumento_Detalle_Cantidad_cursor_2').first().click();
-        await page.keyboard.press('Control+A');
-        await page.keyboard.press('Backspace');
-        await escribir(page.locator('#txtDocumento_Detalle_Cantidad_cursor_2'), CANTIDAD_EDIT_2, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.locator('#txtDocumento_Detalle_Boton_2 .dx-icon.dx-icon-check').first().click();
-        await page.waitForTimeout(4000);
-        await page.locator('#BtnGuardarDocumento div').filter({ hasText: 'Guardar' }).first().click();
-    
-        await cerrarPestana(page);
-        await page.waitForTimeout(3000);
-        await abrirMovimiento(page, 'DOCUMENTOS');
-        await page.locator('#ButtonConsultar span').filter({ hasText: 'Consultar' }).first().click();
-        await page.waitForTimeout(4000);
-        await page.locator('#ListagridDocumentos .dx-texteditor-input').nth(1).click();
-        await page.keyboard.press('Control+A');
-        await page.keyboard.press('Backspace');
-        await escribir(page.locator('#ListagridDocumentos .dx-texteditor-input').nth(1), (PREFIJO_DOCUMENTO + numero), { reemplazar: false });
-        await page.waitForTimeout(3000);
-        await page.locator('#ListagridDocumentos [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').first().click();
-        await page.waitForTimeout(5000);
-        await expect(page.locator('#txtDocumento_Detalle_Cantidad_cursor_1').first()).toHaveValue(String(CANTIDAD_EDIT_1));
-        await expect(page.locator('#txtDocumento_Detalle_Cantidad_cursor_2').first()).toHaveValue(String(CANTIDAD_EDIT_2));
-        await page.locator('#BtnEliminarDocumento div').filter({ hasText: 'Eliminar' }).first().click();
-        await page.locator('.swal2-actions button').filter({ hasText: 'Aceptar' }).first().click();
-        await page.waitForTimeout(2000);
-    
-        await cerrarPestana(page);
-        await cerrarSesion(page);
+const COMPROBANTE = '09';
+const COMPROBANTE_TEXTO = '09 - CAJA MENOR';
+const CUENTA = '11050501';
+const VALOR_1 = 1000;
+const VALOR_2 = 500;
+const DETALLE = 'PRUEBA QA DOCUMENTOS CONTABLE HAPPGI LITE';
+
+const listaNuevo = page => page.locator('#BtnNuevoConDocumento').filter({ visible: true });
+const formulario = page => page.locator('#PnlGestionConDocumentos').filter({ visible: true });
+const campoComprobante = page => page.locator('#ConDocumento_Gestion_Comprobante .dx-lookup-field').filter({ visible: true });
+const numeroDocumento = page => page.locator('#txtConDocumentoGestion .dx-texteditor-input').filter({ visible: true });
+const btnGuardarDoc = page => page.locator('#BtnGuardarConDocumento span').filter({ hasText: 'Guardar', visible: true });
+const btnEliminarDoc = page => page.locator('#PnlGestionConDocumentos span').filter({ hasText: 'Eliminar', visible: true });
+const btnGuardarLinea = page => page.locator(
+    '#BtnGuardarLineaConDocumentoDetalle .dx-icon.dx-icon-save, #BtnGuardarLineaConDocumentoDetalle'
+).filter({ visible: true });
+const inputDetalle = (page, nombre) => page.locator(`#txtConDocumento_Detalle_${nombre} .dx-texteditor-input`)
+    .filter({ visible: true });
+const filasDetalle = page => page.locator('#gridConDocumentos_DetalleConsulta tr.dx-data-row').filter({ visible: true });
+const totalDebito = page => page.locator('#txtConDocumentoDescripcionDebito .dx-texteditor-input');
+const totalCredito = page => page.locator('#txtConDocumentoDescripcionCredito .dx-texteditor-input');
+const totalDiferencia = page => page.locator('#txtConDocumentoDescripcionDiferencia .dx-texteditor-input');
+const btnConfirmar = page => page.locator('button.swal2-confirm, button').filter({ hasText: /^(Aceptar|Eliminar|Sí|Si)$/i, visible: true });
+
+const aNumero = texto => Number(String(texto || '0').replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')) || 0;
+const leerValor = async locator => aNumero(await locator.first().inputValue().catch(() => '0'));
+
+async function aceptarDialogoSiExiste(page, timeout = 2000) {
+    if (await existe(btnConfirmar(page), timeout)) {
+        await btnConfirmar(page).first().click();
+        await page.waitForTimeout(1000);
+    }
 }
 
-async function ejecutarPruebaENVIODocumentos(page, config, ingresar) {
-    await ingresar(page, config);
-        await abrirMovimiento(page, 'DOCUMENTOS');
-        await page.waitForTimeout(4000);
-        await page.locator('#ListagridDocumentos .dx-icon.dx-icon-add').first().click();
-        await page.locator('#Documento_Transaccion .dx-lookup-field').first().click();
-    
-        await filtrarPor(page, TX_DOCUMENTO_ENVIO);
+async function elegirComprobante(page) {
+    await campoComprobante(page).first().click();
+    await page.waitForTimeout(1000);
+    const filtro = page.locator('.dx-overlay-content .dx-texteditor-input, .dx-list-search .dx-texteditor-input')
+        .filter({ visible: true });
+    if (await filtro.count()) {
+        await escribir(filtro.first(), COMPROBANTE);
         await page.waitForTimeout(1500);
-    await seleccionarOpcion(page, TX_DOCUMENTO_ENVIO_TEXTO);
-    await page.locator('#Documento_Tercero .dx-lookup-field').first().click();
-    
-        await filtrarPor(page, TERCERO_FILTRO);
-            await seleccionarOpcion(page, TERCERO_TEXTO);
-    await page.locator('#BtnGuardarDocumento span').filter({ hasText: 'Guardar' }).first().click();
+    }
+    await seleccionarOpcion(page, COMPROBANTE_TEXTO);
+    await page.waitForTimeout(1000);
+}
+
+async function abrirListaDocumentos(page) {
+    await abrirMovimiento(page, 'Documentos');
+    if (!(await existe(listaNuevo(page), 5000))) {
+        await cerrarPestana(page).catch(() => undefined);
+        await abrirMovimiento(page, 'DOCUMENTOS');
+    }
+    await expect(listaNuevo(page).first(), 'No apareció BtnNuevoConDocumento en Documentos Contable HappgiLite')
+        .toBeVisible({ timeout: 20000 });
+}
+
+async function nuevoDocumento(page) {
+    const icono = listaNuevo(page).locator('.dx-icon.dx-icon-add');
+    if (await icono.count()) {
+        await icono.first().click();
+    } else {
+        await listaNuevo(page).first().click();
+    }
     await page.waitForTimeout(2000);
+    await expect(campoComprobante(page).first(), 'No se abrió el formulario tras BtnNuevoConDocumento')
+        .toBeVisible({ timeout: 15000 });
+    await elegirComprobante(page);
+    await expect(btnGuardarDoc(page).first(), 'No está Guardar del documento').toBeVisible({ timeout: 10000 });
+    await btnGuardarDoc(page).first().click();
+    await page.waitForTimeout(2500);
+    await aceptarDialogoSiExiste(page);
+    await expect(inputDetalle(page, 'Cuenta').first(), 'No se habilitó el detalle tras Guardar el encabezado')
+        .toBeVisible({ timeout: 15000 });
+}
+
+async function elegirCuenta(page, cuenta) {
+    await escribir(inputDetalle(page, 'Cuenta'), cuenta);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(1500);
+    const cuentaEnPopup = page.locator('.dx-popup-content, .dx-overlay-content').filter({ visible: true })
+        .locator('td').filter({ hasText: new RegExp(`^\\s*${cuenta}\\s*$`) });
+    if (await existe(cuentaEnPopup, 2000)) {
+        await cuentaEnPopup.first().dblclick();
+        await page.waitForTimeout(1000);
+    }
+}
+
+async function agregarLinea(page, cuenta, debito, credito) {
+    const antes = await filasDetalle(page).count();
+    await elegirCuenta(page, cuenta);
+
+    const tercero = inputDetalle(page, 'Tercero');
+    if (await tercero.count()) {
+        await tercero.first().click();
+        await tercero.first().dblclick();
+    }
+    const sucursal = inputDetalle(page, 'Sucursal');
+    if (await sucursal.count()) {
+        await sucursal.first().dblclick();
+    }
+    const detalle = inputDetalle(page, 'Detalle');
+    if (await detalle.count() && !(await detalle.first().getAttribute('readonly'))) {
+        await escribir(detalle, DETALLE);
+    }
+
+    const campoValor = debito ? 'Debito' : 'Credito';
+    const inputValor = inputDetalle(page, campoValor);
+    await inputValor.first().dblclick();
+    await escribir(inputValor, String(debito || credito));
+    await expect(btnGuardarLinea(page).first(), 'No está BtnGuardarLineaConDocumentoDetalle')
+        .toBeVisible({ timeout: 10000 });
+    await btnGuardarLinea(page).first().click();
+    await page.waitForTimeout(2000);
+    await aceptarDialogoSiExiste(page, 1000);
+    await expect.poll(() => filasDetalle(page).count(),
+        { message: `No se agregó la línea (${campoValor} ${debito || credito})`, timeout: 10000 })
+        .toBeGreaterThan(antes);
+}
+
+async function guardarDocumento(page) {
+    await btnGuardarDoc(page).first().click();
     await page.waitForTimeout(3000);
-    
-        const documento = page.locator('#txtDocumento .dx-texteditor-input');
-        const numero = await documento.first().inputValue();
-        await escribir(page.locator('#txtDocumento_Detalle_Producto_cursor_1'), PRODUCTO, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.keyboard.press('Enter');
-        await escribir(page.locator('#txtDocumento_Detalle_Cantidad_cursor_1'), CANTIDAD, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await escribir(page.locator('#txtDocumento_Detalle_ValorUnitario_cursor_1'), VALOR_UNITARIO, { reemplazar: false });
-        await page.keyboard.press('Enter');
-        await page.keyboard.press('Enter');
-        await page.locator('#BtnGuardarDocumento div').filter({ hasText: 'Guardar' }).first().click();
-        await page.locator('#BtnDian .dx-icon.dx-icon-spindown').first().click();
-        await page.locator('[title="Enviar"] div').filter({ hasText: 'Enviar' }).first().click();
-        await page.waitForTimeout(5000);
-    
-        const texto = page.locator('.swal2-popup.swal2-modal.swal2-show');
-        if (await existe(texto)) {
-            const textoMensaje = await page.locator('#swal2-content').first().innerText();
-            expect(textoMensaje.exists, 'No se pudo enviar el documento por el error: ' + textoMensaje).toBeFalsy();
-        }
-    
-        await page.waitForTimeout(1500);
-        await cerrarPestana(page);
-        await abrirMovimiento(page, 'DOCUMENTOS');
-        await page.locator('#ListagridDocumentos .dx-context-menu-container-border').first().click();
-        await page.locator('[data-bind="dxControlsDescendantBindings: true"] span').filter({ hasText: 'Igual' }).first().click();
-        await page.locator('#ListagridDocumentos .dx-texteditor-input').nth(1).dblclick();
-        await page.keyboard.press('Control+A');
-        await page.keyboard.press('Backspace');
-        await escribir(page.locator('#ListagridDocumentos .dx-texteditor-input').nth(1), (PREFIJO_DOCUMENTO + numero), { reemplazar: false });
-        await page.locator('#PnlConsultaDocumentos span').filter({ hasText: 'Consultar' }).first().click();
-        await page.waitForTimeout(6000);
-        await expect(page.locator('td').filter({ hasText: PREFIJO_DOCUMENTO + numero }).first(), 'no se encuentra el documento').toBeAttached();
-        await page.waitForTimeout(3000);
-        await page.locator('#ListagridDocumentos [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').first().click();
-        await page.waitForTimeout(3000);
-        await page.locator('#BtnDian .dx-icon.dx-icon-spindown').first().click();
-        await expect(page.locator('[title="XML"] div').filter({ hasText: 'XML' }).first(), 'No se envió a la DIAN').toBeVisible();
-    
-        await cerrarPestana(page);
-        await cerrarSesion(page);
+    await aceptarDialogoSiExiste(page);
+    const numero = await numeroDocumento(page).first().inputValue();
+    expect(numero, 'El documento contable no quedó guardado (sin número)').toBeTruthy();
+    return numero;
 }
 
-test.describe('Prueba Documentos - Test HappgiLite', () => {
+async function validarCuadrado(page, valorEsperado, momento) {
+    await expect.poll(() => leerValor(totalDebito(page)),
+        { message: `${momento}: el total débito no es ${valorEsperado}`, timeout: 10000 }).toBe(valorEsperado);
+    expect(await leerValor(totalCredito(page)), `${momento}: el total crédito no es ${valorEsperado}`).toBe(valorEsperado);
+    expect(await leerValor(totalDiferencia(page)), `${momento}: el documento no quedó cuadrado`).toBe(0);
+}
+
+async function eliminarDocumento(page) {
+    await expect(btnEliminarDoc(page).first(), 'No apareció Eliminar').toBeVisible({ timeout: 10000 });
+    await btnEliminarDoc(page).first().click();
+    const confirmar = page.locator('button').filter({ hasText: 'Eliminar', visible: true });
+    await expect(confirmar.first(), 'No pidió confirmación para eliminar').toBeVisible({ timeout: 10000 });
+    await confirmar.first().click();
+    await page.waitForTimeout(2000);
+    await aceptarDialogoSiExiste(page);
+}
+
+async function ejecutarPruebaDocumentos(page, config) {
+    await ingresarAplicacion(page, config);
+    await abrirListaDocumentos(page);
+    await nuevoDocumento(page);
+
+    await agregarLinea(page, CUENTA, VALOR_1, 0);
+    await agregarLinea(page, CUENTA, 0, VALOR_1);
+    await validarCuadrado(page, VALOR_1, 'Al crear');
+    await guardarDocumento(page);
+
+    let eliminado = false;
+    try {
+        await agregarLinea(page, CUENTA, VALOR_2, 0);
+        await agregarLinea(page, CUENTA, 0, VALOR_2);
+        await validarCuadrado(page, VALOR_1 + VALOR_2, 'Después de modificar');
+        expect(await filasDetalle(page).count(), 'El documento modificado no tiene las 4 líneas').toBe(4);
+        await guardarDocumento(page);
+        await eliminarDocumento(page);
+        eliminado = true;
+        await cerrarPestana(page);
+    } finally {
+        if (!eliminado) {
+            await (async () => {
+                if (await existe(formulario(page))) {
+                    await eliminarDocumento(page);
+                }
+                await cerrarPestana(page);
+            })().catch(() => undefined);
+        }
+    }
+    await cerrarSesion(page);
+}
+
+test.describe('Prueba Documentos Contable - Test HappgiLite Contable', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testHappgiLiteAdminConfig.pagina);
+        await page.goto(testHappgiLiteContableConfig.pagina);
     });
 
-    test('Prueba Documentos testhappgilite admin - Test HappgiLite', async ({ page }) => {
-        await ejecutarPruebaDocumentos(page, testHappgiLiteAdminConfig, ingresarAplicacion);
-    });
-
-    test('Prueba ENVIO Documentos testHappgi - Test HappgiLite', async ({ page }) => {
-        await ejecutarPruebaENVIODocumentos(page, testHappgiLiteAdminConfig, ingresarAplicacion);
+    test('Prueba Documentos Contable HappgiLite - Test HappgiLite Contable', async ({ page }) => {
+        await ejecutarPruebaDocumentos(page, testHappgiLiteContableConfig);
     });
 });

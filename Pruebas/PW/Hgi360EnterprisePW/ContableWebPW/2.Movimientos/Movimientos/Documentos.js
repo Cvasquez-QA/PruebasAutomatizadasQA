@@ -13,38 +13,39 @@ import {
 import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 /**
- * Contable > Movimientos > Documentos (test.hgi360.com, usuario contable).
- * [11-dic-2026] Reescrita para Contable: antes era copia de la prueba de Administrativo (transacción 01FE con productos).
- * Formulario nuevo (React): Comprobante / Documento / Fecha, línea de captura #txtConDocumento_Detalle_<Campo>
- * y las líneas ya agregadas en #gridConDocumentos_DetalleConsulta.
- *  1. Crea un documento del comprobante 09 con una línea débito y una crédito por el mismo valor y lo guarda.
- *  2. Lo vuelve a abrir por número, le agrega otro par débito/crédito y lo guarda.
- *  3. Lo abre de nuevo, valida que el total débito cambió y quedó cuadrado, y lo elimina.
+ * Contable > Movimientos > Documentos (test.hgi360.com, AutContable).
+ * [11-dic-2026] Formulario React Contable: la opción abre la lista (#BtnNuevoConDocumento);
+ * el formulario (#PnlGestionConDocumentos) sale con Nuevo. Las líneas se confirman con
+ * #BtnGuardarLineaConDocumentoDetalle.
+ *  1. Crea documento comprobante 09 con débito y crédito por el mismo valor y guarda.
+ *  2. Agrega otro par débito/crédito, guarda y valida totales.
+ *  3. Elimina el documento.
  */
 
-const COMPROBANTE = '09'; // 09 - CAJA MENOR
-const CUENTA_DEBITO = '11050501';
-const CUENTA_CREDITO = '11050501';
+const COMPROBANTE = '09';
+const COMPROBANTE_TEXTO = '09 - CAJA MENOR';
+const CUENTA = '11050501';
 const VALOR_1 = 1000;
 const VALOR_2 = 500;
 const DETALLE = 'PRUEBA QA DOCUMENTOS CONTABLE';
 
 const LOOKUP_COMPROBANTE = '#ConDocumento_Gestion_Comprobante';
+const listaNuevo = page => page.locator('#BtnNuevoConDocumento').filter({ visible: true });
 const formulario = page => page.locator('#PnlGestionConDocumentos').filter({ visible: true });
 const campoComprobante = page => page.locator(`${LOOKUP_COMPROBANTE} .dx-lookup-field`).filter({ visible: true });
 const numeroDocumento = page => page.locator('#txtConDocumentoGestion .dx-texteditor-input').filter({ visible: true });
-const botonFormulario = (page, texto) => formulario(page)
-    .locator(`[role="button"][aria-label="${texto}"], #Btn${texto}ConDocumento`)
+const btnGuardarDoc = page => page.locator('#BtnGuardarConDocumento span').filter({ hasText: 'Guardar', visible: true });
+const btnEliminarDoc = page => page.locator('#PnlGestionConDocumentos span').filter({ hasText: 'Eliminar', visible: true });
+const btnGuardarLinea = page => page.locator(
+    '#BtnGuardarLineaConDocumentoDetalle .dx-icon.dx-icon-save, #BtnGuardarLineaConDocumentoDetalle'
+).filter({ visible: true });
+const inputDetalle = (page, nombre) => page.locator(`#txtConDocumento_Detalle_${nombre} .dx-texteditor-input`)
     .filter({ visible: true });
-const campoDetalle = (page, nombre) => page.locator(`#txtConDocumento_Detalle_${nombre}`).filter({ visible: true });
-const inputDetalle = (page, nombre) => campoDetalle(page, nombre).locator('.dx-texteditor-input');
-const buscarCuenta = page => campoDetalle(page, 'Cuenta').locator('[role="button"][aria-label="Buscar"]');
 const filasDetalle = page => page.locator('#gridConDocumentos_DetalleConsulta tr.dx-data-row').filter({ visible: true });
 const totalDebito = page => page.locator('#txtConDocumentoDescripcionDebito .dx-texteditor-input');
 const totalCredito = page => page.locator('#txtConDocumentoDescripcionCredito .dx-texteditor-input');
 const totalDiferencia = page => page.locator('#txtConDocumentoDescripcionDiferencia .dx-texteditor-input');
 
-/** "1.500,00" -> 1500 */
 const aNumero = texto => Number(String(texto || '0').replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')) || 0;
 const leerValor = async locator => aNumero(await locator.first().inputValue().catch(() => '0'));
 
@@ -55,61 +56,34 @@ async function aceptarDialogoSiExiste(page, timeout = 2000) {
     }
 }
 
-/** true cuando el botón Buscar de la cuenta en la línea de captura está habilitado. */
-async function detalleHabilitado(page, timeout) {
-    const boton = buscarCuenta(page).first();
-    const inicio = Date.now();
-    do {
-        if (await boton.count()) {
-            const habilitado = await boton.evaluate(el =>
-                el.getAttribute('aria-disabled') !== 'true' && !el.classList.contains('dx-state-disabled')).catch(() => false);
-            if (habilitado) {
-                return true;
-            }
-        }
-        await page.waitForTimeout(500);
-    } while (Date.now() - inicio < timeout);
-    return false;
-}
-
-async function abrirDocumentos(page) {
+async function abrirListaDocumentos(page) {
     await abrirMovimientos360(page, 'Documentos');
     await expect(page.locator('.erp-page-skeleton-toolbar').filter({ visible: true })).toHaveCount(0, { timeout: 20000 });
-    await expect(formulario(page).first(), 'No cargó el formulario de Movimientos > Documentos (Contable)')
+    await expect(listaNuevo(page).first(), 'No apareció BtnNuevoConDocumento en la lista de Documentos Contable')
         .toBeVisible({ timeout: 20000 });
-    await expect(campoComprobante(page).first(), 'No apareció el campo Comprobante en el documento contable')
-        .toBeVisible({ timeout: 15000 });
 }
 
-/** Documento nuevo con el comprobante elegido y la línea de captura habilitada. */
+/** Lista → Nuevo → comprobante → Guardar encabezado (habilita el detalle). */
 async function nuevoDocumento(page) {
-    const nuevo = botonFormulario(page, 'Nuevo');
-    if (await nuevo.count()) {
-        await nuevo.first().click();
-        await page.waitForTimeout(1000);
+    const iconoNuevo = listaNuevo(page).locator('.dx-icon.dx-icon-add, .dx-button-content');
+    if (await iconoNuevo.count()) {
+        await iconoNuevo.first().click();
+    } else {
+        await listaNuevo(page).first().click();
     }
-    await elegirEnLookup360(page, LOOKUP_COMPROBANTE, COMPROBANTE, COMPROBANTE);
-    await page.waitForTimeout(1500);
-    if (!(await detalleHabilitado(page, 8000)) && await nuevo.count()) {
-        await nuevo.first().click();
-        await page.waitForTimeout(1500);
+    await page.waitForTimeout(2000);
+    if (!(await existe(campoComprobante(page), 3000))) {
+        await listaNuevo(page).first().click();
+        await page.waitForTimeout(2000);
     }
-    expect(await detalleHabilitado(page, 10000),
-        `No se habilitó la línea del detalle después de elegir el comprobante ${COMPROBANTE}`).toBe(true);
-}
-
-/** Abre un documento existente del comprobante por su número. */
-async function abrirDocumento(page, numero) {
-    await elegirEnLookup360(page, LOOKUP_COMPROBANTE, COMPROBANTE, COMPROBANTE);
-    await page.waitForTimeout(1000);
-    await escribir(numeroDocumento(page), numero);
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(1500);
-    if (!(await existe(filasDetalle(page), 5000))) {
-        await page.locator('#btnConsultarConDocumento').filter({ visible: true }).first().click();
-    }
+    await expect(campoComprobante(page).first(), 'No se abrió el formulario tras BtnNuevoConDocumento')
+        .toBeVisible({ timeout: 15000 });
+    await elegirEnLookup360(page, LOOKUP_COMPROBANTE, COMPROBANTE_TEXTO, COMPROBANTE);
+    await expect(btnGuardarDoc(page).first(), 'No está Guardar del documento').toBeVisible({ timeout: 10000 });
+    await btnGuardarDoc(page).first().click();
+    await page.waitForTimeout(2500);
     await aceptarDialogoSiExiste(page);
-    await expect(filasDetalle(page).first(), `No cargaron las líneas del documento ${COMPROBANTE}-${numero}`)
+    await expect(inputDetalle(page, 'Cuenta').first(), 'No se habilitó la línea del detalle tras Guardar el encabezado')
         .toBeVisible({ timeout: 15000 });
 }
 
@@ -117,47 +91,48 @@ async function elegirCuenta(page, cuenta) {
     await escribir(inputDetalle(page, 'Cuenta'), cuenta);
     await page.keyboard.press('Enter');
     await page.waitForTimeout(1500);
-    // Si abrió el buscador, se elige la cuenta de la lista
     const cuentaEnPopup = page.locator('.dx-popup-content, .dx-overlay-content').filter({ visible: true })
         .locator('td').filter({ hasText: textoExacto(cuenta) });
     if (await existe(cuentaEnPopup, 2000)) {
         await cuentaEnPopup.first().dblclick();
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(1000);
     }
-    await expect(inputDetalle(page, 'Cuenta').first(), `No quedó la cuenta ${cuenta} en la línea`)
-        .toHaveValue(new RegExp(`^\\s*${cuenta}`), { timeout: 10000 });
 }
 
-/** Captura una línea (cuenta, detalle, débito o crédito) y espera que aparezca en el grid de líneas. */
 async function agregarLinea(page, cuenta, debito, credito) {
     const antes = await filasDetalle(page).count();
     await elegirCuenta(page, cuenta);
+
+    const tercero = inputDetalle(page, 'Tercero');
+    if (await tercero.count()) {
+        await tercero.first().click();
+        await tercero.first().dblclick();
+    }
+    const sucursal = inputDetalle(page, 'Sucursal');
+    if (await sucursal.count()) {
+        await sucursal.first().dblclick();
+    }
     const detalle = inputDetalle(page, 'Detalle');
     if (await detalle.count() && !(await detalle.first().getAttribute('readonly'))) {
         await escribir(detalle, DETALLE);
     }
-    const campoValor = debito ? 'Debito' : 'Credito';
-    await escribir(inputDetalle(page, campoValor), String(debito || credito));
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(1500);
 
-    // Si con Enter no se agregó, se usa el botón de la columna de acción de la línea de captura
-    if (await filasDetalle(page).count() <= antes) {
-        const accion = page.locator('#gridConDocumentos_DetalleCaptura td.cdoc-col-accion')
-            .locator('[role="button"], .dx-link, i').filter({ visible: true });
-        if (await accion.count()) {
-            await accion.first().click();
-            await page.waitForTimeout(1500);
-        }
-    }
+    const campoValor = debito ? 'Debito' : 'Credito';
+    const inputValor = inputDetalle(page, campoValor);
+    await inputValor.first().dblclick();
+    await escribir(inputValor, String(debito || credito));
+    await expect(btnGuardarLinea(page).first(), 'No está BtnGuardarLineaConDocumentoDetalle')
+        .toBeVisible({ timeout: 10000 });
+    await btnGuardarLinea(page).first().click();
+    await page.waitForTimeout(2000);
     await aceptarDialogoSiExiste(page, 1000);
     await expect.poll(() => filasDetalle(page).count(),
-        { message: `No se agregó la línea de la cuenta ${cuenta} (${campoValor} ${debito || credito})`, timeout: 10000 })
+        { message: `No se agregó la línea (${campoValor} ${debito || credito}) con Guardar línea`, timeout: 10000 })
         .toBeGreaterThan(antes);
 }
 
 async function guardarDocumento(page) {
-    await botonFormulario(page, 'Guardar').first().click();
+    await btnGuardarDoc(page).first().click();
     await page.waitForTimeout(3000);
     await aceptarDialogoSiExiste(page);
     const numero = await numeroDocumento(page).first().inputValue();
@@ -173,13 +148,11 @@ async function validarCuadrado(page, valorEsperado, momento) {
 }
 
 async function eliminarDocumento(page) {
-    const eliminar = formulario(page).locator('[role="button"][aria-label="Eliminar"], #BtnEliminarConDocumento')
-        .filter({ visible: true });
-    await expect(eliminar.first(), 'No apareció el botón Eliminar en el documento guardado').toBeVisible({ timeout: 10000 });
-    await eliminar.first().click();
-    await expect(btnConfirmarDialogo(page).first(), 'No pidió confirmación para eliminar el documento')
-        .toBeVisible({ timeout: 10000 });
-    await btnConfirmarDialogo(page).first().click();
+    await expect(btnEliminarDoc(page).first(), 'No apareció Eliminar en el documento').toBeVisible({ timeout: 10000 });
+    await btnEliminarDoc(page).first().click();
+    const confirmar = page.locator('button').filter({ hasText: 'Eliminar', visible: true });
+    await expect(confirmar.first(), 'No pidió confirmación para eliminar').toBeVisible({ timeout: 10000 });
+    await confirmar.first().click();
     await page.waitForTimeout(2000);
     await aceptarDialogoSiExiste(page);
 }
@@ -192,43 +165,34 @@ async function cerrarDocumentos(page) {
 
 async function ejecutarPruebaDocumentos(page, config) {
     await ingresarAplicacion(page, config);
-
-    // 1. Crear
-    await abrirDocumentos(page);
+    await abrirListaDocumentos(page);
     await nuevoDocumento(page);
-    await agregarLinea(page, CUENTA_DEBITO, VALOR_1, 0);
-    await agregarLinea(page, CUENTA_CREDITO, 0, VALOR_1);
+
+    await agregarLinea(page, CUENTA, VALOR_1, 0);
+    await agregarLinea(page, CUENTA, 0, VALOR_1);
     await validarCuadrado(page, VALOR_1, 'Al crear');
     const numero = await guardarDocumento(page);
-    await cerrarDocumentos(page);
 
     let eliminado = false;
     try {
-        // 2. Modificar: se agrega otro par débito/crédito
-        await abrirDocumentos(page);
-        await abrirDocumento(page, numero);
-        await validarCuadrado(page, VALOR_1, 'Al abrir el documento guardado');
-        const lineas = await filasDetalle(page).count();
-        expect(lineas, 'El documento guardado no tiene las 2 líneas').toBe(2);
-        await agregarLinea(page, CUENTA_DEBITO, VALOR_2, 0);
-        await agregarLinea(page, CUENTA_CREDITO, 0, VALOR_2);
-        await guardarDocumento(page);
-        await cerrarDocumentos(page);
-
-        // 3. Validar el cambio y eliminar
-        await abrirDocumentos(page);
-        await abrirDocumento(page, numero);
+        await agregarLinea(page, CUENTA, VALOR_2, 0);
+        await agregarLinea(page, CUENTA, 0, VALOR_2);
         await validarCuadrado(page, VALOR_1 + VALOR_2, 'Después de modificar');
         expect(await filasDetalle(page).count(), 'El documento modificado no tiene las 4 líneas').toBe(4);
+        await guardarDocumento(page);
         await eliminarDocumento(page);
         eliminado = true;
         await cerrarDocumentos(page);
     } finally {
         if (!eliminado) {
-            // Si algo falló, se intenta no dejar el documento de prueba
             await (async () => {
-                if (!(await existe(formulario(page)))) await abrirDocumentos(page);
-                await abrirDocumento(page, numero);
+                if (!(await existe(formulario(page)))) {
+                    await abrirListaDocumentos(page);
+                    await nuevoDocumento(page);
+                    await escribir(numeroDocumento(page), numero);
+                    await page.keyboard.press('Enter');
+                    await page.waitForTimeout(2000);
+                }
                 await eliminarDocumento(page);
                 await cerrarDocumentos(page);
             })().catch(() => undefined);

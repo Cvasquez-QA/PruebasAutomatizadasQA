@@ -18,32 +18,27 @@ import { testContableConfig } from '../../ParametrosPruebas/ParametrosPruebas.js
  * Luego en Contable > Movimientos > Documentos, al elegir la cuenta 11050501 en el detalle,
  * el campo Tercero no es editable y el campo Sucursal sí lo es (test.hgi360.com, AutContable).
  *
- * [11-dic-2026] El formulario de Documentos Contable es el nuevo (React): encabezado con Comprobante,
- * Documento y Fecha (#ConDocumento_Gestion_Comprobante, #txtConDocumentoGestion) y la línea de captura
- * con celdas #txtConDocumento_Detalle_<Campo> (sin _cursor_1). Ya no tiene Transacción/Tercero/Clase/Sucursal
- * en el encabezado; por eso la prueba fallaba con "No se abrió el formulario" aunque el formulario sí salía.
- * Si el documento queda guardado se elimina al final.
+ * [11-dic-2026] Lista (#BtnNuevoConDocumento) → formulario (#PnlGestionConDocumentos).
+ * Tras elegir comprobante se guarda el encabezado. Si el documento queda guardado se elimina al final.
  */
 
 const CUENTA = '11050501';
-const COMPROBANTE = '09'; // 09 - CAJA MENOR
+const COMPROBANTE = '09';
+const COMPROBANTE_TEXTO = '09 - CAJA MENOR';
 const RADIO_MODO = '#TxtPrm_General_IntModoGral .dx-radiobutton';
 
 const LOOKUP_COMPROBANTE = '#ConDocumento_Gestion_Comprobante';
-const formulario = page => page.locator('#PnlGestionConDocumentos').filter({ visible: true });
+const listaNuevo = page => page.locator('#BtnNuevoConDocumento').filter({ visible: true });
 const campoComprobante = page => page.locator(`${LOOKUP_COMPROBANTE} .dx-lookup-field`).filter({ visible: true });
 const numeroDocumento = page => page.locator('#txtConDocumentoGestion .dx-texteditor-input').filter({ visible: true });
-const botonFormulario = (page, texto) => formulario(page)
-    .locator(`[role="button"][aria-label="${texto}"], #Btn${texto}ConDocumento`)
-    .filter({ visible: true });
-
-/** Celda de la línea de captura (formulario nuevo) o de la línea 1 (formulario anterior). */
+const btnGuardarDoc = page => page.locator('#BtnGuardarConDocumento span').filter({ hasText: 'Guardar', visible: true });
+const btnEliminarDoc = page => page.locator('#PnlGestionConDocumentos span').filter({ hasText: 'Eliminar', visible: true });
 const campoDetalle = (page, nombre) => page.locator(
     `#txtConDocumento_Detalle_${nombre}, #txtConDocumento_Detalle_${nombre}_cursor_1`
 ).filter({ visible: true });
+const inputDetalle = (page, nombre) => campoDetalle(page, nombre).locator('.dx-texteditor-input');
 const buscarCuenta = page => campoDetalle(page, 'Cuenta').locator('[role="button"][aria-label="Buscar"], .dx-icon-search');
 
-/** true si el widget DevExtreme está en solo lectura o deshabilitado. */
 async function esSoloLectura(locator) {
     const nodo = locator.first();
     if (!(await nodo.count())) {
@@ -69,26 +64,6 @@ async function esSoloLectura(locator) {
     });
 }
 
-/** true cuando el botón Buscar de la cuenta en la línea de captura está habilitado. */
-async function detalleHabilitado(page, timeout) {
-    const boton = buscarCuenta(page).first();
-    const inicio = Date.now();
-    do {
-        if (await boton.count()) {
-            const habilitado = await boton.evaluate(el => {
-                const btn = el.closest('[role="button"]') || el;
-                return btn.getAttribute('aria-disabled') !== 'true' && !btn.classList.contains('dx-state-disabled');
-            }).catch(() => false);
-            if (habilitado) {
-                return true;
-            }
-        }
-        await page.waitForTimeout(500);
-    } while (Date.now() - inicio < timeout);
-    return false;
-}
-
-/** Si el modo no es Mixto, lo selecciona, guarda y acepta la confirmación. */
 async function asegurarModoMixto(page) {
     await abrirHerramientas360(page, 'Parámetros');
     await expect(page.locator('[id^="tabs_parametros_"]').first(), 'No cargó Parámetros')
@@ -123,77 +98,72 @@ async function asegurarModoMixto(page) {
     await cerrarPestana360(page);
 }
 
-/** Contable > Movimientos > Documentos: deja el formulario en un documento nuevo con el comprobante elegido. */
 async function nuevoDocumentoContable(page) {
-    await expect(formulario(page).first(), 'No cargó el formulario de Movimientos > Documentos (Contable)')
+    await expect(listaNuevo(page).first(), 'No apareció BtnNuevoConDocumento en la lista de Documentos Contable')
         .toBeVisible({ timeout: 20000 });
-    const nuevo = botonFormulario(page, 'Nuevo');
-    if (await nuevo.count()) {
-        await nuevo.first().click();
-        await page.waitForTimeout(1000);
+    const icono = listaNuevo(page).locator('.dx-icon.dx-icon-add');
+    if (await icono.count()) {
+        await icono.first().click();
+    } else {
+        await listaNuevo(page).first().click();
     }
-    await expect(campoComprobante(page).first(), 'No apareció el campo Comprobante en el documento contable')
+    await page.waitForTimeout(2000);
+    await expect(campoComprobante(page).first(), 'No se abrió el formulario tras BtnNuevoConDocumento')
         .toBeVisible({ timeout: 15000 });
-    await elegirEnLookup360(page, LOOKUP_COMPROBANTE, COMPROBANTE, COMPROBANTE);
-    await page.waitForTimeout(1500);
-
-    // La línea de captura se habilita al elegir el comprobante; si no, se intenta con Nuevo y luego Guardar.
-    if (!(await detalleHabilitado(page, 8000)) && await nuevo.count()) {
-        await nuevo.first().click();
-        await page.waitForTimeout(1500);
+    await elegirEnLookup360(page, LOOKUP_COMPROBANTE, COMPROBANTE_TEXTO, COMPROBANTE);
+    await expect(btnGuardarDoc(page).first(), 'No está Guardar del documento').toBeVisible({ timeout: 10000 });
+    await btnGuardarDoc(page).first().click();
+    await page.waitForTimeout(2500);
+    if (await existe(btnConfirmarDialogo(page), 2000)) {
+        await btnConfirmarDialogo(page).first().click();
     }
-    if (!(await detalleHabilitado(page, 5000))) {
-        await botonFormulario(page, 'Guardar').first().click();
-        await page.waitForTimeout(3000);
-        if (await existe(btnConfirmarDialogo(page), 2000)) {
-            await btnConfirmarDialogo(page).first().click();
-        }
-    }
-    expect(await detalleHabilitado(page, 15000),
-        `No se habilitó la línea del detalle (Buscar cuenta) después de elegir el comprobante ${COMPROBANTE}`).toBe(true);
+    await expect(inputDetalle(page, 'Cuenta').first(),
+        `No se habilitó el detalle tras elegir el comprobante ${COMPROBANTE}`).toBeVisible({ timeout: 15000 });
 }
 
 async function seleccionarCuentaDetalle(page) {
-    await buscarCuenta(page).first().click();
-    const popup = page.locator('.dx-popup-content, .dx-overlay-content').filter({ visible: true });
-    const cuentaEnPopup = popup.locator('td').filter({ hasText: textoExacto(CUENTA) });
-
-    if (!(await existe(cuentaEnPopup, 4000))) {
-        // El plan de cuentas es largo: se filtra por la cuenta si el buscador tiene caja de búsqueda
-        const filtro = popup.locator('.dx-datagrid-search-panel .dx-texteditor-input, .dx-texteditor-input').filter({ visible: true });
-        if (await filtro.count()) {
-            await escribir(filtro.first(), CUENTA);
-            await page.waitForTimeout(2000);
+    if (await buscarCuenta(page).count()) {
+        await buscarCuenta(page).first().click();
+        const popup = page.locator('.dx-popup-content, .dx-overlay-content').filter({ visible: true });
+        const cuentaEnPopup = popup.locator('td').filter({ hasText: textoExacto(CUENTA) });
+        if (!(await existe(cuentaEnPopup, 4000))) {
+            const filtro = popup.locator('.dx-datagrid-search-panel .dx-texteditor-input, .dx-texteditor-input')
+                .filter({ visible: true });
+            if (await filtro.count()) {
+                await escribir(filtro.first(), CUENTA);
+                await page.waitForTimeout(2000);
+            }
         }
-    }
-    if (await existe(cuentaEnPopup, 10000)) {
-        await cuentaEnPopup.first().dblclick();
+        if (await existe(cuentaEnPopup, 10000)) {
+            await cuentaEnPopup.first().dblclick();
+        } else {
+            await page.keyboard.press('Escape');
+            await escribir(inputDetalle(page, 'Cuenta'), CUENTA);
+            await page.keyboard.press('Enter');
+        }
     } else {
-        // Sin buscador: se escribe la cuenta directamente en la celda
-        await page.keyboard.press('Escape');
-        await escribir(campoDetalle(page, 'Cuenta').locator('.dx-texteditor-input'), CUENTA);
+        await escribir(inputDetalle(page, 'Cuenta'), CUENTA);
         await page.keyboard.press('Enter');
     }
     await page.waitForTimeout(2000);
-
-    await expect(campoDetalle(page, 'Cuenta').locator('.dx-texteditor-input').first(),
-        `No quedó la cuenta ${CUENTA} en la línea del detalle`).toHaveValue(new RegExp(`^\\s*${CUENTA}`), { timeout: 10000 });
+    await expect(inputDetalle(page, 'Cuenta').first(), `No quedó la cuenta ${CUENTA} en la línea del detalle`)
+        .toHaveValue(new RegExp(`^\\s*${CUENTA}`), { timeout: 10000 });
 }
 
-/** Deja el formulario sin el documento de prueba: si quedó guardado lo elimina; si no, solo cierra. */
 async function limpiarDocumento(page) {
-    const eliminar = botonFormulario(page, 'Eliminar');
     const numero = await numeroDocumento(page).first().inputValue().catch(() => '');
-    if (numero && await eliminar.count()) {
-        await eliminar.first().click();
-        if (await existe(btnConfirmarDialogo(page), 10000)) {
+    if (numero && await btnEliminarDoc(page).count()) {
+        await btnEliminarDoc(page).first().click();
+        const confirmar = page.locator('button').filter({ hasText: 'Eliminar', visible: true });
+        if (await existe(confirmar, 10000)) {
+            await confirmar.first().click();
+        } else if (await existe(btnConfirmarDialogo(page), 3000)) {
             await btnConfirmarDialogo(page).first().click();
         }
         await page.waitForTimeout(2000);
     }
     await page.keyboard.press('Escape').catch(() => undefined);
     await cerrarPestana360(page);
-    // Si avisa que hay cambios sin guardar, se acepta cerrar
     if (await existe(btnConfirmarDialogo(page), 3000)) {
         await btnConfirmarDialogo(page).first().click();
     }
@@ -218,7 +188,11 @@ async function ejecutarPrueba(page, config) {
         await expect(sucursal.first(), 'No está el campo Sucursal en el detalle del documento')
             .toBeAttached({ timeout: 10000 });
 
-        // Los campos cambian de estado unos instantes después de elegir la cuenta
+        await inputDetalle(page, 'Tercero').first().click();
+        await inputDetalle(page, 'Tercero').first().dblclick();
+        await inputDetalle(page, 'Sucursal').first().dblclick();
+        await page.waitForTimeout(1000);
+
         await expect.poll(() => esSoloLectura(sucursal),
             { message: `Con la cuenta ${CUENTA} el campo Sucursal debería ser editable`, timeout: 10000 }).toBe(false);
         expect(await esSoloLectura(tercero), `Con la cuenta ${CUENTA} el campo Tercero debería NO ser editable`).toBe(true);
