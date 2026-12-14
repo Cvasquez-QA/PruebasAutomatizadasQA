@@ -39,7 +39,7 @@ async function ejecutarPrueba(page, config, ingresar) {
         reemplazar: false
     });
 
-    await page.locator('#txtCalendarioNom_A�os .dx-texteditor-input').first().click();
+    await page.locator('#txtCalendarioNom_Anyo .dx-texteditor-input').first().click();
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 

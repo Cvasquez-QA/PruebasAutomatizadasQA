@@ -1,47 +1,19 @@
 import { test } from '@playwright/test';
-import {
-    cerrarPestana360,
-    cerrarSesion360,
-    abrirProcesos360,
-    confirmarProceso,
-    aceptarValidacionesSiExisten,
-    ingresarAplicacion
-} from '../../../../../Funciones/HelpersHgi360PW.js';
+import { cerrarSesion360, ingresarAplicacion } from '../../../../../Funciones/HelpersHgi360PW.js';
+import { ejecutarProceso360 } from '../../../../../Funciones/HelpersProcesos360PW.js';
 import { testAdminConfig, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
+// Cada proceso se ejecuta con su botón: Cartera #ProcesosCarteraContainer_BtnEjecutar,
+// Pedidos #ProcesosPedidosContainer_BtnEjecutar e Inventario / Inventario con saldo inicial
+// #ProcesosGeneralesContainer_BtnEjecutar (ver Funciones/HelpersProcesos360PW.js).
+const PROCESOS = ['Cartera', 'Pedidos', 'Inventario', 'Inventario con saldo inicial'];
 
 async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
-    
-        // CARTERA
-        await abrirProcesos360(page, 'Cartera');
-        await page.waitForTimeout(15000);
-        await confirmarProceso(page);
-    
-        // PEDIDOS
-        await abrirProcesos360(page, 'Pedidos');
-        await page.waitForTimeout(5000);
-        await confirmarProceso(page);
-
-        // INVENTARIO
-        await abrirProcesos360(page, 'Inventario');
-        await page.waitForTimeout(3000);
-        await page.locator('#ModalValidaciones button').filter({ hasText: 'Aceptar' }).first().click();
-        await page.waitForTimeout(1500);
-        await page.locator('#ModalValidaciones button').filter({ hasText: 'Aceptar' }).first().click();
-        await page.waitForTimeout(1500);
-        await confirmarProceso(page);
-    
-
-        // INVENTARIO CON SALDO INICIAL
-        await abrirProcesos360(page, 'Inventario con saldo inicial');
-        await page.waitForTimeout(15000);
-        await page.locator('#ModalValidaciones button').filter({ hasText: 'Aceptar' }).first().click();
-        await page.waitForTimeout(1500);
-        await page.locator('#ModalValidaciones button').filter({ hasText: 'Aceptar' }).first().click();
-        await page.waitForTimeout(1500);
-        await confirmarProceso(page);
-        await cerrarSesion360(page);
+    for (const proceso of PROCESOS) {
+        await ejecutarProceso360(page, proceso);
+    }
+    await cerrarSesion360(page);
 }
 
 test.describe('Prueba Procesos - Test Hgi360', () => {

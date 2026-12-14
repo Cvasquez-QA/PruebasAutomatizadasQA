@@ -1,103 +1,72 @@
 import { test, expect } from '@playwright/test';
+import { conParametros360, antesDeCadaParametros } from '../../../../../../../Funciones/FlujoParametros360PW.js';
 import {
-    abrirHerramientas360,
-    cerrarSesion360,
-    ingresarAplicacion,
-    cerrarPestana360,
-    escribir
-} from '../../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+    abrirPestanaParametros360,
+    editarParametros360,
+    validarColumnasGrid360,
+    agregarFilaGrid360,
+    editarFilaGrid360,
+    escribirCampoPopupParametros,
+    elegirOpcionLibrePopupParametros,
+    guardarPopupParametros,
+    eliminarFilaGridParametros360,
+    eliminarFilaSiExisteParametros360,
+    filaGridParametros,
+    textosColumnaGrid360
+} from '../../../../../../../Funciones/HelpersParametros360PW.js';
+import { GRIDS_PARAMETROS } from '../../../../../../../Funciones/InventarioParametros360PW.js';
+import { textoExacto } from '../../../../../../../Funciones/HelpersHgi360PW.js';
 
-const TIPO_PLANTILLA = 'Nómina';
-const NOMBRE_PLANTILLA = 'pruebaNomina';
-const MENSAJE_PLANTILLA = 'pruebaMensajeNomina';
-const MENSAJE_PLANTILLA_EDIT = 'nuevoMensajepruebaNomina';
+// Herramientas > Parámetros > Plantillas: CRUD del grid #gridParametrosGeneralesPlantillas.
+// test.hgi360.com, AutAdmin, 8902. Revisado en el navegador el 29-oct-2026.
+// - El popup "Plantillas de parámetros" tiene Plantilla (Nómina, Extracto), Título y Mensaje (textarea).
+// - Solo puede haber una plantilla por tipo; si se repite sale "Código '...' Ya existe un registro con el código
+//   ingresado". La prueba usa el tipo libre; antes borra la que haya dejado una corrida anterior (título TITULO o
+//   "pruebaNomina", que dejaba la prueba vieja). El 29-oct-2026 se borró esa "pruebaNomina" y Nómina quedó libre.
 
-/** Elige una opción de la lista desplegable abierta dentro del iframe de la pestaña. */
-async function seleccionarOpcionEnFrame(frame, texto) {
-    await frame.locator('.dx-overlay-content')
-        .filter({ visible: true })
-        .locator('.dx-item-content')
-        .filter({ hasText: texto })
-        .first()
-        .click();
-}
+const GRID = GRIDS_PARAMETROS.Plantillas;
+const TITULO = 'QA Plantilla';
+const TITULOS_DE_PRUEBA = [TITULO, 'pruebaNomina'];
+const MENSAJE = 'Mensaje QA plantilla';
+const MENSAJE_EDITADO = 'Mensaje QA plantilla editado';
 
-async function ejecutarPruebaParametrosPlantillas(page, config) {
-    // El contenido de la pestaña Parámetros se carga dentro de este iframe
-    const frame = page.locator('iframe[id^="iframe_tab_"]').first().contentFrame();
-    const inputPlantillas = n => frame.locator('#gridParametrosGeneralesPlantillas .dx-texteditor-input').nth(n);
-
-    await ingresarAplicacion(page, config);
-    await abrirHerramientas360(page, 'Parámetros');
-    await page.waitForTimeout(1500);
-    await page.waitForTimeout(3000);
-    await frame.locator('#tabs_parametros_Plantilla').first().click();
-    await frame.locator('#BtnEditar div').filter({ hasText: 'Editar' }).first().click();
-    await frame.locator('#gridParametrosGeneralesPlantillas .dx-icon.dx-icon-edit-button-addrow').first().click();
-    await frame.locator('#gridParametrosGeneralesPlantillas .dx-dropdowneditor-icon').nth(1).click();
-    await seleccionarOpcionEnFrame(frame, TIPO_PLANTILLA);
-    await escribir(inputPlantillas(4), NOMBRE_PLANTILLA, { reemplazar: false });
-    await escribir(inputPlantillas(5), MENSAJE_PLANTILLA, { reemplazar: false });
-    await frame.locator('#gridParametrosGeneralesPlantillas .dx-link.dx-link-save.dx-icon-save.dx-link-icon').first().click();
-    await page.waitForTimeout(2000);
-    //'Consultar Parametro - Plantilla';
-    await cerrarPestana360(page);
-    await abrirHerramientas360(page, 'Parámetros');
-    await frame.locator('#tabs_parametros_Plantilla').first().click();
-    await frame.locator('#BtnEditar div').filter({ hasText: 'Editar' }).first().click();
-    await frame.locator('#gridParametrosGeneralesPlantillas .dx-dropdowneditor-icon').first().click();
-    await seleccionarOpcionEnFrame(frame, TIPO_PLANTILLA);
-    await escribir(inputPlantillas(1), NOMBRE_PLANTILLA, { reemplazar: false });
-    await page.waitForTimeout(2000);
-    await expect(frame.locator('#gridParametrosGeneralesPlantillas td').filter({ hasText: NOMBRE_PLANTILLA }).first(), 'El registro existe').toBeAttached();
-    //'Editar Parametro - Plantilla';
-    await cerrarPestana360(page);
-    await abrirHerramientas360(page, 'Parámetros');
-    await frame.locator('#tabs_parametros_Plantilla').first().click();
-    await frame.locator('#BtnEditar div').filter({ hasText: 'Editar' }).first().click();
-    await frame.locator('#gridParametrosGeneralesPlantillas .dx-dropdowneditor-icon').first().click();
-    await seleccionarOpcionEnFrame(frame, TIPO_PLANTILLA);
-    await escribir(inputPlantillas(1), NOMBRE_PLANTILLA, { reemplazar: false });
-    await page.waitForTimeout(2000);
-    await frame.locator('#gridParametrosGeneralesPlantillas .dx-link.dx-link-edit.dx-icon-edit.dx-link-icon').first().click();
-    await inputPlantillas(5).click();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-    await escribir(inputPlantillas(5), MENSAJE_PLANTILLA_EDIT, { reemplazar: false });
-    await frame.locator('#gridParametrosGeneralesPlantillas .dx-link.dx-link-save.dx-icon-save.dx-link-icon').first().click();
-    await frame.locator('#PanelParametrosGenerales div').filter({ hasText: 'Guardar' }).first().click();
-    //'Eliminar Parametro - Plantilla';
-    await cerrarPestana360(page);
-    await abrirHerramientas360(page, 'Parámetros');
-    await frame.locator('#tabs_parametros_Plantilla').first().click();
-    await frame.locator('#BtnEditar div').filter({ hasText: 'Editar' }).first().click();
-    await frame.locator('#gridParametrosGeneralesPlantillas .dx-dropdowneditor-icon').first().click();
-    await seleccionarOpcionEnFrame(frame, TIPO_PLANTILLA);
-    await escribir(inputPlantillas(1), NOMBRE_PLANTILLA, { reemplazar: false });
-    await page.waitForTimeout(2000);
-    await frame.locator('#gridParametrosGeneralesPlantillas .dx-link.dx-link-delete.dx-icon-trash.dx-link-icon').first().click();
-    await frame.locator('span').filter({ hasText: 'Sí' }).first().click();
-    await cerrarPestana360(page);
-    await cerrarSesion360(page);
-}
-
-test.describe('Parametros-Plantillas - Test Hgi360', () => {
+test.describe('Parámetros - Plantillas - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await antesDeCadaParametros(page);
     });
 
-    test('Prueba Crear Parámetro - Plantilla - Test Hgi360', async ({ page }) => {
-        await ejecutarPruebaParametrosPlantillas(page, testAdminConfig);
-    });
-});
+    test('Parámetros Plantillas - CRUD de plantillas - Test Hgi360', async ({ page }) => {
+        await conParametros360(page, async () => {
+            await editarParametros360(page);
+            await abrirPestanaParametros360(page, GRID.pestana);
+            await validarColumnasGrid360(page, GRID.grid, GRID.columnas);
+            for (const titulo of TITULOS_DE_PRUEBA) {
+                await eliminarFilaSiExisteParametros360(page, GRID.grid, titulo);
+            }
 
-test.describe('Parametros-Plantillas - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
+            // Tipo de plantilla libre
+            const usados = await textosColumnaGrid360(page, GRID.grid, 1);
+            await agregarFilaGrid360(page, GRID.grid);
+            const tipo = await elegirOpcionLibrePopupParametros(page, usados);
+            expect(tipo, `Ya existe una plantilla de cada tipo (${usados.join(', ')}): no se puede crear una de prueba`).toBeTruthy();
 
-    test('Prueba Crear Parámetro - Plantilla - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPruebaParametrosPlantillas(page, hgiAdminConfig);
+            // Crear (el tipo ya quedó elegido)
+            await escribirCampoPopupParametros(page, 'StrTitulo', TITULO);
+            await escribirCampoPopupParametros(page, 'StrMensaje', MENSAJE);
+            await guardarPopupParametros(page);
+            const fila = filaGridParametros(page, GRID.grid, TITULO);
+            await expect(fila.first(), 'No aparece la plantilla creada').toBeAttached({ timeout: 15000 });
+            await expect(fila.locator('td').filter({ hasText: textoExacto(tipo) }).first(), `La plantilla no quedó con el tipo ${tipo}`).toBeAttached();
+            await expect(fila.locator('td').filter({ hasText: textoExacto(MENSAJE) }).first(), 'La plantilla no quedó con el mensaje').toBeAttached();
+
+            // Editar
+            await editarFilaGrid360(page, GRID.grid, TITULO);
+            await escribirCampoPopupParametros(page, 'StrMensaje', MENSAJE_EDITADO);
+            await guardarPopupParametros(page);
+            await expect(filaGridParametros(page, GRID.grid, TITULO).locator('td').filter({ hasText: textoExacto(MENSAJE_EDITADO) }).first(), 'No se guardó el mensaje editado').toBeAttached({ timeout: 15000 });
+
+            // Eliminar
+            await eliminarFilaGridParametros360(page, GRID.grid, TITULO);
+        });
     });
 });

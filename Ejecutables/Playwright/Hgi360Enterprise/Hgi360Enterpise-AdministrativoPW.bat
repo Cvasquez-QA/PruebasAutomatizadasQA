@@ -63,7 +63,13 @@ echo.
 
 call "%~dp0_Limpiar-Chrome-Playwright.bat"
 
+REM 14-dic-2026: depurado contra el menu real de Administrativo. Las carpetas que no existan se omiten ([OMITIDA]).
 REM ========== 1.Maestros ==========
+if not exist "%BASE_SRC%/1.Maestros" (
+    echo [OMITIDA] 1/9 1.Maestros - no existe la carpeta
+    echo [OMITIDA] 1/9 1.Maestros - no existe la carpeta >> "%LOG%"
+    goto :saltar1
+)
 echo.
 echo ========================================
 echo 1/9 1.Maestros
@@ -72,8 +78,14 @@ call node_modules\.bin\playwright test --project=enterprise-administrativo "%BAS
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/1.Maestros/%FECHA%" /E /Q >nul 2>&1
 call "%~dp0_Limpiar-Chrome-Playwright.bat"
+:saltar1
 
 REM ========== 2.Movimientos ==========
+if not exist "%BASE_SRC%/2.Movimientos" (
+    echo [OMITIDA] 2/9 2.Movimientos - no existe la carpeta
+    echo [OMITIDA] 2/9 2.Movimientos - no existe la carpeta >> "%LOG%"
+    goto :saltar2
+)
 echo.
 echo ========================================
 echo 2/9 2.Movimientos
@@ -82,8 +94,14 @@ call node_modules\.bin\playwright test --project=enterprise-administrativo "%BAS
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/2.Movimientos/%FECHA%" /E /Q >nul 2>&1
 call "%~dp0_Limpiar-Chrome-Playwright.bat"
+:saltar2
 
 REM ========== 3.Procesos ==========
+if not exist "%BASE_SRC%/3.Procesos" (
+    echo [OMITIDA] 3/9 3.Procesos - no existe la carpeta
+    echo [OMITIDA] 3/9 3.Procesos - no existe la carpeta >> "%LOG%"
+    goto :saltar3
+)
 echo.
 echo ========================================
 echo 3/9 3.Procesos
@@ -92,8 +110,14 @@ call node_modules\.bin\playwright test --project=enterprise-administrativo "%BAS
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/3.Procesos/%FECHA%" /E /Q >nul 2>&1
 call "%~dp0_Limpiar-Chrome-Playwright.bat"
+:saltar3
 
 REM ========== 4.Herramientas ==========
+if not exist "%BASE_SRC%/4.Herramientas" (
+    echo [OMITIDA] 4/9 4.Herramientas - no existe la carpeta
+    echo [OMITIDA] 4/9 4.Herramientas - no existe la carpeta >> "%LOG%"
+    goto :saltar4
+)
 echo.
 echo ========================================
 echo 4/9 4.Herramientas
@@ -102,8 +126,14 @@ call node_modules\.bin\playwright test --project=enterprise-administrativo "%BAS
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/4.Herramientas/%FECHA%" /E /Q >nul 2>&1
 call "%~dp0_Limpiar-Chrome-Playwright.bat"
+:saltar4
 
 REM ========== 5.Utilitarios ==========
+if not exist "%BASE_SRC%/5.Utilitarios" (
+    echo [OMITIDA] 5/9 5.Utilitarios - no existe la carpeta
+    echo [OMITIDA] 5/9 5.Utilitarios - no existe la carpeta >> "%LOG%"
+    goto :saltar5
+)
 echo.
 echo ========================================
 echo 5/9 5.Utilitarios
@@ -112,8 +142,14 @@ call node_modules\.bin\playwright test --project=enterprise-administrativo "%BAS
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/5.Utilitarios/%FECHA%" /E /Q >nul 2>&1
 call "%~dp0_Limpiar-Chrome-Playwright.bat"
+:saltar5
 
 REM ========== 6.Reportes ==========
+if not exist "%BASE_SRC%/6.Reportes" (
+    echo [OMITIDA] 6/9 6.Reportes - no existe la carpeta
+    echo [OMITIDA] 6/9 6.Reportes - no existe la carpeta >> "%LOG%"
+    goto :saltar6
+)
 echo.
 echo ========================================
 echo 6/9 6.Reportes
@@ -122,8 +158,14 @@ call node_modules\.bin\playwright test --project=enterprise-administrativo "%BAS
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/6.Reportes/%FECHA%" /E /Q >nul 2>&1
 call "%~dp0_Limpiar-Chrome-Playwright.bat"
+:saltar6
 
 REM ========== 7.Ayuda ==========
+if not exist "%BASE_SRC%/7.Ayuda" (
+    echo [OMITIDA] 7/9 7.Ayuda - no existe la carpeta
+    echo [OMITIDA] 7/9 7.Ayuda - no existe la carpeta >> "%LOG%"
+    goto :saltar7
+)
 echo.
 echo ========================================
 echo 7/9 7.Ayuda
@@ -132,8 +174,14 @@ call node_modules\.bin\playwright test --project=enterprise-administrativo "%BAS
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/7.Ayuda/%FECHA%" /E /Q >nul 2>&1
 call "%~dp0_Limpiar-Chrome-Playwright.bat"
+:saltar7
 
 REM ========== 8.Facturacion Electronica ==========
+if not exist "%BASE_SRC%/8.Facturacion Electronica" (
+    echo [OMITIDA] 8/9 8.Facturacion Electronica - no existe la carpeta
+    echo [OMITIDA] 8/9 8.Facturacion Electronica - no existe la carpeta >> "%LOG%"
+    goto :saltar8
+)
 echo.
 echo ========================================
 echo 8/9 8.Facturacion Electronica
@@ -142,8 +190,14 @@ call node_modules\.bin\playwright test --project=enterprise-administrativo "%BAS
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/8.Facturacion-Electronica/%FECHA%" /E /Q >nul 2>&1
 call "%~dp0_Limpiar-Chrome-Playwright.bat"
+:saltar8
 
 REM ========== 9.IA ==========
+if not exist "%BASE_SRC%/9.IA" (
+    echo [OMITIDA] 9/9 9.IA - no existe la carpeta
+    echo [OMITIDA] 9/9 9.IA - no existe la carpeta >> "%LOG%"
+    goto :saltar9
+)
 echo.
 echo ========================================
 echo 9/9 9.IA
@@ -152,6 +206,7 @@ call node_modules\.bin\playwright test --project=enterprise-administrativo "%BAS
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/9.IA/%FECHA%" /E /Q >nul 2>&1
 call "%~dp0_Limpiar-Chrome-Playwright.bat"
+:saltar9
 
 for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm:ss'"`) do set HORA_FIN=%%i
 

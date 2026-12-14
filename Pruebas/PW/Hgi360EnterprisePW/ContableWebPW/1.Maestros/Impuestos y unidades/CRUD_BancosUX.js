@@ -10,7 +10,7 @@ import {
     eliminarRegistroDesdeGrid,
     escribir
 } from '../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const CODIGO = 'codigo111';
 const DESCRIPCION = 'midescripcion';
@@ -76,20 +76,10 @@ async function ejecutarPrueba(page, config, ingresar) {
 
 test.describe('Prueba Banco - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba Banco CRUD hgi360 test - Test Hgi360', async ({ page }) => {
-        await ejecutarPrueba(page, testAdminConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba Banco - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba Banco CRUD hgi360 - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPrueba(page, hgiAdminConfig, ingresarAplicacion);
+        await ejecutarPrueba(page, testContableConfig, ingresarAplicacion);
     });
 });

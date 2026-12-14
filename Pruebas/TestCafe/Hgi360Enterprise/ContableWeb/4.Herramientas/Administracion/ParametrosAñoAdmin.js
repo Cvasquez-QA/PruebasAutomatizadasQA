@@ -7,7 +7,7 @@ import {
     eliminarRegistroDesdeGrid,
     limpiarCacheChromeTestCafe
 } from '../../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const ANO = '2023';
 const VALOR_ADMIN = '01';
@@ -334,29 +334,15 @@ async function ejecutarPruebaCRUDParametrosAO(t, config, ingresar) {
 }
 
 fixture `Prueba ParametrosAño - Test Hgi360`
-    .page(testAdminConfig.pagina)
+    .page(testContableConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
 test('Prueba validación valores año por defecto - Test Hgi360', async t => {
-    await ejecutarPruebaValidaciNValoresAOPorDefecto(t, testAdminConfig, ingresarAplicacion);
+    await ejecutarPruebaValidaciNValoresAOPorDefecto(t, testContableConfig, ingresarAplicacion);
 });
 
 test('Prueba CRUD ParametrosAño - Test Hgi360', async t => {
-    await ejecutarPruebaCRUDParametrosAO(t, testAdminConfig, ingresarAplicacion);
-});
-
-fixture `Prueba ParametrosAño - Hgi360 Admin`
-    .page(hgiAdminConfig.pagina)
-    .afterEach(async t => {
-        await limpiarCacheChromeTestCafe(t);
-    });
-
-test('Prueba validación valores año por defecto - Hgi360 Admin', async t => {
-    await ejecutarPruebaValidaciNValoresAOPorDefecto(t, hgiAdminConfig, ingresarAplicacion);
-});
-
-test('Prueba CRUD ParametrosAño - Hgi360 Admin', async t => {
-    await ejecutarPruebaCRUDParametrosAO(t, hgiAdminConfig, ingresarAplicacion);
+    await ejecutarPruebaCRUDParametrosAO(t, testContableConfig, ingresarAplicacion);
 });

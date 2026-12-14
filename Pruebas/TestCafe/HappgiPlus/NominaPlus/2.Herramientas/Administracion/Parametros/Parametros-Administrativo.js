@@ -1,0 +1,86 @@
+import { Selector } from 'testcafe';
+import {
+    ingresarAplicacion,
+    cerrarSesion
+} from '../../../../../../../Funciones/HelpersHappgi.js';
+import { validarPestanaParametrosHappgi } from '../../../../../../../Funciones/HelpersPantallasHappgi.js';
+import { testHappgiNominaConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+
+/**
+ * Herramientas > Parámetros > Administrativo (tabs_parametros_Administrativo) desde Nómina. Revisado en vivo el 14-dic-2026
+ * (empresa 8902, AutNomina). Valida que existan los 62 controles, recorre las subpestañas, pasa a modo Editar
+ * y cierra sin guardar. Las pruebas que guardan valores en esta pestaña están en AdministrativoPlus.
+ */
+const IDS = [
+    'TxtParametrosGenerales_KardexPorDefecto',
+    'TxtParametrosGenerales_PrimeroEntradas',
+    'TxtParametrosGenerales_ValidaCosteoSalidas',
+    'TxtParametrosGenerales_CostoSaldoNegativo',
+    'TxtParametrosGenerales_CostoBodega',
+    'TxtParametrosGenerales_Valuacion',
+    'TxtParametrosGenerales_Costeo',
+    'TxtParametrosGenerales_IntInventarioLote',
+    'TxtParametrosGenerales_StrNombreLote',
+    'TxtParametrosGenerales_IntInvTalla',
+    'TxtParametrosGenerales_StrInvDesTalla',
+    'TxtParametrosGenerales_IntInvColor',
+    'TxtParametrosGenerales_StrInvDesColor',
+    'TxtParametrosGenerales_GenInv_IntInvUbicacion',
+    'TxtParametrosGenerales_IntFechaLote',
+    'TxtParametrosGenerales_GenInv_IntUbicacionLote',
+    'TxtParametrosGenerales_GenInv_IntPesoLote',
+    'TxtParametrosGenerales_IntCostoLote',
+    'TxtParametrosGenerales_GenInv_IntUltUbicacionLote',
+    'TxtParametrosGenerales_IntFactorLote',
+    'TxtParametrosGenerales_GenInv_IntUsuarioLote',
+    'TxtParametrosGenerales_IncluyeDescuento',
+    'TxtParametrosGenerales_PorDivision',
+    'TxtParametrosGenerales_UtilidadVenta',
+    'TxtParametrosGenerales_PrecioCosto',
+    'TxtParametrosGenerales_ActualizacionAutomatica',
+    'TxtParametrosGenerales_Redondear',
+    'TxtParametrosGenerales_IntPedidosXBodega',
+    'TxtParametrosGenerales_IntPedidosXLote',
+    'TxtParametrosGenerales_IntPedidosXSerie',
+    'TxtParametrosGenerales_IntPedidosXDctoRef',
+    'TxtParametrosGenerales_IntPedidosXVinculado',
+    'TxtParametrosGenerales_IntPedidosXTalla',
+    'TxtParametrosGenerales_IntPedidosXColor',
+    'TxtParametrosGenerales_IntPedidosSoloSaldo',
+    'TxtParametrosGenerales_IntPedidoParcial',
+    'TxtParametrosGenerales_IntPedidoIniciaEnPeriodo',
+    'TxtParametrosGenerales_IntPedidosXSerie1',
+    'TxtParametrosGenerales_IntPedidoCargaCeros',
+    'TxtParametrosGenerales_IntPedidoIgnoraNegativos',
+    'TxtParametrosGenerales_IntPedidosSoloTercero',
+    'TxtParametrosGenerales_CtlExistenciasPedidos',
+    'TxtParametrosGenerales_CarteraFormaCxC',
+    'TxtParametrosGenerales_CarteraFormaCxP',
+    'TxtParametrosGenerales_DiasBloqueo',
+    'TxtParametrosGenerales_ControlDias',
+    'TxtInteresesPorFraccion',
+    'TxtInteresesEnPago',
+    'TxtParametrosGenerales_TipoCartera',
+    'TxtParametrosGenerales_StrIvaGeneral',
+    'TxtParametrosGenerales_IntRestaNotasComisiones',
+    'TxtParametrosGenerales_IntImprimeComisionCero',
+    'TxtParametrosGenerales_IntComisionFechaVence',
+    'TxtParametrosGenerales_IntComisionRecProC',
+    'TxtParametrosGenerales_IntDescLista',
+    'TxtParametrosGenerales_StrDescSerie',
+    'TxtParametrosGenerales_StrDescSerie1',
+    'TxtParametrosGenerales_StrDescSerie2',
+    'TxtParametrosGenerales_StrDescSerie3',
+    'TxtParametrosGenerales_CausacionImpuestos',
+    'TxtParametrosGenerales_IntCausacionClaseEnDetalle',
+    'TxtParametrosGenerales_IntReteIcaDetalle'
+];
+
+fixture `Parámetros Nomina - Administrativo - Test Happgi`
+    .page(testHappgiNominaConfig.pagina);
+
+test('Parámetros Administrativo - controles y modo edición - Test Happgi', async t => {
+    await ingresarAplicacion(t, testHappgiNominaConfig);
+    await validarPestanaParametrosHappgi(t, { clave: 'Administrativo', ids: IDS, subpestanas: ['tabs_parametrosAdmin_Inventarios', 'tabs_parametrosAdmin_Cartera', 'tabs_parametrosAdmin_Documentos'], grid: null });
+    await cerrarSesion(t);
+});

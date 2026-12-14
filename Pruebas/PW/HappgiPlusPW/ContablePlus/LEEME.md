@@ -1,25 +1,33 @@
-# HappgiPlus-ContablePW (Playwright)
+# HappgiPlus-ContablePW (Playwright) y ContablePlus (TestCafe)
 
-Copia para HappgiPlus (test.happgi.com) de las pruebas de `Hgi360Enterpise-ContablePW`.
-`Hgi360EnterprisePW/ContableWebPW` no se modificó.
+Pruebas del módulo **Contable** de HappgiPlus (test.happgi.com, empresa 8902, usuario AutContable,
+`testHappgiContableConfig`). Revisadas contra el menú en vivo el 14-dic-2026. Mismos archivos en
+`Pruebas/PW/HappgiPlusPW/ContablePlus` y `Pruebas/TestCafe/HappgiPlus/ContablePlus`.
 
 ## Cómo se ejecuta
-`Ejecutables/Playwright/HappgiPlus/HappgiPlus-ContablePW.bat` (una carpeta a la vez, igual que el de Enterprise).
-Usa su propia config: `Ejecutables/Playwright/HappgiPlus/playwright.happgi.config.js` (proyecto `happgi-contable`).
-Reportes: `Reportes/HappgiPW/ContableWebPW/<carpeta>/<fecha>/`.
+- Playwright: `Ejecutables/Playwright/HappgiPlus/HappgiPlus-ContablePW.bat` (todas las carpetas, o una: `HappgiPlus-ContablePW.bat "1.Maestros"`).
+  Proyecto `happgi-contable` de `Ejecutables/Playwright/HappgiPlus/playwright.happgi.config.js`. Reportes en `Reportes/HappgiPW/ContableWebPW/<carpeta>/<fecha>/`.
+- TestCafe: `Ejecutables/TestCafe/HappgiPlus/Ejecutar-ContableHappgiPlus-PorPartes.bat` (mismo uso). Reportes en `Reportes/Happgi/Contable/<carpeta>/<fecha>/`.
 
-## Ajustes respecto a Enterprise
-- Happgi usa el menú clásico (`#MenuPrincipal`) y cada opción abre una pestaña con iframe. Las pruebas usan
-  `Funciones/HelpersHappgiPW.js` (versión Playwright de `HelpersHappgi.js`): su `test` hace que `page.locator(...)`
-  trabaje dentro del iframe de la pestaña abierta.
-- Los pasos de cada prueba salen de la prueba HappgiPlus equivalente (TestCafe, `HappgiPlus/AdministrativoPlus`),
-  que ya tiene los ajustes de Happgi (nombres de menú, transacciones, filtros, campos ocultos).
-- Usuario: `testHappgiAdminConfig` (Enterprise usa `testAdminConfig`). Se quitaron los bloques de producción (Hgi360 Admin).
-- Nombres de archivo y carpetas iguales a Enterprise (p. ej. `EnvioDianDesdeDocumentos.js`).
+## Menú Contable (8902) y prueba de cada opción
+- Maestros: Plan de Cuentas (PlanDeCuentas), Ciudades, Terceros, Grupos Contables, Empresas, Calendario, Comprobantes.
+- Movimientos: Documentos (captura en línea, comprobante 21).
+- Procesos: Actualiza Movimiento (se ejecuta al hacer clic) y Cierre Anual (solo pantalla).
+- Informes: Informes Contables e Informes Tributarios.
+- Herramientas: Usuarios, Permisos x Usuario, Perfiles, Permisos x Perfil, Usuarios x Perfil, Parámetros (General,
+  Parámetros, Administrativo, Contable, Nómina, Pos, Defecto, Mensajes, Plantillas), Parámetros Año, Formatos,
+  Previsualizar Formatos, Archivos (Terceros y Plan de Cuentas NIIF).
+- Utilitarios: Generales. Reportes: Maestros (Plan Contable, Terceros), Contables (Balance de Prueba, Auxiliar),
+  Administrativos, Tributarios y Seguridad (sin plantillas). Ayuda: Canal YouTube, Soporte Remoto, Documentación.
+- Contable no tiene E-Commerce, CRM, Móvil, PH, IA ni Facturación Electrónica.
 
-## No copiadas (sin equivalente HappgiPlus conocido)
-Causaciones, Herramientas-Contabilidad, Herramientas-ArchivosInterfaz (CRM), 3.Parametros-Contable,
-4.Parametros-Nomina, Parametros-Plantillas, 5.Utilitarios/DispersionFondos, 7.Ayuda, 9.IA (igual a 6.Reportes/IA),
-maestros solo de Enterprise (Caracteristica, Categorias, Colores, Tallas, ParametroProducto1-6,
-Config_ParametroProducto, ProductosUX, Cargos, CategoriaPuntos, ParametroTercero1-5, Parentesco) y PruebasGenerales
-(InsertarDuplicados y ValidacionStandar dependen del menú React de Hgi360; HappgiPlus tiene las suyas en TestCafe).
+## Errores del ERP encontrados el 14-dic-2026 (las pruebas fallan a propósito hasta que se corrijan)
+- "Método no encontrado: 'Boolean HGIData.ControllerSql.BaseObject`1.ConsultaInactivos()'": Plan de Cuentas,
+  Documentos (la cuenta 11050501 responde "Cuenta no existe o no es de nivel de detalle"), Parámetros, lista de
+  usuarios (Usuarios, Permisos x Usuario, Usuarios x Perfil).
+- Terceros: el grid muestra "System.Web.Http.HttpError".
+- Comprobantes: crear responde 500 "Método no encontrado: '...Ctrl_Transacciones.ActualizarComprobante(System.String, System.String)'".
+
+## Historia
+Antes esta carpeta era una copia de las pruebas de AdministrativoPlus (usaban `testHappgiAdminConfig`): las 30 que
+no existen en el menú Contable se borran con `_diag/borrar-happgiplus-contable-no-aplica.bat`.

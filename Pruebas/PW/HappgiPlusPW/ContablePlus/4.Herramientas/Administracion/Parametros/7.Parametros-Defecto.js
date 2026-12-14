@@ -4,10 +4,13 @@ import {
     abrirHerramientas,
     cerrarSesion,
     ingresarAplicacion,
+    ingresarAplicacionMiHappgi,
     seleccionarOpcion,
     cerrarPestana,
+    escribir as escribirPW
 } from '../../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { miHappgiContableConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiContableConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 // Pestaña "Defecto" de Parámetros en Happgi Plus (revisada el 27-nov-2026 en test.happgi.com, empresa 8902).
 // Los lookups ahora se llaman txtPG_* / PG_* (antes txt_lista_PG_*) y ya no existen las casillas IntTer*Def.
@@ -28,7 +31,7 @@ const VALORES_PRUEBA = [
     ['txtPG_Grupo', 'GRUPOS', '01 - GRUPOS', 'GRUPOS'],
     ['txtPG_Unidad', '', 'Und - Unidad', 'Unidad'],
     ['txtPG_TarifaIva', '', '1 - 19', '19'],
-    ['txtPG_FormasDePagoDef', 'Transferencia', '2 - Transferencia', 'Transferencia'],
+    ['txtPG_FormasDePagoDef', 'Transferencia', '2 - Transferencia', 'Transferencia']
 ];
 
 // Valores que tenía la empresa antes de la prueba (se restauran al final)
@@ -41,7 +44,7 @@ const VALORES_ORIGINALES = [
     ['txtPG_Lineas', 'GENERAL', '0 - GENERAL'],
     ['txtPG_Grupo', 'GENERAL', '0 - GENERAL'],
     ['txtPG_TarifaIva', '', '0 - Sin Iva'],
-    ['txtPG_FormasDePagoDef', 'General', '0 - General'],
+    ['txtPG_FormasDePagoDef', 'General', '0 - General']
 ];
 
 const TELEFONO = '123456';
@@ -56,7 +59,15 @@ async function abrirDefecto(page) {
     await abrirHerramientas(page, 'PARÁMETROS');
     await page.waitForTimeout(3000);
     await page.locator('#tabs_parametros_Defecto').first().click();
-    await page.locator('#BtnEditar span').filter({ hasText: 'Editar' }).first().click();
+
+    await page
+        .locator('#BtnEditar span')
+        .filter({
+            hasText: 'Editar'
+        })
+        .first()
+        .click();
+
     await page.waitForTimeout(2000);
     await page.locator('#tabs_parametros_Defecto').first().click();
 }
@@ -64,7 +75,18 @@ async function abrirDefecto(page) {
 async function elegir(page, id, filtro, opcion) {
     await page.locator(`#${id} .dx-lookup-field`).first().click();
     if (filtro) {
-        await escribir(page.locator('.dx-overlay-content .dx-texteditor-input').filter({ visible: true }).nth(0), filtro, { reemplazar: false });
+        await escribirPW(
+            page
+                .locator('.dx-overlay-content .dx-texteditor-input')
+                .filter({
+                    visible: true
+                })
+                .nth(0),
+            filtro,
+            {
+                reemplazar: false
+            }
+        );
         await page.waitForTimeout(2000);
     }
     await seleccionarOpcion(page, opcion);
@@ -75,13 +97,29 @@ async function escribir(page, id, valor) {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
     if (valor) {
-        await escribir(campoTexto(page, id), valor, { reemplazar: false });
+        await escribirPW(campoTexto(page, id), valor, {
+            reemplazar: false
+        });
     }
 }
 
 async function guardar(page) {
-    await page.locator('#BtnGuardar div').filter({ hasText: 'Guardar' }).first().click();
-    await page.locator('button').filter({ hasText: 'Aceptar' }).first().click();
+    await page
+        .locator('#BtnGuardar div')
+        .filter({
+            hasText: 'Guardar'
+        })
+        .first()
+        .click();
+
+    await page
+        .locator('button')
+        .filter({
+            hasText: 'Aceptar'
+        })
+        .first()
+        .click();
+
     await page.waitForTimeout(2000);
 }
 
@@ -119,10 +157,17 @@ async function ejecutarPrueba(page, config, ingresar) {
 
 test.describe('Prueba Parametros - Test Happgi', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testHappgiAdminConfig.pagina);
+        await page.goto(testHappgiContableConfig.pagina);
     });
 
     test('Prueba Parametros - Defecto - Test Happgi', async ({ page }) => {
-        await ejecutarPrueba(page, testHappgiAdminConfig, ingresarAplicacion);
+        await ejecutarPrueba(page, testHappgiContableConfig, ingresarAplicacion);
     });
+
+    // fixture `Prueba Parametros - MiHappgi`
+    //     .page(miHappgiContableConfig.pagina);
+
+    // test('Prueba Parametros - Defecto - MiHappgi', async t => {
+    //     await ejecutarPrueba(t, miHappgiContableConfig, ingresarAplicacionMiHappgi);
+    // });
 });

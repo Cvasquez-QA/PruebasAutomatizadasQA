@@ -425,6 +425,21 @@ txtPG_TblCptoCambioMoneda|lookup|Cambio Moneda Débito|Pagos
 txtPG_TblCptoCambioMonedaCred|lookup|Cambio Moneda Crédito|Pagos` }
     ] },
 
+    // E-Commerce: levantado en el navegador el 14-dic-2026 (test.hgi360.com, empresa 8901 Standard, AutAdmin).
+    // El botón Sincronizar (btnsincronizar) no es un parámetro y no se incluye.
+    Ecommerce: { nombre: 'E-Commerce', subpestanas: [
+        { id: null, nombre: null, contenido: 'tabs_parametros_content_Ecommerce', campos: `
+TblTransaccion|lookup|Transacción|Datos Documentos
+TblTercero|lookup|Tercero|Datos Documentos
+TblVendedor|lookup|Vendedor|Datos Documentos
+TblBodega|lookup|Bodega|Datos Documentos
+HgiProductoEcommerce|lookup|Producto Ecommerce|Tienda
+HgiPreferenciaTransportadora|lookup|Preferencia Transportadora|Tienda
+TxtWhatsapp|textbox|Whatsapp|Tienda
+CboPlantillaEcomerce|lookup|Diseño|Tienda
+OptIntervalo|radiogroup|Sincronizar Imágenes|Sincronizar Imágenes||Periodo;Rango` }
+    ] },
+
     Mensajes: { nombre: 'Mensajes', subpestanas: [
         { id: null, nombre: null, contenido: 'tabs_parametros_content_Mensajes', campos: '' }
     ] },

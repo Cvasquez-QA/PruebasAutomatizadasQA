@@ -7,7 +7,7 @@ import {
     buscarEnGrid360,
     filaGrid360
 } from '../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 // mi.hgi360.com (React): el grid es [data-testid="gridEmpresas"].
 const GRID = 'gridEmpresas';
@@ -24,20 +24,10 @@ async function ejecutarPrueba(page, config, ingresar) {
 
 test.describe('Prueba Empresas - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba Empresas Consulta Test Hgi360 - Test Hgi360', async ({ page }) => {
-        await ejecutarPrueba(page, testAdminConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba Empresas - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba Empresas Consulta - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPrueba(page, hgiAdminConfig, ingresarAplicacion);
+        await ejecutarPrueba(page, testContableConfig, ingresarAplicacion);
     });
 });

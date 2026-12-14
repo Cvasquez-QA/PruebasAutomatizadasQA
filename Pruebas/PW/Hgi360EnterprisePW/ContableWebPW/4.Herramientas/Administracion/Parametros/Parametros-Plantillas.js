@@ -7,7 +7,7 @@ import {
     cerrarPestana360,
     escribir
 } from '../../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const TIPO_PLANTILLA = 'Nómina';
 const NOMBRE_PLANTILLA = 'pruebaNomina';
@@ -73,20 +73,10 @@ async function ejecutarPruebaParametrosPlantillas(page, config) {
 
 test.describe('Parametros-Plantillas - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba Crear Parámetro - Plantilla - Test Hgi360', async ({ page }) => {
-        await ejecutarPruebaParametrosPlantillas(page, testAdminConfig);
-    });
-});
-
-test.describe('Parametros-Plantillas - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba Crear Parámetro - Plantilla - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPruebaParametrosPlantillas(page, hgiAdminConfig);
+        await ejecutarPruebaParametrosPlantillas(page, testContableConfig);
     });
 });

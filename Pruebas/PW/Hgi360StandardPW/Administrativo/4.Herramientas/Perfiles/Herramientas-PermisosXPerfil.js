@@ -1,35 +1,57 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+import { cerrarPestana360, cerrarSesion360, ingresarAplicacion } from '../../../../../../Funciones/HelpersHgi360PW.js';
+import { abrirOpcionContable360 } from '../../../../../../Funciones/HelpersMaestrosContable360PW.js';
 import {
-    abrirHerramientas360,
-    cerrarSesion360,
-    ingresarAplicacion,
-    seleccionarOpcion,
-    cerrarPestana360
-} from '../../../../../../Funciones/HelpersHgi360PW.js';
+    PERFIL_QA,
+    alternarPermisos360,
+    asegurarPerfilQA360,
+    elegirLookupBuscando360,
+    expandirArbolPermisos360,
+    leerPermisos360,
+    toast360
+} from '../../../../../../Funciones/HelpersSeguridad360PW.js';
 import { testAdmin8901Config } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const PERFIL = '0001 - MiNuevaDescPerfilQA2';
+/**
+ * Herramientas > Permisos x Perfil (Administrativo 360). Probado en vivo el 14-dic-2026 (8902, AutAdmin).
+ * Standard (8901): portada desde Enterprise el 14-dic-2026; menú, ids, datos y plantillas revisados en vivo en 8901 (AutAdmin).
+ * Usa el perfil 0002 - PerfilQAPermisos (lo crea si no existe), cambia una casilla por cada rama del árbol,
+ * guarda ("Perfiles Permisos almacenados correctamente.") y, al volver a abrir, valida que quedaron guardadas.
+ * Antes: casillas <Accion>_<id> y botón "Aceptar"; ahora son <Accion>_Perfil_<id>, no existe la opción 23104 y no hay "Aceptar".
+ */
+const PERMISOS = [
+    'Consultar_Perfil_23',
+    'Editar_Perfil_23101',
+    'Crear_Perfil_23102',
+    'Eliminar_Perfil_231023',
+    'Anular_Perfil_23103',
+    'Imprimir_Perfil_23105',
+    'Gestion_Perfil_23106',
+    'Servicios_Perfil_23500'
+];
+const ARBOL = '#treeListOpcionesPermisosPerfil';
 
-async function ejecutarPrueba(page, config, ingresar) {
-    await ingresar(page, config);
-        await abrirHerramientas360(page, 'Permisos X Perfil');
-        await page.waitForTimeout(3000);
-        await page.locator('#PermisosPerfil_Perfil .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, PERFIL);
-        await page.waitForTimeout(3000);
-        await page.locator('#treeListOpcionesPermisosPerfil .dx-treelist-empty-space.dx-treelist-collapsed').first().click();
-        await page.locator('#Consultar_23 .dx-checkbox-icon').first().click();
-        await page.locator('#Editar_23101 .dx-checkbox-icon').first().click();
-        await page.locator('#Crear_23102 .dx-checkbox-icon').first().click();
-        await page.locator('#Eliminar_231023 .dx-checkbox-icon').first().click();
-        await page.locator('#Anular_23103 .dx-checkbox-icon').first().click();
-        await page.locator('#Imprimir_23104 .dx-checkbox-icon').first().click();
-        await page.locator('#Gestion_23105 .dx-checkbox-icon').first().click();
-        await page.locator('#Servicios_23106 .dx-checkbox-icon').first().click();
-        await page.locator('#BtnGuardarPermisosPerfil span').filter({ hasText: 'Guardar' }).first().click();
-        await page.locator('button').filter({ hasText: 'Aceptar' }).first().click();
-        await cerrarPestana360(page);
-        await cerrarSesion360(page);
+async function abrirPermisosPerfil(page) {
+    await abrirOpcionContable360(page, 'Herramientas', 'Permisos x Perfil');
+    await elegirLookupBuscando360(page, '#PermisosPerfil_Perfil', PERFIL_QA.codigo, PERFIL_QA.texto);
+    await expandirArbolPermisos360(page, ARBOL);
+}
+
+async function ejecutarPrueba(page, config) {
+    await ingresarAplicacion(page, config);
+    await asegurarPerfilQA360(page);
+
+    await abrirPermisosPerfil(page);
+    const esperados = await alternarPermisos360(page, PERMISOS);
+    await page.locator('#BtnGuardarPermisosPerfil_btn').first().click();
+    await expect(toast360(page, /almacenados correctamente/i).first(), 'No se guardaron los permisos del perfil')
+        .toBeVisible({ timeout: 30000 });
+    await cerrarPestana360(page);
+
+    await abrirPermisosPerfil(page);
+    expect(await leerPermisos360(page, PERMISOS), 'Los permisos del perfil no quedaron guardados').toEqual(esperados);
+    await cerrarPestana360(page);
+    await cerrarSesion360(page);
 }
 
 test.describe('Prueba Herramientas Permisos - Test Hgi360 Standard', () => {
@@ -38,17 +60,6 @@ test.describe('Prueba Herramientas Permisos - Test Hgi360 Standard', () => {
     });
 
     test('Prueba Herramientas - Permisos x Perfil - Test Hgi360 Standard', async ({ page }) => {
-        await ejecutarPrueba(page, testAdmin8901Config, ingresarAplicacion);
+        await ejecutarPrueba(page, testAdmin8901Config);
     });
 });
-
-// Producción (hgi360.com) deshabilitada en HGI360 Standard, igual que en la versión TestCafe:
-// test.describe('Prueba Herramientas Permisos - Hgi360 Admin', () => {
-//     test.beforeEach(async ({ page }) => {
-//         await page.goto(hgiAdminConfig.pagina);
-//     });
-//
-//     test('Prueba Herramientas - Permisos x Perfil - Hgi360 Admin', async ({ page }) => {
-//         await ejecutarPrueba(page, hgiAdminConfig, ingresarAplicacion);
-//     });
-// });

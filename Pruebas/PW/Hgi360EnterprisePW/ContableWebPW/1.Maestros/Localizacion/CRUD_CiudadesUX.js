@@ -9,7 +9,7 @@ import {
     eliminarRegistroDesdeGrid,
     escribir
 } from '../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const CODIGO = 'MICIUDAD';
 const DESCRIPCION = 'MIDESCRIPCION';
@@ -50,20 +50,10 @@ async function ejecutarPrueba(page, config, ingresar) {
 
 test.describe('Prueba Ciudades - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba Ciudades Test Hgi360 CRUD - Test Hgi360', async ({ page }) => {
-        await ejecutarPrueba(page, testAdminConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba Ciudades - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba Ciudades CRUD - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPrueba(page, hgiAdminConfig, ingresarAplicacion);
+        await ejecutarPrueba(page, testContableConfig, ingresarAplicacion);
     });
 });

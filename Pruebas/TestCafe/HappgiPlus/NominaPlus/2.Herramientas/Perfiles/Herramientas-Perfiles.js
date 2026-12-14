@@ -23,7 +23,7 @@ async function ejecutarPrueba(t, config, ingresar) {
         .click('#gridPerfiles .dx-icon.dx-icon-add')
         .wait(2000)
         .typeText('#txtIdPerfilesfocus', PERFIL_CODIGO)
-        .typeText('#txtDescripcion .dx-texteditor-input', PERFIL_DESCRIPCION)
+        .typeText('#txtDescripcionPerfil .dx-texteditor-input', PERFIL_DESCRIPCION)
         .click(Selector('#BtnGuardarPerfiles span').withText('Guardar'))
     await cerrarPestana(t);
     await abrirHerramientas(t, 'PERFILES');
@@ -38,10 +38,10 @@ async function ejecutarPrueba(t, config, ingresar) {
         //Se edita el perfil
         .click('#gridPerfiles [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]')
         .wait(2000)
-        .click('#txtDescripcion .dx-texteditor-input')
+        .click('#txtDescripcionPerfil .dx-texteditor-input')
         .pressKey('ctrl+a')
         .pressKey('backspace')
-        .typeText('#txtDescripcion .dx-texteditor-input', PERFIL_DESCRIPCION_ACTUALIZADA)
+        .typeText('#txtDescripcionPerfil .dx-texteditor-input', PERFIL_DESCRIPCION_ACTUALIZADA)
         .click(Selector('#BtnGuardarPerfiles span').withText('Guardar'));
     await cerrarPestana(t);
         /*

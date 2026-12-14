@@ -1,0 +1,138 @@
+import { Selector } from 'testcafe';
+import {
+    abrirMaestros,
+    cerrarSesion,
+    ingresarAplicacion,
+    ingresarAplicacionMiHappgi,
+    seleccionarOpcion,
+    cerrarPestana,
+} from '../../../../../../../Funciones/HelpersHappgi.js';
+import { miHappgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiLiteAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js'; 
+
+const CODIGO_CERO = '0';
+const CODIGO = '01';
+const DESCRIPCION_TIPO_TERCERO = '123321';
+const NOMBRE_VENDEDOR = 'VENDEDORCITO';
+const SUCURSAL = '0 - GENERAL';
+const DESCRIPCION_ACTIVIDAD = 'MiDescripciónActividadEco';
+const TERCERO_ID = '0';
+const TIPO_ID = 'CE - Cedula de Extranjería';
+const P_APELLIDO = 'Monsalve';
+const S_APELLIDO = 'QA';
+const P_NOMBRE = 'Yesica';
+const CAUSA_RETIRO = '1 - RETIRADO';
+const FECHA_RETIRO = '2024-10-27';
+
+async function ejecutarPrueba(t, config, ingresar) {
+    await ingresar(t, config);
+            
+        await abrirMaestros(t, 'ACTIVIDADES ECO');
+        //Se comienza con la inserción de datos para la creación del Actividades Eco    
+            await t
+            .click('#gridActividadesEconomicas .dx-icon.dx-icon-add')
+            .typeText('#txtStrIdActividadEco', CODIGO)
+            .wait(100)
+            .typeText('#txtActividadEconomica_Descripcion .dx-texteditor-input', DESCRIPCION_ACTIVIDAD)
+            .click(Selector('#BtnGuardarActividadEconomica div').withText('Guardar'))
+            //.click(Selector('#txtMaestroTipo_Concepto .dx-lookup-field'))
+            //El sistema permite la creación de un Tipo sin tener un concepto asociado
+            let mensaje= Selector('#swal2-content').innerText;
+            await t
+            .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
+            
+        await cerrarPestana(t);
+        await abrirMaestros(t, 'TERCEROS');
+        await t
+            .click(Selector('#gridTerceros .dx-button-content').nth(1))
+            //Se comienza con la inserción de datos para la creación del tercero
+            .typeText('#txtTercero_Id .dx-texteditor-input', TERCERO_ID)
+            .wait(100)
+            .pressKey('enter')
+            .click(Selector('#txtTercero_Tipo_Id .dx-lookup-field'))
+            ;
+    await seleccionarOpcion(t, TIPO_ID)//Cédula de ciudadanía
+            //.click(Selector('#txt_lista_TipoPersonaTercero div').withText('Natural').nth(1))
+            .typeText('#txtTercero_PApellido .dx-texteditor-input', P_APELLIDO)
+            .typeText('#txtTercero_SApellido .dx-texteditor-input', S_APELLIDO)
+            .typeText('#txtTercero_PNombre .dx-texteditor-input', P_NOMBRE)
+            /*
+            .typeText('#txtTercero_Direccion .dx-texteditor-input', 'la Casa De Yesica')
+            .typeText('#txtTercero_Celular .dx-texteditor-input', '2.3') 
+            .typeText('#txtTercero_Email .dx-texteditor-input', 'correo@gmail.com')
+            .typeText('#txtTercero_Telefono .dx-texteditor-input','123123123')
+                //.typeText('#txtTercero_Telefono .dx-texteditor-input', '!"#$#$%&/')
+                 //No permite el ingreso de letras pero si de caracteres como #$%
+                //Cuando se ingresa "." seguido de un número, permite guardar el tercero como decimal y lo mismo ocurre con ","
+                //a la hora de ingresar "." o ",", seguido de un entero, y luego otra vez "." o "," el sistema borra los números después de este
+                 //El sistema permite el grabado de un tercero ingresando cualquier caracter
+            .typeText('#txtTercero_Fax .dx-texteditor-input','.,qwerty')
+            .doubleClick(Selector('#txtTercero_EmailFE .dx-texteditor-input'))
+            .pressKey('ctrl+a')
+            .pressKey('backspace')
+            .typeText('#txtTercero_EmailFE .dx-texteditor-input', 'correoFE@gmail.com')
+            //No permite guardarlo sin el formato de correo ni caracteres especiales
+            .typeText('#txtTercero_Web .dx-texteditor-input', 'notiene')
+            //El sistema está permitiendo el guardado del tercero con un sitio web inválido o sin el formato correcto
+            .click(Selector('#txtTercero_TipoTercero .dx-lookup-field'))
+            ;
+    await seleccionarOpcion(t, '01 - CLIENTE');
+    await t
+            .click(Selector('#txtTercero_Ciudad .dx-lookup-field'))
+            ;
+    await seleccionarOpcion(t, '05004 - ABRIAQUÍ');
+    await t
+            .click(Selector('#txtTercero_Sector .dx-lookup-field'))
+           ;
+    await seleccionarOpcion(t, '528 - espacios');
+    await t
+            .click(Selector('#txtTercero_Barrio .dx-lookup-field'))
+            ;
+    await seleccionarOpcion(t, '0 - preuba espacios');
+    await t
+            .click(Selector('#txtTercero_Vendedor .dx-lookup-field'))
+            ;
+    await seleccionarOpcion(t, '01 - VENDEDOR');
+    await t
+            .typeText('#txtTercero_LineaNegocio .dx-texteditor-input','MiLineaNegocio')
+            .click(Selector('#txtTercero_CodigoPostalDIAN .dx-lookup-field-wrapper'))
+            ;
+    await seleccionarOpcion(t, '050005 - 050005');
+    await t
+            .typeText('#txtTercero_Direccion2 .dx-texteditor-input','otra casa de yesica')
+            .click(Selector('#txtTercero_Estado .dx-lookup-field'))
+            ;
+    await seleccionarOpcion(t, '0 - Inactivo')
+            */
+            .click(Selector('#txtTercero_CausaRetiro .dx-lookup-field'))
+            ;
+    await seleccionarOpcion(t, CAUSA_RETIRO);
+    await t
+            .typeText('#txtTercero_FechaRetiro',FECHA_RETIRO)
+            //El sistema permite guardar un tercero activo con fecha de retiro
+            .click(Selector('#BtnGuardarTercero div').withText('Guardar'))
+            mensaje= Selector('#swal2-content').innerText;
+            await t
+            .expect(mensaje).contains('Ya existe un registro','El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado')//Código '2025-72' Error inesperado al agregar la entidad.
+            .click(Selector('button').withText('Aceptar').filterVisible().nth(0));
+        await cerrarPestana(t);
+        await cerrarSesion(t);
+}
+
+// Happgi Lite (8901) solo tiene en Maestros: Productos, Terceros, Actividades Eco, Ciudades, Tarifas de Iva, Maestro de Retención,
+// Formas de Pago, Monedas, Unidades, Tarifas de Impuesto, Tarifas Aut. Retención, Empresas, Calendario y Transacciones
+// (revisado en vivo el 14-dic-2026); se quitaron los maestros que no existen.
+fixture `Prueba Duplicados - Test HappgiLite`
+    .page(testHappgiLiteAdminConfig.pagina);
+
+test('Prueba Inserción Duplicados - TERCEROS - Test HappgiLite', async t => {
+    await ejecutarPrueba(t, testHappgiLiteAdminConfig, ingresarAplicacion);
+});
+
+// fixture `Prueba Duplicados - MiHappgi`
+//     .page(miHappgiAdminConfig.pagina);
+
+// test('Prueba Inserción Duplicados - TERCEROS - MiHappgi', async t => {
+//     await ejecutarPrueba(t, miHappgiAdminConfig, ingresarAplicacionMiHappgi);
+// });

@@ -67,8 +67,11 @@ export const salirIframe = async page => {
 
 export const escaparRegex = texto => String(texto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** RegExp para comparar el texto completo de un elemento (withExactText de TestCafe). */
-export const textoExacto = texto => new RegExp(`^\\s*${escaparRegex(texto)}\\s*$`);
+/**
+ * RegExp para comparar el texto completo de un elemento (withExactText de TestCafe).
+ * Tolera el candado " 🔒" que Happgi agrega al final de las plantillas de sistema (visto en 8901 el 14-dic-2026).
+ */
+export const textoExacto = texto => new RegExp(`^\\s*${escaparRegex(texto)}(?:\\s*🔒)?\\s*$`);
 
 const textoExactoSinMayusculas = texto =>
     new RegExp(`^\\s*${escaparRegex(String(texto).replace(/\s+/g, ' ').trim()).replace(/ /g, '\\s+')}\\s*$`, 'i');

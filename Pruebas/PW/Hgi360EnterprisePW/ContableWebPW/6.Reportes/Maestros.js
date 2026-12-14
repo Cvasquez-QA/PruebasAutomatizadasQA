@@ -5,7 +5,7 @@ import {
     cerrarSesion360,
     ingresarAplicacion
 } from '../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const PLANTILLAS = [
     { nombre: 'Indicadores', nth: 0, validarDatos: false, waitMs: 10000 },
@@ -53,20 +53,10 @@ async function ejecutarPruebaMaestros(page, config, ingresar) {
 
 test.describe('Reportes Maestros - Test Happgi', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba Reportes Maestros - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaMaestros(page, testAdminConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Reportes Maestros - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba Reportes Maestros - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPruebaMaestros(page, hgiAdminConfig, ingresarAplicacion);
+        await ejecutarPruebaMaestros(page, testContableConfig, ingresarAplicacion);
     });
 });

@@ -9,11 +9,22 @@ import { prepararNavegador360, limpiarCache360 } from '../../../../../../Funcion
 import { testAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 // Herramientas > Parámetros > pestaña Parámetros (test.hgi360.com).
-// Deja los nombres de los parámetros de producto en Parametro11..Parametro66, que son los nombres
-// de menú que usan las pruebas CRUD_ParametroProducto1..6.
-const NOMBRES = ['Parametro11', 'Parametro22', 'Parametro33', 'Parametro44', 'Parametro55', 'Parametro66'];
+// Deja los nombres de los parámetros en los que usan como nombre de menú las pruebas CRUD:
+//  - producto 1..6: Parametro11..Parametro66 (CRUD_ParametroProducto1..6)
+//  - tercero 1..5: PT11..PT55 (CRUD_ParametroTercero1UX..5UX)
+//  - documento 1: ParamDoc11 (CRUD_ParametroDocumento1UX)
+// 14-dic-2026: se agregaron terceros y documento. En test.hgi360.com (8902) habían quedado "TerParQA2" y
+// "DocParQA2" (una corrida fallida de 2.Parametros-Parametros no los restauró) y por eso no se encontraban
+// en el menú las opciones PT11 y ParamDoc11. Correr esta prueba antes de los CRUD de parámetros.
+const NOMBRES = [
+    ...['Parametro11', 'Parametro22', 'Parametro33', 'Parametro44', 'Parametro55', 'Parametro66']
+        .map((nombre, i) => ({ campo: `StrProductoParametro${i + 1}`, nombre, que: `producto ${i + 1}` })),
+    ...['PT11', 'PT22', 'PT33', 'PT44', 'PT55']
+        .map((nombre, i) => ({ campo: `StrTerceroParametro${i + 1}`, nombre, que: `tercero ${i + 1}` })),
+    { campo: 'StrDocParametro1', nombre: 'ParamDoc11', que: 'documento 1' }
+];
 
-const campoParametro = n => `#TxtParametrosGenerales_Params_StrProductoParametro${n} .dx-texteditor-input`;
+const campoParametro = p => `#TxtParametrosGenerales_Params_${p.campo} .dx-texteditor-input`;
 const toastExito = Selector('.erp-toast[data-type="success"]').filterVisible();
 const botonConfirmar = Selector('button.swal2-confirm').filterVisible();
 
@@ -23,11 +34,11 @@ async function ejecutarPrueba(t, config) {
     await t
         .click(Selector('#tabs_parametros_Params').with({ timeout: 20000 }))
         .click(Selector('#BtnEditar_btn').filterVisible().with({ timeout: 15000 }))
-        .expect(Selector(campoParametro(1)).filterVisible().with({ timeout: 10000 }).exists)
+        .expect(Selector(campoParametro(NOMBRES[0])).filterVisible().with({ timeout: 10000 }).exists)
         .ok('No se habilitó la edición de parámetros');
 
-    for (let n = 1; n <= NOMBRES.length; n++) {
-        await t.typeText(campoParametro(n), NOMBRES[n - 1], { replace: true }).pressKey('tab');
+    for (const p of NOMBRES) {
+        await t.typeText(campoParametro(p), p.nombre, { replace: true }).pressKey('tab');
     }
 
     await t.click(Selector('#BtnGuardar_btn').filterVisible());
@@ -42,9 +53,9 @@ async function ejecutarPrueba(t, config) {
     await cerrarPestana360(t);
     await abrirHerramientas360(t, 'Parámetros');
     await t.click(Selector('#tabs_parametros_Params').with({ timeout: 20000 }));
-    for (let n = 1; n <= NOMBRES.length; n++) {
-        await t.expect(Selector(campoParametro(n)).with({ timeout: 10000 }).value)
-            .eql(NOMBRES[n - 1], `El parámetro de producto ${n} no quedó guardado${hayToast ? '' : ' (no se vio confirmación)'}`);
+    for (const p of NOMBRES) {
+        await t.expect(Selector(campoParametro(p)).with({ timeout: 10000 }).value)
+            .eql(p.nombre, `El parámetro de ${p.que} no quedó guardado${hayToast ? '' : ' (no se vio confirmación)'}`);
     }
 
     await cerrarPestana360(t);
@@ -60,6 +71,6 @@ fixture `Prueba ParametroProd1 - Test Hgi360`
         await limpiarCache360(t);
     });
 
-test('Prueba Config Parametros Productos - Test Hgi360', async t => {
+test('Prueba Config Parametros Productos, Terceros y Documentos - Test Hgi360', async t => {
     await ejecutarPrueba(t, testAdminConfig);
 });

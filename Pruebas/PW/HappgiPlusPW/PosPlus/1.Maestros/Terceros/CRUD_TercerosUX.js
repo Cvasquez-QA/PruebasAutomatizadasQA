@@ -1,230 +1,68 @@
 import {
     test,
     expect,
+    ingresarAplicacion,
+    cerrarSesion,
     abrirMaestros,
     cerrarPestana,
-    cerrarSesion,
-    ingresarAplicacion,
-    seleccionarOpcion,
-    eliminarRegistroDesdeGrid,
-    ingresarAplicacionMiHappgi,
-    escribir,
-    existe
+    escribir
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
 import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
-import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
-const CODIGO = '1010101010';
 
-async function ejecutarPruebaTercerosTesthappgi(page, config, ingresar) {
-    await ingresar(page, config);
-    //Se ingresa al maestro
-    await abrirMaestros(page, 'TERCEROS')
-        //Se valida si está creado el registro y en caso de que si, lo elimina
-        .typeText(page.locator('#gridTerceros .dx-texteditor-input').nth(1), CODIGO)
-        .wait(9000);
-    if (
-        await existe(
-            page.locator('#gridTerceros td').filter({
-                hasText: CODIGO
-            })
-        )
-    ) {
-        await eliminarRegistroDesdeGrid(page, '#gridTerceros');
-    }
-    await page.locator('#gridTerceros .dx-icon.dx-icon-add').first().click();
+/**
+ * Maestros > Terceros. Antes este archivo era una copia de Actividades Económicas; se reescribió el 14-dic-2026
+ * con el formulario real revisado en vivo (empresa 8902, AutPos).
+ * Valida que el grid cargue, los obligatorios (Identificación, Primer Apellido, Primer Nombre), las pestañas,
+ * el aviso de identificación repetida, el dígito de verificación (900900901 -> 8) y el nombre armado. No guarda:
+ * el grid de terceros no permite filtrar/eliminar mientras muestre "System.Web.Http.HttpError" (hallazgo 14-dic-2026),
+ * y un tercero creado quedaría sin poder borrarse desde la prueba.
+ */
+const TERCERO_EXISTENTE = '1000099598';
+const ID_NUEVO = '900900901';
+const DV_NUEVO = '8';
+const APELLIDO = 'PruebaQA';
+const NOMBRE = 'TerceroQA';
 
-    await escribir(page.locator('#txtTercero_Id .dx-texteditor-input'), CODIGO, {
-        reemplazar: false
-    });
-
-    await page.keyboard.press('Enter');
-    await page.locator('#txtTercero_Tipo_Id .dx-lookup-field').first().click();
-
-    await page
-        .locator('div')
-        .filter({
-            hasText: 'CC - Cedula de Ciudadania'
-        })
-        .nth(9)
-        .click();
-
-    await page.locator('#txtTercero_Tipo_Persona .dx-lookup-field').first().click();
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '1 - Natural'
-        })
-        .nth(8)
-        .click();
-
-    await escribir(page.locator('#txtTercero_PApellido .dx-texteditor-input'), 'Monsalve', {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtTercero_SApellido .dx-texteditor-input'), 'QA', {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtTercero_PNombre .dx-texteditor-input'), 'Yesica', {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtTercero_Direccion .dx-texteditor-input'), 'la Casa De Yesica', {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtTercero_Celular .dx-texteditor-input'), '2.3', {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtTercero_Email .dx-texteditor-input'), 'correo@gmail.com', {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtTercero_Telefono .dx-texteditor-input'), '123123123', {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtTercero_Fax .dx-texteditor-input'), '.,qwerty', {
-        reemplazar: false
-    });
-
-    await page.locator('#txtTercero_EmailFE .dx-texteditor-input').first().dblclick();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-
-    await escribir(page.locator('#txtTercero_EmailFE .dx-texteditor-input'), 'correoFE@gmail.com', {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtTercero_Web .dx-texteditor-input'), 'notiene', {
-        reemplazar: false
-    });
-
-    await page.locator('#txtTercero_TipoTercero .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, '0 - GENERAL');
-    await page.locator('#txtTercero_Ciudad .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, 'ABREGO');
-    await page.locator('#txtTercero_Sector .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, '0 - GENERAL');
-    await page.locator('#txtTercero_Sucursal .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, '0 - GENERAL');
-    await page.locator('#txtTercero_Barrio .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, '0 - GENERAL');
-    await page.locator('#txtTercero_Vendedor .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, '0 - GENERAL');
-
-    await escribir(page.locator('#txtTercero_LineaNegocio .dx-texteditor-input'), 'MiLineaNegocio', {
-        reemplazar: false
-    });
-
-    await page.locator('#txtTercero_CodigoPostalDIAN .dx-lookup-field-wrapper').first().click();
-    await seleccionarOpcion(page, '050005');
-
-    await escribir(page.locator('#txtTercero_Direccion2 .dx-texteditor-input'), 'otra casa', {
-        reemplazar: false
-    });
-
-    await page.locator('#txtTercero_Estado .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, 'Inactivo');
-    await page.locator('#txtTercero_CausaRetiro .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, '0 - GENERAL');
-
-    await escribir(page.locator('#txtTercero_FechaRetiro'), '2024-10-27', {
-        reemplazar: false
-    });
-
-    await page.locator('#tabs_tercero_Tributaria').first().click();
-    await page.locator('#txtTercero_Regimen_Ventas .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, 'Ninguno');
-    await page.locator('#txtTercero_Resp05 .dx-checkbox-icon').first().click();
-    await page.locator('#txtTercero_Resp07 .dx-checkbox-icon').first().click();
-    await page.locator('#txtTercero_Resp09 .dx-checkbox-icon').first().click();
-    await page.locator('#txtTercero_Resp13 .dx-checkbox-icon').first().click();
-    await page.locator('#txtTercero_Resp15 .dx-checkbox-icon').first().click();
-    await page.locator('#txtTercero_Resp35 .dx-checkbox-icon').first().click();
-    await page.locator('#txtTercero_RetenedorIca .dx-checkbox-icon').first().click();
-    await page.locator('#txtTercero_NoManejaBaseReteIva .dx-checkbox-icon').first().click();
-    await page.locator('#txtTercero_NoManejaBaseReteFte .dx-checkbox-icon').first().click();
-    await page.locator('#txtTercero_ContratoEstabilidadJuridica .dx-checkbox-icon').first().click();
-    await page.locator('#txtTercero_Actividad_Economica .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, 'Acabado de productos textiles')
-        //
-        .click('#TxtTerceros_Observaciones .dx-texteditor-input')
-        .typeText('#TxtTerceros_Observaciones .dx-texteditor-input', 'Prueba Tercero Observacion')
-        .typeText('#txtTercero_Cuenta .dx-texteditor-input', '24006124228')
-        .click(page.locator('#txtTipo .dx-lookup-field'));
-    await seleccionarOpcion(page, 'Ahorros');
-    await page.locator('#txtTercero_Entidad .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, 'BANCOLOMBIA');
-    await page.locator('#txtTercero_CiudadBanco .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, 'ABREGO');
-
-    await escribir(page.locator('#txtTercero_CodigoBanco .dx-texteditor-input'), '11111', {
-        reemplazar: false
-    });
-
-    await page
-        .locator('#BtnGuardarTercero div')
-        .filter({
-            hasText: 'Guardar'
-        })
-        .first()
-        .click();
-
-    await page.waitForTimeout(4000);
-
-    await expect(
-        page
-            .locator('#gridTerceros td')
-            .filter({
-                hasText: CODIGO
-            })
-            .first()
-    ).toBeAttached();
-
-    await page.locator('#gridTerceros [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').nth(1).click();
-
-    await page.waitForTimeout(2000);
-    await page.locator('#txtTercero_Telefono .dx-texteditor-input').first().click();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-
-    await escribir(page.locator('#txtTercero_Telefono .dx-texteditor-input'), '654321', {
-        reemplazar: false
-    });
-
-    await page
-        .locator('#BtnGuardarTercero div')
-        .filter({
-            hasText: 'Guardar'
-        })
-        .first()
-        .click();
-
-    await page.waitForTimeout(3000);
-    await eliminarRegistroDesdeGrid(page, '#gridTerceros');
-    await cerrarPestana(page);
-    await cerrarSesion(page);
-}
-
-test.describe('Prueba - Test Happgi', () => {
+test.describe('Prueba Terceros - Test Happgi', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(testHappgiPosConfig.pagina);
     });
 
-    test('Prueba CRUD Terceros TestHappgi - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaTercerosTesthappgi(page, testHappgiPosConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba - MiHappgi', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(miHappgiPosConfig.pagina);
-    });
-
-    test('Prueba CRUD Terceros TestHappgi - MiHappgi', async ({ page }) => {
-        await ejecutarPruebaTercerosTesthappgi(page, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+    test('Prueba Terceros formulario - Test Happgi', async ({ page }) => {
+        await ingresarAplicacion(page, testHappgiPosConfig);
+        await abrirMaestros(page, 'TERCEROS');
+        // El grid debe cargar sin error (14-dic-2026 mostraba "System.Web.Http.HttpError" en test.happgi.com)
+        await page.waitForTimeout(5000);
+        await expect(page.locator('#gridTerceros .dx-error-row').filter({ visible: true }), 'El grid de terceros muestra error').toHaveCount(0);
+        await expect(page.locator('#gridTerceros tr.dx-data-row').first(), 'El grid de terceros no trajo registros').toBeAttached({ timeout: 30000 });
+        await page.locator('#gridTerceros .dx-icon.dx-icon-add').first().click();
+        await expect(page.locator('#frmTercero').first(), 'No abrió el formulario de terceros').toBeVisible({ timeout: 15000 });
+        // Validaciones de obligatorios
+        await page.locator('#BtnGuardarTercero').first().click();
+        await expect(page.locator('#summary_Terceros').first()).toContainText('Identificación requerida', { timeout: 10000 });
+        await expect(page.locator('#summary_Terceros').first()).toContainText('Primer Apellido requerido');
+        await expect(page.locator('#summary_Terceros').first()).toContainText('Primer Nombre es requerido');
+        // Pestañas del formulario
+        for (const pestana of ['Tributaria', 'Parametros', 'General']) {
+            await page.locator(`#tabs_tercero_${pestana}`).first().click();
+            await page.waitForTimeout(800);
+        }
+        // Identificación existente: avisa y no deja crear otro
+        await escribir(page.locator('#txtTercero_Id .dx-texteditor-input'), TERCERO_EXISTENTE, { reemplazar: false });
+        await page.keyboard.press('Tab');
+        await expect(page.locator('.dx-toast-content').filter({ hasText: 'Ya existe un tercero' }).first(), 'No avisó que el tercero ya existe').toBeVisible({ timeout: 15000 });
+        // Identificación nueva: calcula el dígito de verificación y arma el nombre (no se guarda)
+        await escribir(page.locator('#txtTercero_Id .dx-texteditor-input'), ID_NUEVO);
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(2000);
+        await expect(page.locator('#txtTercero_Dv .dx-texteditor-input').first(), 'No calculó el dígito de verificación').toHaveValue(DV_NUEVO, { timeout: 10000 });
+        await escribir(page.locator('#txtTercero_PApellido .dx-texteditor-input'), APELLIDO, { reemplazar: false });
+        await escribir(page.locator('#txtTercero_PNombre .dx-texteditor-input'), NOMBRE, { reemplazar: false });
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(1000);
+        await expect(page.locator('#txtTercero_Nombre .dx-texteditor-input').first(), 'No armó el nombre del tercero').toHaveValue(new RegExp(`${APELLIDO}.*${NOMBRE}`));
+        await page.locator('#BtnCancelarTercero').first().click();
+        await cerrarPestana(page);
+        await cerrarSesion(page);
     });
 });

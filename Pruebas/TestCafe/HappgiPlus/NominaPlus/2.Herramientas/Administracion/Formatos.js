@@ -40,10 +40,10 @@ const ejecutarCrudFormatos = async (t, config, ingresar) => {
         .click(Selector('#gridFormatos .dx-button-content').nth(1))
         .wait(2000);
 
-    await switchToContextoConSelector(t, '#txtIntIdFormato');
+    await switchToContextoConSelector(t, '#txtFormato_Id');
 
     await t
-        .typeText(Selector('#txtIntIdFormato'), CODIGO_FORMATO)
+        .typeText(Selector('#txtFormato_Id .dx-texteditor-input'), CODIGO_FORMATO)
         .click('#txtFormato_TipoFormato .dx-lookup-field')
         .click(Selector('div').withText('1 - Documentos').nth(9))
         .typeText('#txtFormato_Descripcion .dx-texteditor-input', DESCRIPCION_INICIAL)

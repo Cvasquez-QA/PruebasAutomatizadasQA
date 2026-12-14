@@ -9,7 +9,7 @@ import {
     selectorOpcion,
     limpiarCacheChromeTestCafe
 } from '../../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const PERFIL = '0001 - MiNuevaDescPerfilQA2';
 const USUARIO = 'H11';
@@ -122,29 +122,15 @@ async function ejecutarPruebaPermisosDesdePestaAUsuario(t, config, ingresar) {
 }
 
 fixture `Prueba Herramientas Permisos - Test Hgi360`
-    .page(testAdminConfig.pagina)
+    .page(testContableConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
 test('Prueba Herramientas - Usuarios x Perfil - Test Hgi360', async t => {
-    await ejecutarPruebaUsuariosXPerfil(t, testAdminConfig, ingresarAplicacion);
+    await ejecutarPruebaUsuariosXPerfil(t, testContableConfig, ingresarAplicacion);
 });
 
 test('Prueba Permisos desde pestaña Usuario - Test Hgi360', async t => {
-    await ejecutarPruebaPermisosDesdePestaAUsuario(t, testAdminConfig, ingresarAplicacion);
-});
-
-fixture `Prueba Herramientas Permisos - Hgi360 Admin`
-    .page(hgiAdminConfig.pagina)
-    .afterEach(async t => {
-        await limpiarCacheChromeTestCafe(t);
-    });
-
-test('Prueba Herramientas - Usuarios x Perfil - Hgi360 Admin', async t => {
-    await ejecutarPruebaUsuariosXPerfil(t, hgiAdminConfig, ingresarAplicacion);
-});
-
-test('Prueba Permisos desde pestaña Usuario - Hgi360 Admin', async t => {
-    await ejecutarPruebaPermisosDesdePestaAUsuario(t, hgiAdminConfig, ingresarAplicacion);
+    await ejecutarPruebaPermisosDesdePestaAUsuario(t, testContableConfig, ingresarAplicacion);
 });

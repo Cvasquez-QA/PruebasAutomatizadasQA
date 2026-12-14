@@ -6,194 +6,110 @@ import {
     cerrarSesion,
     escribir,
     existe,
+    filtrarPor,
     ingresarAplicacion,
-    seleccionarOpcion,
+    seleccionarOpcion
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
 import { testHappgiLiteContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 /**
- * HappgiLite Contable > Movimientos > Documentos (test.happgi.com, AutContable / 8901).
- * [11-dic-2026] Ajustada al formulario Contable React (#BtnNuevoConDocumento / #ConDocumento_* /
- * #BtnGuardarLineaConDocumentoDetalle), igual que Contable360 / ContablePlus.
+ * Contable > Movimientos > Documentos (test.happgi.com, empresa 8901, AutContable). Revisada en vivo el 14-dic-2026.
+ * Happgi Lite usa el formulario de captura en línea: la lista abre con #BtnNuevoConDocumento, el comprobante es el
+ * lookup #ConDocumento_Gestion_Comprobante y cada línea del detalle tiene campos con sufijo de fila
+ * (#txtConDocumento_Detalle_CuentaContable_1, _Detalle_1, _Tercero_1, _Debito_1, _Credito_1...) y el botón
+ * de confirmar línea #txtConDocumento_Detalle_Boton_1. No existe el grid gridConDocumentos_DetalleConsulta ni
+ * #BtnGuardarLineaConDocumentoDetalle de la versión anterior. En Lite 8901 el lookup de comprobantes solo trae
+ * "0 - General" (no existen 09 CAJA MENOR ni 21 AJUSTES CONTABLES de Plus): se usa 0 - General.
+ *  1. Crea un documento con débito y crédito por el mismo valor, guarda y valida totales cuadrados.
+ *  2. Elimina el documento.
+ * Hallazgo del 14-dic-2026 (Plus 8902 y Lite 8901): al abrir Documentos sale "Método no encontrado ...ConsultaInactivos()" y al escribir
+ * la cuenta 11050501 responde "Cuenta no existe o no es de nivel de detalle" (el plan de cuentas no carga).
+ * La prueba falla mientras el ERP tenga ese error. El orden de captura de la línea (Enter entre campos y botón de
+ * confirmar) no se pudo recorrer completo en vivo por ese error.
  */
 
-const COMPROBANTE = '09';
-const COMPROBANTE_TEXTO = '09 - CAJA MENOR';
+const COMPROBANTE = '0';
+const COMPROBANTE_TEXTO = '0 - General';
 const CUENTA = '11050501';
-const VALOR_1 = 1000;
-const VALOR_2 = 500;
-const DETALLE = 'PRUEBA QA DOCUMENTOS CONTABLE HAPPGI LITE';
+const VALOR = 1000;
+const DETALLE = 'PRUEBA QA DOCUMENTOS CONTABLE HAPPGI';
 
-const listaNuevo = page => page.locator('#BtnNuevoConDocumento').filter({ visible: true });
-const formulario = page => page.locator('#PnlGestionConDocumentos').filter({ visible: true });
+const btnNuevo = page => page.locator('#BtnNuevoConDocumento').filter({ visible: true });
 const campoComprobante = page => page.locator('#ConDocumento_Gestion_Comprobante .dx-lookup-field').filter({ visible: true });
-const numeroDocumento = page => page.locator('#txtConDocumentoGestion .dx-texteditor-input').filter({ visible: true });
-const btnGuardarDoc = page => page.locator('#BtnGuardarConDocumento span').filter({ hasText: 'Guardar', visible: true });
-const btnEliminarDoc = page => page.locator('#PnlGestionConDocumentos span').filter({ hasText: 'Eliminar', visible: true });
-const btnGuardarLinea = page => page.locator(
-    '#BtnGuardarLineaConDocumentoDetalle .dx-icon.dx-icon-save, #BtnGuardarLineaConDocumentoDetalle'
-).filter({ visible: true });
-const inputDetalle = (page, nombre) => page.locator(`#txtConDocumento_Detalle_${nombre} .dx-texteditor-input`)
-    .filter({ visible: true });
-const filasDetalle = page => page.locator('#gridConDocumentos_DetalleConsulta tr.dx-data-row').filter({ visible: true });
+const numeroDocumento = page => page.locator('#txtConDocumentoGestion').filter({ visible: true });
+const btnGuardar = page => page.locator('#BtnGuardarConDocumento').filter({ visible: true });
+const btnEliminar = page => page.locator('#BtnEliminarConDocumento').filter({ visible: true });
+const campoLinea = (page, nombre, fila) => page.locator(`#txtConDocumento_Detalle_${nombre}${nombre ? '_' : ''}${fila} .dx-texteditor-input`);
+const btnLinea = (page, fila) => page.locator(`#txtConDocumento_Detalle_Boton_${fila}`).filter({ visible: true });
 const totalDebito = page => page.locator('#txtConDocumentoDescripcionDebito .dx-texteditor-input');
 const totalCredito = page => page.locator('#txtConDocumentoDescripcionCredito .dx-texteditor-input');
 const totalDiferencia = page => page.locator('#txtConDocumentoDescripcionDiferencia .dx-texteditor-input');
-const btnConfirmar = page => page.locator('button.swal2-confirm, button').filter({ hasText: /^(Aceptar|Eliminar|Sí|Si)$/i, visible: true });
+const avisoError = page => page.locator('.swal2-popup, .dx-toast-message, .dx-overlay-content')
+    .filter({ visible: true })
+    .filter({ hasText: /error|no encontrado|no existe/i });
+const btnConfirmar = page => page.locator('button.swal2-confirm').filter({ visible: true });
 
 const aNumero = texto => Number(String(texto || '0').replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')) || 0;
 const leerValor = async locator => aNumero(await locator.first().inputValue().catch(() => '0'));
 
-async function aceptarDialogoSiExiste(page, timeout = 2000) {
-    if (await existe(btnConfirmar(page), timeout)) {
+async function sinError(page, momento) {
+    if (await existe(avisoError(page), 1500)) {
+        const texto = (await avisoError(page).first().innerText()).replace(/\s+/g, ' ');
+        expect(false, `${momento}: el ERP respondió "${texto}"`).toBeTruthy();
+    }
+}
+
+async function aceptarSiExiste(page) {
+    if (await existe(btnConfirmar(page), 2000)) {
         await btnConfirmar(page).first().click();
         await page.waitForTimeout(1000);
     }
 }
 
-async function elegirComprobante(page) {
-    await campoComprobante(page).first().click();
-    await page.waitForTimeout(1000);
-    const filtro = page.locator('.dx-overlay-content .dx-texteditor-input, .dx-list-search .dx-texteditor-input')
-        .filter({ visible: true });
-    if (await filtro.count()) {
-        await escribir(filtro.first(), COMPROBANTE);
-        await page.waitForTimeout(1500);
-    }
-    await seleccionarOpcion(page, COMPROBANTE_TEXTO);
-    await page.waitForTimeout(1000);
-}
-
-async function abrirListaDocumentos(page) {
-    await abrirMovimiento(page, 'Documentos');
-    if (!(await existe(listaNuevo(page), 5000))) {
-        await cerrarPestana(page).catch(() => undefined);
-        await abrirMovimiento(page, 'DOCUMENTOS');
-    }
-    await expect(listaNuevo(page).first(), 'No apareció BtnNuevoConDocumento en Documentos Contable HappgiLite')
-        .toBeVisible({ timeout: 20000 });
-}
-
 async function nuevoDocumento(page) {
-    const icono = listaNuevo(page).locator('.dx-icon.dx-icon-add');
-    if (await icono.count()) {
-        await icono.first().click();
-    } else {
-        await listaNuevo(page).first().click();
-    }
-    await page.waitForTimeout(2000);
-    await expect(campoComprobante(page).first(), 'No se abrió el formulario tras BtnNuevoConDocumento')
-        .toBeVisible({ timeout: 15000 });
-    await elegirComprobante(page);
-    await expect(btnGuardarDoc(page).first(), 'No está Guardar del documento').toBeVisible({ timeout: 10000 });
-    await btnGuardarDoc(page).first().click();
-    await page.waitForTimeout(2500);
-    await aceptarDialogoSiExiste(page);
-    await expect(inputDetalle(page, 'Cuenta').first(), 'No se habilitó el detalle tras Guardar el encabezado')
+    await abrirMovimiento(page, 'Documentos');
+    await expect(btnNuevo(page).first(), 'No apareció BtnNuevoConDocumento en Documentos').toBeVisible({ timeout: 20000 });
+    await sinError(page, 'Abrir Documentos');
+    await btnNuevo(page).first().click();
+    await page.waitForTimeout(1500);
+    await campoComprobante(page).first().click();
+    await filtrarPor(page, COMPROBANTE);
+    await page.waitForTimeout(1500);
+    await seleccionarOpcion(page, COMPROBANTE_TEXTO);
+    await page.waitForTimeout(1500);
+    await expect(campoLinea(page, 'CuentaContable', 1).first(), 'No apareció la primera línea del detalle')
         .toBeVisible({ timeout: 15000 });
 }
 
-async function elegirCuenta(page, cuenta) {
-    await escribir(inputDetalle(page, 'Cuenta'), cuenta);
+/** Captura una línea: Cuenta, Detalle, Tercero (0 - GENERAL), Débito o Crédito y confirma con el botón de la fila. */
+async function agregarLinea(page, fila, debito, credito) {
+    await campoLinea(page, 'CuentaContable', fila).first().click();
+    await campoLinea(page, 'CuentaContable', fila).first().fill(CUENTA);
     await page.keyboard.press('Enter');
     await page.waitForTimeout(1500);
-    const cuentaEnPopup = page.locator('.dx-popup-content, .dx-overlay-content').filter({ visible: true })
-        .locator('td').filter({ hasText: new RegExp(`^\\s*${cuenta}\\s*$`) });
-    if (await existe(cuentaEnPopup, 2000)) {
-        await cuentaEnPopup.first().dblclick();
-        await page.waitForTimeout(1000);
+    await sinError(page, `Cuenta ${CUENTA} en la línea ${fila}`);
+    await escribir(campoLinea(page, '', fila), DETALLE);
+    await page.keyboard.press('Enter');
+    const campoValor = campoLinea(page, debito ? 'Debito' : 'Credito', fila).first();
+    await campoValor.click();
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type(String(debito || credito));
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(1000);
+    if (await existe(btnLinea(page, fila), 1000)) {
+        await btnLinea(page, fila).first().click();
+        await page.waitForTimeout(1500);
     }
-}
-
-async function agregarLinea(page, cuenta, debito, credito) {
-    const antes = await filasDetalle(page).count();
-    await elegirCuenta(page, cuenta);
-
-    const tercero = inputDetalle(page, 'Tercero');
-    if (await tercero.count()) {
-        await tercero.first().click();
-        await tercero.first().dblclick();
-    }
-    const sucursal = inputDetalle(page, 'Sucursal');
-    if (await sucursal.count()) {
-        await sucursal.first().dblclick();
-    }
-    const detalle = inputDetalle(page, 'Detalle');
-    if (await detalle.count() && !(await detalle.first().getAttribute('readonly'))) {
-        await escribir(detalle, DETALLE);
-    }
-
-    const campoValor = debito ? 'Debito' : 'Credito';
-    const inputValor = inputDetalle(page, campoValor);
-    await inputValor.first().dblclick();
-    await escribir(inputValor, String(debito || credito));
-    await expect(btnGuardarLinea(page).first(), 'No está BtnGuardarLineaConDocumentoDetalle')
+    await sinError(page, `Guardar la línea ${fila}`);
+    await expect(campoLinea(page, 'CuentaContable', fila + 1).first(), `No se habilitó la línea ${fila + 1} después de confirmar la ${fila}`)
         .toBeVisible({ timeout: 10000 });
-    await btnGuardarLinea(page).first().click();
-    await page.waitForTimeout(2000);
-    await aceptarDialogoSiExiste(page, 1000);
-    await expect.poll(() => filasDetalle(page).count(),
-        { message: `No se agregó la línea (${campoValor} ${debito || credito})`, timeout: 10000 })
-        .toBeGreaterThan(antes);
 }
 
-async function guardarDocumento(page) {
-    await btnGuardarDoc(page).first().click();
-    await page.waitForTimeout(3000);
-    await aceptarDialogoSiExiste(page);
-    const numero = await numeroDocumento(page).first().inputValue();
-    expect(numero, 'El documento contable no quedó guardado (sin número)').toBeTruthy();
-    return numero;
-}
-
-async function validarCuadrado(page, valorEsperado, momento) {
-    await expect.poll(() => leerValor(totalDebito(page)),
-        { message: `${momento}: el total débito no es ${valorEsperado}`, timeout: 10000 }).toBe(valorEsperado);
-    expect(await leerValor(totalCredito(page)), `${momento}: el total crédito no es ${valorEsperado}`).toBe(valorEsperado);
-    expect(await leerValor(totalDiferencia(page)), `${momento}: el documento no quedó cuadrado`).toBe(0);
-}
-
-async function eliminarDocumento(page) {
-    await expect(btnEliminarDoc(page).first(), 'No apareció Eliminar').toBeVisible({ timeout: 10000 });
-    await btnEliminarDoc(page).first().click();
-    const confirmar = page.locator('button').filter({ hasText: 'Eliminar', visible: true });
-    await expect(confirmar.first(), 'No pidió confirmación para eliminar').toBeVisible({ timeout: 10000 });
-    await confirmar.first().click();
-    await page.waitForTimeout(2000);
-    await aceptarDialogoSiExiste(page);
-}
-
-async function ejecutarPruebaDocumentos(page, config) {
-    await ingresarAplicacion(page, config);
-    await abrirListaDocumentos(page);
-    await nuevoDocumento(page);
-
-    await agregarLinea(page, CUENTA, VALOR_1, 0);
-    await agregarLinea(page, CUENTA, 0, VALOR_1);
-    await validarCuadrado(page, VALOR_1, 'Al crear');
-    await guardarDocumento(page);
-
-    let eliminado = false;
-    try {
-        await agregarLinea(page, CUENTA, VALOR_2, 0);
-        await agregarLinea(page, CUENTA, 0, VALOR_2);
-        await validarCuadrado(page, VALOR_1 + VALOR_2, 'Después de modificar');
-        expect(await filasDetalle(page).count(), 'El documento modificado no tiene las 4 líneas').toBe(4);
-        await guardarDocumento(page);
-        await eliminarDocumento(page);
-        eliminado = true;
-        await cerrarPestana(page);
-    } finally {
-        if (!eliminado) {
-            await (async () => {
-                if (await existe(formulario(page))) {
-                    await eliminarDocumento(page);
-                }
-                await cerrarPestana(page);
-            })().catch(() => undefined);
-        }
-    }
-    await cerrarSesion(page);
+async function validarCuadrado(page, valorEsperado) {
+    await expect.poll(() => leerValor(totalDebito(page)), { message: `El total débito no es ${valorEsperado}`, timeout: 10000 })
+        .toBe(valorEsperado);
+    expect(await leerValor(totalCredito(page)), `El total crédito no es ${valorEsperado}`).toBe(valorEsperado);
+    expect(await leerValor(totalDiferencia(page)), 'El documento no quedó cuadrado').toBe(0);
 }
 
 test.describe('Prueba Documentos Contable - Test HappgiLite Contable', () => {
@@ -201,7 +117,28 @@ test.describe('Prueba Documentos Contable - Test HappgiLite Contable', () => {
         await page.goto(testHappgiLiteContableConfig.pagina);
     });
 
-    test('Prueba Documentos Contable HappgiLite - Test HappgiLite Contable', async ({ page }) => {
-        await ejecutarPruebaDocumentos(page, testHappgiLiteContableConfig);
+    test('Prueba Documentos Contable Happgi - Test HappgiLite Contable', async ({ page }) => {
+        await ingresarAplicacion(page, testHappgiLiteContableConfig);
+        await nuevoDocumento(page);
+        await agregarLinea(page, 1, VALOR, 0);
+        await agregarLinea(page, 2, 0, VALOR);
+        await validarCuadrado(page, VALOR);
+
+        await btnGuardar(page).first().click();
+        await page.waitForTimeout(3000);
+        await sinError(page, 'Guardar el documento');
+        await aceptarSiExiste(page);
+        await expect.poll(() => numeroDocumento(page).first().inputValue(), { message: 'El documento no quedó guardado (sin número)', timeout: 10000 })
+            .not.toBe('');
+
+        await expect(btnEliminar(page).first(), 'No apareció Eliminar en el documento guardado').toBeVisible({ timeout: 10000 });
+        await btnEliminar(page).first().click();
+        await expect(btnConfirmar(page).first(), 'No pidió confirmación para eliminar').toBeVisible({ timeout: 10000 });
+        await btnConfirmar(page).first().click();
+        await page.waitForTimeout(2000);
+        await sinError(page, 'Eliminar el documento');
+        await aceptarSiExiste(page);
+        await cerrarPestana(page);
+        await cerrarSesion(page);
     });
 });

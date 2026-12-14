@@ -7,7 +7,7 @@ import {
     cerrarPestana360,
     escribir
 } from '../../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 const DECIMALES = '5';
 const FORMATO_VALOR = '5';
 const FORMATO_VALOR_GUARDADO = 'n5';
@@ -80,20 +80,10 @@ async function ejecutarPrueba3ParametrosContable(page, config) {
 
 test.describe('3.Parametros-Contable - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba Parametros Contable ERP POS - Test Hgi360', async ({ page }) => {
-        await ejecutarPrueba3ParametrosContable(page, testAdminConfig);
-    });
-});
-
-test.describe('3.Parametros-Contable - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba Parametros Contable ERP POS - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPrueba3ParametrosContable(page, hgiAdminConfig);
+        await ejecutarPrueba3ParametrosContable(page, testContableConfig);
     });
 });

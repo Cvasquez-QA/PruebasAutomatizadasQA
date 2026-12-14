@@ -17,7 +17,8 @@ import { testHappgiLiteAdminConfig } from '../../../../../ParametrosPruebas/Para
 
 // La transacción 01H ya no existe en la empresa 8902: se usa la 01FE de pruebas
 const FILTRO_TX = '01FE';
-const TX_DOCUMENTO = '01FE - PRUEBA FACTURA DE VENTA ELECTRONICA QA';
+// En 8901 la 01FE se llama FACTURA DE VENTA ELECTRÓNICA (revisado en vivo el 14-dic-2026)
+const TX_DOCUMENTO = '01FE - FACTURA DE VENTA ELECTRÓNICA';
 const FILTRO_TERCERO = 'hgi';
 const TERCERO = '811021438 - HGI S.A.S';
 const PRODUCTO = '02';

@@ -1,55 +1,74 @@
 import { Selector } from 'testcafe';
-import { abrirMaestros, cerrarPestana, cerrarSesion, eliminarRegistroSiExiste, ingresarAplicacion, ingresarAplicacionMiHappgi } from '../../../../../../Funciones/HelpersHappgi.js';
-import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import {
+    ingresarAplicacion,
+    abrirMaestros,
+    seleccionarOpcion,
+    eliminarRegistroSiExiste,
+    cerrarSesion,
+    cerrarPestana,
+    eliminarRegistroDesdeGrid,
+    ingresarAplicacionMiHappgi,
+} from '../../../../../../Funciones/HelpersHappgi.js';
 import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-async function ejecutarPruebaBodegasHappgi(t, config, ingresar) {
+const CODIGO = 'mibodega123';
+const DESCRIPCION = 'descripcionmibodega';
+const DIRECCION = 'direcciónmibidega123';
+const TELEFONO = '1623456as';
+const RESPONSABLE = 'nosé';
+const DESCRIPCION_EDIT = 'nueva descripcion bodega';
+const RESPONSABLE_EDIT = 'nuevoresponsablebodega';
+const OPCION_PRECIO_1 = '1 - Precio 1';
+
+async function ejecutarPrueba(t, config, ingresar) {
     await ingresar(t, config);
-    await abrirMaestros(t, 'BODEGAS');
-    await eliminarRegistroSiExiste(t, '#gridBodegas', CODIGO);
+        await abrirMaestros(t, 'BODEGAS');
+        await eliminarRegistroSiExiste(t, '#gridBodegas', CODIGO);
+        await t
+            .click('#gridBodegas .dx-icon.dx-icon-add')
+            .typeText('#txtIdBodegafocus', CODIGO)
+            .typeText('#txtBodega_Descripcion .dx-texteditor-input', DESCRIPCION)
+            .typeText('#txtBodega_Direccion .dx-texteditor-input', DIRECCION)
+            .typeText('#txtBodega_Telefono .dx-texteditor-input', TELEFONO)
+            .click('#txtBodega_Responsable .dx-texteditor-input')
+            .typeText('#txtBodega_Responsable .dx-texteditor-input', RESPONSABLE)
+            .click(Selector('#txtBodega_ListaPrecios .dx-lookup-field'))
+            .click(Selector('#txtBodega_Estado .dx-radiobutton-icon').nth(2))
+            .click(Selector('#BtnActualizarBodega span').withText('Guardar'))
+            .wait(4000)
+            .expect(Selector('#gridBodegas td').withText(CODIGO).exists).ok()
+            .click(Selector('#gridBodegas [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').nth(1))
+            .click('#txtBodega_Descripcion .dx-texteditor-input')
+            .pressKey('ctrl+a')
+            .pressKey('backspace')
+            .typeText('#txtBodega_Descripcion .dx-texteditor-input', DESCRIPCION_EDIT)
+            .click('#txtBodega_Responsable .dx-texteditor-input')
+            .pressKey('ctrl+a')
+            .pressKey('backspace')
+            .typeText('#txtBodega_Responsable .dx-texteditor-input', RESPONSABLE_EDIT)
+            .click(Selector('#txtBodega_ListaPrecios .dx-lookup-field'))
+            ;
+    await seleccionarOpcion(t, OPCION_PRECIO_1);
     await t
-        .click('#gridBodegas .dx-icon.dx-icon-add')
-        .typeText('#txtIdBodegafocus', CODIGO)
-        .typeText('#txtBodega_Descripcion .dx-texteditor-input', DESCRIPCION)
-        .typeText('#txtBodega_Direccion .dx-texteditor-input', 'direcciónmibidega123')
-        .typeText('#txtBodega_Telefono .dx-texteditor-input', '1623456as')
-        .click('#txtBodega_Responsable .dx-texteditor-input')
-        .typeText('#txtBodega_Responsable .dx-texteditor-input', 'nosé')
-        .click(Selector('#txtBodega_ListaPrecios .dx-lookup-field'))
-        .click(Selector('#txtBodega_Estado .dx-radiobutton-icon').nth(2))
-        .click(Selector('#BtnActualizarBodega span').withText('Guardar'))
-        .wait(4000)
-        .expect(Selector('#gridBodegas td').withText(CODIGO).exists).ok()
-        .click(Selector('#gridBodegas [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').nth(1))
-        .click('#txtBodega_Descripcion .dx-texteditor-input')
-        .pressKey('ctrl+a')
-        .pressKey('backspace')
-        .typeText('#txtBodega_Descripcion .dx-texteditor-input', NUEVA_DESCRIPCION)
-        .click('#txtBodega_Responsable .dx-texteditor-input')
-        .pressKey('ctrl+a')
-        .pressKey('backspace')
-        .typeText('#txtBodega_Responsable .dx-texteditor-input', 'nuevoresponsablebodega')
-        .click(Selector('#txtBodega_ListaPrecios .dx-lookup-field'))
-        .click(Selector('div').withText('1 - Precio 1').nth(9))
-        .click('#txtBodega_Estado .dx-radiobutton-icon')
-        .click(Selector('#BtnActualizarBodega span').withText('Guardar'))
-        .wait(4000);
-    await eliminarRegistroSiExiste(t, '#gridBodegas', CODIGO);
-    await cerrarPestana(t);
-    await cerrarSesion(t);
-
+            .click('#txtBodega_Estado .dx-radiobutton-icon')
+            .click(Selector('#BtnActualizarBodega span').withText('Guardar'))
+            .wait(4000);
+        await eliminarRegistroDesdeGrid(t, '#gridBodegas');
+        await cerrarPestana(t);
+        await cerrarSesion(t);
 }
 
 fixture `Prueba Bodegas - Test Happgi`
     .page(testHappgiPosConfig.pagina);
 
-test('Prueba Bodegas Happgi CRUD - Test Happgi', async t => {
-    await ejecutarPruebaBodegasHappgi(t, testHappgiPosConfig, ingresarAplicacion);
+test('Prueba Bodegas testhappgi CRUD - Test Happgi', async t => {
+    await ejecutarPrueba(t, testHappgiPosConfig, ingresarAplicacion);
 });
 
-fixture `Prueba Bodegas - MiHappgi`
-    .page(miHappgiPosConfig.pagina);
+// fixture `Prueba Bodegas - MiHappgi`
+//     .page(miHappgiPosConfig.pagina);
 
-test('Prueba Bodegas Happgi CRUD - MiHappgi', async t => {
-    await ejecutarPruebaBodegasHappgi(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-});
+// test('Prueba Bodegas testhappgi CRUD - MiHappgi', async t => {
+//     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+// });

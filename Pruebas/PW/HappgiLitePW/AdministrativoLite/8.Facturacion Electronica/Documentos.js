@@ -15,7 +15,8 @@ import { miHappgiAdminConfig } from '../../../../../ParametrosPruebas/Parametros
 import { testHappgiLiteAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const FILTRO_TX = '01FE';
-const TX_DOCUMENTO = '01FE - PRUEBA FACTURA DE VENTA ELECTRONICA QA';
+// En 8901 la 01FE se llama FACTURA DE VENTA ELECTRÓNICA (revisado en vivo el 14-dic-2026)
+const TX_DOCUMENTO = '01FE - FACTURA DE VENTA ELECTRÓNICA';
 const PRODUCTO = '01';
 const CANTIDAD = '1';
 const VALOR_UNITARIO = '1000';

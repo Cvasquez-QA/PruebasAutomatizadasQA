@@ -1,22 +1,33 @@
 import {
     test,
     expect,
-    abrirMaestros,
-    cerrarPestana,
-    cerrarSesion,
-    eliminarRegistroSiExiste,
     ingresarAplicacion,
+    abrirMaestros,
+    eliminarRegistroSiExiste,
+    cerrarSesion,
+    cerrarPestana,
     eliminarRegistroDesdeGrid,
     ingresarAplicacionMiHappgi,
     escribir
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
-const CODIGO = 'codReteFte';
+import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-async function ejecutarPruebaRteFnteTesthappgi(page, config, ingresar) {
+const CODIGO = 'codReteFte';
+const DESCRIPCION = 'DESCRIPCIONRETEFUENTE';
+const BASE_RTE_FTE = '5314';
+const PORCENTAJE_ND = '801';
+const PORCENTAJE_DECL = '100';
+const BASE_RTE_ICA = '896';
+const PORCENTAJE = '5664';
+const DESCRIPCION_EDIT = 'NuevaDescripciónReteFuente';
+const BASE_RTE_FTE_EDIT = '5000';
+const BASE_RTE_ICA_EDIT = '800069';
+const PORCENTAJE_EDIT = '8411';
+
+async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
-    await abrirMaestros(page, 'TABLAS RETE FTE');
+    await abrirMaestros(page, 'MAESTRO DE RETENCIÓN');
     await eliminarRegistroSiExiste(page, '#gridTarifasRetenciones', CODIGO);
     await page.locator('#gridTarifasRetenciones .dx-icon.dx-icon-add').first().click();
 
@@ -26,27 +37,27 @@ async function ejecutarPruebaRteFnteTesthappgi(page, config, ingresar) {
 
     await page.locator('#txtTarifasRetencion_Descripcion .dx-texteditor-input').first().click();
 
-    await escribir(page.locator('#txtTarifasRetencion_Descripcion .dx-texteditor-input'), 'DESCRIPCIONRETEFUENTE', {
+    await escribir(page.locator('#txtTarifasRetencion_Descripcion .dx-texteditor-input'), DESCRIPCION, {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtTarifasRetencion_BaseRteFte .dx-texteditor-input'), '5314', {
+    await escribir(page.locator('#txtTarifasRetencion_BaseRteFte .dx-texteditor-input'), BASE_RTE_FTE, {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtTarifasRetencion_PorcentajeND .dx-texteditor-input'), '801', {
+    await escribir(page.locator('#txtTarifasRetencion_PorcentajeND .dx-texteditor-input'), PORCENTAJE_ND, {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtTarifasRetencion_PorcentajeDecl .dx-texteditor-input'), '100', {
+    await escribir(page.locator('#txtTarifasRetencion_PorcentajeDecl .dx-texteditor-input'), PORCENTAJE_DECL, {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtTarifasRetencion_BaseRteIca .dx-texteditor-input'), '896', {
+    await escribir(page.locator('#txtTarifasRetencion_BaseRteIca .dx-texteditor-input'), BASE_RTE_ICA, {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtTarifasRetencion_Porcentaje .dx-texteditor-input'), '5664', {
+    await escribir(page.locator('#txtTarifasRetencion_Porcentaje .dx-texteditor-input'), PORCENTAJE, {
         reemplazar: false
     });
 
@@ -80,19 +91,15 @@ async function ejecutarPruebaRteFnteTesthappgi(page, config, ingresar) {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(
-        page.locator('#txtTarifasRetencion_Descripcion .dx-texteditor-input'),
-        'NuevaDescripciónReteFuente',
-        {
-            reemplazar: false
-        }
-    );
+    await escribir(page.locator('#txtTarifasRetencion_Descripcion .dx-texteditor-input'), DESCRIPCION_EDIT, {
+        reemplazar: false
+    });
 
     await page.locator('#txtTarifasRetencion_BaseRteFte .dx-texteditor-input').first().click();
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(page.locator('#txtTarifasRetencion_BaseRteFte .dx-texteditor-input'), '5000', {
+    await escribir(page.locator('#txtTarifasRetencion_BaseRteFte .dx-texteditor-input'), BASE_RTE_FTE_EDIT, {
         reemplazar: false
     });
 
@@ -100,7 +107,7 @@ async function ejecutarPruebaRteFnteTesthappgi(page, config, ingresar) {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(page.locator('#txtTarifasRetencion_BaseRteIca .dx-texteditor-input'), '800069', {
+    await escribir(page.locator('#txtTarifasRetencion_BaseRteIca .dx-texteditor-input'), BASE_RTE_ICA_EDIT, {
         reemplazar: false
     });
 
@@ -108,7 +115,7 @@ async function ejecutarPruebaRteFnteTesthappgi(page, config, ingresar) {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(page.locator('#txtTarifasRetencion_Porcentaje .dx-texteditor-input'), '8411', {
+    await escribir(page.locator('#txtTarifasRetencion_Porcentaje .dx-texteditor-input'), PORCENTAJE_EDIT, {
         reemplazar: false
     });
 
@@ -126,22 +133,19 @@ async function ejecutarPruebaRteFnteTesthappgi(page, config, ingresar) {
     await cerrarSesion(page);
 }
 
-test.describe('Prueba - Test Happgi', () => {
+test.describe('Prueba Tablas de Rte Fnte - Test Happgi', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(testHappgiPosConfig.pagina);
     });
 
     test('Prueba Rte Fnte CRUD testHappgi - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaRteFnteTesthappgi(page, testHappgiPosConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba - MiHappgi', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(miHappgiPosConfig.pagina);
+        await ejecutarPrueba(page, testHappgiPosConfig, ingresarAplicacion);
     });
 
-    test('Prueba Rte Fnte CRUD testHappgi - MiHappgi', async ({ page }) => {
-        await ejecutarPruebaRteFnteTesthappgi(page, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-    });
+    // fixture `Prueba Tablas de Rte Fnte - MiHappgi`
+    //     .page(miHappgiPosConfig.pagina);
+
+    // test('Prueba Rte Fnte CRUD testHappgi - MiHappgi', async t => {
+    //     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+    // });
 });

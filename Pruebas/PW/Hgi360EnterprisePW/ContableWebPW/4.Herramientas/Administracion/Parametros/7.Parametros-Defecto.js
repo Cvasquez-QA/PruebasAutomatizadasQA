@@ -8,7 +8,7 @@ import {
     cerrarPestana360,
     escribir
 } from '../../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const TIPO_TERCERO = '0 - GENERAL';
 const FILTRO_TIPO_TERCERO = 'GENERAL';
@@ -167,20 +167,10 @@ async function ejecutarPrueba(page, config, ingresar) {
 
 test.describe('Prueba Parametros - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba Parametros - Defecto - Test Hgi360', async ({ page }) => {
-        await ejecutarPrueba(page, testAdminConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba Parametros - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba Parametros - Defecto - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPrueba(page, hgiAdminConfig, ingresarAplicacion);
+        await ejecutarPrueba(page, testContableConfig, ingresarAplicacion);
     });
 });

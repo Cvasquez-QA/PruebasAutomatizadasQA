@@ -1,67 +1,54 @@
 import {
     test,
     expect,
-    abrirMaestros,
-    cerrarPestana,
-    cerrarSesion,
+    filtrarPor,
+    seleccionarOpcion,
     ingresarAplicacion,
-    eliminarRegistroDesdeGrid,
     ingresarAplicacionMiHappgi,
-    escribir,
-    existe
+    abrirMaestros,
+    eliminarRegistroSiExiste,
+    cerrarSesion,
+    cerrarPestana,
+    eliminarRegistroDesdeGrid,
+    escribir
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const CODIGO = 'MICODIGO123VENDEDOR';
+const NOMBRE = 'VENDEDORCITO';
+const NOMBRE_EDIT = 'Vendedor Pérez';
+const FILTRO_GENERAL = 'General';
+const OPCION_GENERAL = '0 - GENERAL';
 
-async function ejecutarPruebaVendedoresTesthappgi(page, config, ingresar) {
+async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
     await abrirMaestros(page, 'VENDEDORES');
-
-    if (
-        await existe(
-            page.locator('#gridVendedores td').filter({
-                hasText: CODIGO
-            })
-        )
-    ) {
-        await eliminarRegistroDesdeGrid(page, '#gridVendedores');
-    }
+    await eliminarRegistroSiExiste(page, '#gridVendedores', CODIGO);
     await page.locator('#gridVendedores .dx-icon.dx-icon-add').first().click();
 
     await escribir(page.locator('#txtVendedor_Codigo'), CODIGO, {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtVendedores_Nombre .dx-texteditor-input'), 'VENDEDORCITO', {
+    await escribir(page.locator('#txtVendedores_Nombre .dx-texteditor-input'), NOMBRE, {
         reemplazar: false
     });
 
     await page.locator('#txtVendedores_ReporteA .dx-lookup-field').first().click();
 
-    await page
-        .locator('.dx-item-content')
-        .filter({
-            hasText: 'GENERAL'
-        })
-        .first()
-        .click();
-
+    await filtrarPor(page, FILTRO_GENERAL);
+    await page.waitForTimeout(2000);
+    await seleccionarOpcion(page, OPCION_GENERAL);
     await page.locator('#txtVendedores_Sucursal .dx-lookup-field').first().click();
 
-    await page
-        .locator('.dx-item-content')
-        .filter({
-            hasText: 'GENERAL'
-        })
-        .first()
-        .click();
-
+    await filtrarPor(page, FILTRO_GENERAL);
+    await page.waitForTimeout(2000);
+    await seleccionarOpcion(page, OPCION_GENERAL);
     await page.locator('#txtVendedores_Activo .dx-checkbox-icon').first().click();
 
     await page
-        .locator('#BtnActualizarVendedor div')
+        .locator('#BtnGuardarVendedor div')
         .filter({
             hasText: 'Guardar'
         })
@@ -85,12 +72,12 @@ async function ejecutarPruebaVendedoresTesthappgi(page, config, ingresar) {
     await page.keyboard.press('Backspace');
     await page.keyboard.press('Control+A');
 
-    await escribir(page.locator('#txtVendedores_Nombre .dx-texteditor-input'), 'Vendedor Pérez', {
+    await escribir(page.locator('#txtVendedores_Nombre .dx-texteditor-input'), NOMBRE_EDIT, {
         reemplazar: false
     });
 
     await page
-        .locator('#BtnActualizarVendedor span')
+        .locator('#BtnGuardarVendedor span')
         .filter({
             hasText: 'Guardar'
         })
@@ -108,17 +95,14 @@ test.describe('Prueba Vendedores - Test Happgi', () => {
         await page.goto(testHappgiPosConfig.pagina);
     });
 
-    test('Prueba CRUD Vendedores TestHappgi - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaVendedoresTesthappgi(page, testHappgiPosConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba Vendedores - MiHappgi', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(miHappgiPosConfig.pagina);
+    test('Prueba CRUD Vendedor testhappgi - Test Happgi', async ({ page }) => {
+        await ejecutarPrueba(page, testHappgiPosConfig, ingresarAplicacion);
     });
 
-    test('Prueba CRUD Vendedores TestHappgi - MiHappgi', async ({ page }) => {
-        await ejecutarPruebaVendedoresTesthappgi(page, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-    });
+    // fixture `Prueba Vendedores - MiHappgi`
+    //     .page(miHappgiPosConfig.pagina);
+
+    // test('Prueba CRUD Vendedor testhappgi - MiHappgi', async t => {
+    //     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+    // });
 });

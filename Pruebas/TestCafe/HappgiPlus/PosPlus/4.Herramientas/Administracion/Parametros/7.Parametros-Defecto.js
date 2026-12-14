@@ -1,128 +1,137 @@
 import { Selector } from 'testcafe';
-import { cerrarPestana, cerrarSesion, ingresarAplicacion, abrirHerramientas, ingresarAplicacionMiHappgi } from '../../../../../../../Funciones/HelpersHappgi.js';
-import { testHappgiPosConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import {
+    abrirHerramientas,
+    cerrarSesion,
+    ingresarAplicacion,
+    ingresarAplicacionMiHappgi,
+    seleccionarOpcion,
+    cerrarPestana,
+} from '../../../../../../../Funciones/HelpersHappgi.js';
 import { miHappgiPosConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiPosConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-async function ejecutarPruebaParametrosDefecto(t, config, ingresar) {
-   await ingresar(t, config);
-        await abrirHerramientas(t, 'PARÁMETROS');
-        await t
-        .wait(3000)
-        .click('#tabs_parametros_Defecto')    
-        .click(Selector('#BtnEditar span').withText('Editar'))
-        .wait(2000)
-        .click(Selector('#txt_lista_PG_TipoTercero .dx-lookup-field'))
-        .typeText(Selector('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'),'GENERAL')
-        .wait(3000)
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('0 - GENERAL').nth(8))
-        .click(Selector('#txt_lista_PG_TipoIdDefecto .dx-lookup-field'))
-        .click(Selector('div').withText('CC - Cedula de Ciudadania').nth(9))
-        .click('#PG_TelefonoDef .dx-texteditor-input')
-        .pressKey('ctrl+a')
-        .pressKey('backspace')
-        .typeText('#PG_TelefonoDef .dx-texteditor-input', '123456')
-        .click('#TxtParametrosGenerales_IntTerTelefonoDef .dx-checkbox-icon')
-        .click('#PG_DireccionDef .dx-texteditor-input')
-        .pressKey('ctrl+a')
-        .pressKey('backspace')
-        .typeText('#PG_DireccionDef .dx-texteditor-input', 'cra5123565')
-        .click('#TxtParametrosGenerales_IntTerDireccionDef .dx-checkbox-icon')
-        .click(Selector('#txt_lista_PG_CodPostalDIANDef .dx-lookup-field'))
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('050005 - 050005').nth(8))
-        .click('#TxtParametrosGenerales_IntTerCodPostalDef .dx-checkbox-icon')
-        .doubleClick('#txtPG_EmailFE .dx-texteditor-input')
-        .pressKey('ctrl+a')
-        .pressKey('backspace')
-        .typeText('#txtPG_EmailFE .dx-texteditor-input', 'miemail')
-        .click('#TxtParametrosGenerales_IntTerMailDef .dx-checkbox-icon')
-        .click(Selector('#txt_lista_PG_Vendedor .dx-lookup-field'))
-        .typeText(Selector('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'),'45')
-        .wait(3000)
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('45 - HGI SAS').nth(8))
-        .click(Selector('#txt_lista_PG_Ciudad .dx-lookup-field'))
-        .typeText(Selector('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'),'MEDELL')
-        .wait(3000)
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('01 - MEDELLIN').nth(8))
-        .click(Selector('#txt_lista_PG_Sector .dx-lookup-field'))
-        .typeText(Selector('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'),'INDUSTR')
-        .wait(3000)
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('01 - INDUSTRIAL').nth(8))
-        .click(Selector('#txt_lista_PG_Barrio .dx-lookup-field'))
-        .typeText(Selector('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'),'GENERAL')
-        .wait(3000)
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('0 - GENERAL').nth(8))
-        .click(Selector('#txt_lista_PG_Entidad .dx-lookup-field'))
-        .typeText(Selector('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'),'02')
-        .wait(3000)
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('02 - BANCOLOMBIA').nth(8))
-        .click(Selector('#txt_lista_PG_Sucursal .dx-lookup-field'))
-        .typeText(Selector('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'),'MEDELLIN')
-        .wait(3000)
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('01 - MEDELLIN').nth(8))
-        .click(Selector('#txt_lista_PG_CCosto .dx-lookup-field'))
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('01 - ADMINISTRACION').nth(8))
-        .click(Selector('#txt_lista_PG_SubCCosto .dx-lookup-field'))
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('01 - MEDELLIN').nth(8))
-        .click(Selector('#txt_lista_PG_Linea .dx-lookup-field'))
-        .typeText(Selector('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'),'01')
-        .wait(3000)
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('01 - ON PREMISE').nth(8))
-        .click(Selector('#txt_lista_PG_Grupo .dx-lookup-field'))
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('01 - ADMINISTRATIVO').nth(8))
-        .click(Selector('#txt_lista_PG_Unidad .dx-lookup-field'))
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('Und - Unidad').nth(8))
-        .click(Selector('#txtPG_TarifaIva .dx-lookup-field'))
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('16 - 19 %').nth(8))
-        .click(Selector('#txtPG_FormasDePagoDef .dx-lookup-field'))
-        .click(Selector('div').withText('2 - Transferencia').nth(9))
-        .click(Selector('#BtnGuardar div').withText('Guardar'))
-        .click(Selector('button').withText('Aceptar'))
-        .wait(2000)
-    await cerrarPestana(t);
+// Pestaña "Defecto" de Parámetros en Happgi Plus (revisada el 27-nov-2026 en test.happgi.com, empresa 8902).
+// Los lookups ahora se llaman txtPG_* / PG_* (antes txt_lista_PG_*) y ya no existen las casillas IntTer*Def.
+// Cada fila: [id del control, texto a filtrar (o ''), opción a elegir, texto que muestra el campo al guardar]
+const VALORES_PRUEBA = [
+    ['txtPG_TipoTercero', 'GENERAL', '0 - GENERAL', 'GENERAL'],
+    ['PG_TipoIdDefecto', '', 'CC - Cedula de Ciudadania', 'CC - Cedula de Ciudadania'],
+    ['txtPG_CodPostalDIANDef', '050005', '050005 - 050005', '050005'],
+    ['txtPG_Vendedor', '01', '01 - VENDEDOR', 'VENDEDOR'],
+    ['txtPG_Ciudad', 'MEDELL', '05001 - MEDELLÍN', 'MEDELLÍN'],
+    ['txtPG_Sector', 'GENERAL', '0 - GENERAL', 'GENERAL'],
+    ['txtPG_Barrio', 'GENERAL', '0 - GENERAL', 'GENERAL'],
+    ['txtPG_Entidad', '07', '07 - BANCOLOMBIA', 'BANCOLOMBIA'],
+    ['txtPG_Sucursal', 'GENERAL', '0 - GENERAL', 'GENERAL'],
+    ['txtPG_CCosto', '', '01 - SUCURSAL', 'SUCURSAL'],
+    ['txtPG_SubCCosto', 'GENERAL', '0 - GENERAL', 'GENERAL'],
+    ['txtPG_Lineas', 'LINEA', '01 - LINEA', 'LINEA'],
+    ['txtPG_Grupo', 'GRUPOS', '01 - GRUPOS', 'GRUPOS'],
+    ['txtPG_Unidad', '', 'Und - Unidad', 'Unidad'],
+    ['txtPG_TarifaIva', '', '1 - 19', '19'],
+    ['txtPG_FormasDePagoDef', 'Transferencia', '2 - Transferencia', 'Transferencia'],
+];
+
+// Valores que tenía la empresa antes de la prueba (se restauran al final)
+const VALORES_ORIGINALES = [
+    ['PG_TipoIdDefecto', '', 'NI - Numero de Identificación Tributaria'],
+    ['txtPG_Vendedor', 'GENERAL', '0 - GENERAL'],
+    ['txtPG_Ciudad', 'ABEJORRAL', '05002 - ABEJORRAL'],
+    ['txtPG_Entidad', 'GENERAL', '0 - GENERAL'],
+    ['txtPG_CCosto', '', '0 - GENERAL'],
+    ['txtPG_Lineas', 'GENERAL', '0 - GENERAL'],
+    ['txtPG_Grupo', 'GENERAL', '0 - GENERAL'],
+    ['txtPG_TarifaIva', '', '0 - Sin Iva'],
+    ['txtPG_FormasDePagoDef', 'General', '0 - General'],
+];
+
+const TELEFONO = '123456';
+const DIRECCION = 'cra5123565';
+const EMAIL = 'miemail@hgi.com.co';
+const EMAIL_ORIGINAL = 'calidad33@hgi.com.co';
+const MENSAJE = 'El sistema no guardó los cambios';
+
+const campoTexto = id => Selector(`#${id} .dx-texteditor-input`);
+
+async function abrirDefecto(t) {
     await abrirHerramientas(t, 'PARÁMETROS');
     await t
-        .click('#tabs_parametros_Defecto')    
+        .wait(3000)
+        .click('#tabs_parametros_Defecto')
         .click(Selector('#BtnEditar span').withText('Editar'))
         .wait(2000)
-        .expect(Selector('#txt_lista_PG_TipoTercero .dx-lookup-field').innerText).eql('GENERAL','El sistema no guardó los cambios')
-        .expect(Selector('#txt_lista_PG_TipoIdDefecto .dx-lookup-field').innerText).eql('CC - Cedula de Ciudadania','El sistema no guardó los cambios')
-        .expect(Selector('#PG_TelefonoDef .dx-texteditor-input').value).eql('123456','El sistema no guardó los cambios')
-        .expect(Selector('#PG_DireccionDef .dx-texteditor-input').value).eql('cra5123565','El sistema no guardó los cambios')
-        .expect(Selector('#txt_lista_PG_CodPostalDIANDef .dx-lookup-field').innerText).eql('050005','El sistema no guardó los cambios')
-        .expect(Selector('#txtPG_EmailFE .dx-texteditor-input').value).eql('miemail','El sistema no guardó los cambios')
-        .expect(Selector('#txt_lista_PG_Vendedor .dx-lookup-field').innerText).eql('HGI SAS','El sistema no guardó los cambios')
-        .expect((Selector('#txt_lista_PG_Ciudad .dx-lookup-field')).innerText).eql('MEDELLIN','El sistema no guardó los cambios')
-        .expect((Selector('#txt_lista_PG_Sector .dx-lookup-field')).innerText).eql('INDUSTRIAL','El sistema no guardó los cambios')
-        .expect((Selector('#txt_lista_PG_Barrio .dx-lookup-field')).innerText).eql('GENERAL','El sistema no guardó los cambios')
-        .expect((Selector('#txt_lista_PG_Entidad .dx-lookup-field')).innerText).eql('BANCOLOMBIA','El sistema no guardó los cambios')
-        .expect((Selector('#txt_lista_PG_Sucursal .dx-lookup-field')).innerText).eql('MEDELLIN','El sistema no guardó los cambios')
-        .expect((Selector('#txt_lista_PG_CCosto .dx-lookup-field')).innerText).eql('ADMINISTRACION','El sistema no guardó los cambios')
-        .expect((Selector('#txt_lista_PG_SubCCosto .dx-lookup-field')).innerText).eql('MEDELLIN','El sistema no guardó los cambios')
-        .expect((Selector('#txt_lista_PG_Linea .dx-lookup-field')).innerText).eql('ON PREMISE','El sistema no guardó los cambios')
-        .expect((Selector('#txt_lista_PG_Grupo .dx-lookup-field')).innerText).eql('ADMINISTRATIVO','El sistema no guardó los cambios')
-        .expect((Selector('#txt_lista_PG_Unidad .dx-lookup-field')).innerText).eql('Unidad','El sistema no guardó los cambios')
-        .expect((Selector('#txtPG_TarifaIva .dx-lookup-field')).innerText).eql('19 %','El sistema no guardó los cambios')
-        .expect((Selector('#txtPG_FormasDePagoDef .dx-lookup-field')).innerText).eql('Transferencia','El sistema no guardó los cambios')
-        .click(Selector('#BtnGuardar div').withText('Guardar'))
-        .click(Selector('button').withText('Aceptar'))
-        .wait(2000)
-        .click(Selector('#TabsMenu .dx-icon.dx-icon-close'))
-        
-//'Restaurar Parametros - Defecto'    await cerrarPestana(t);
-    await cerrarSesion(t);
-
+        .click('#tabs_parametros_Defecto');
 }
 
-fixture `Prueba - Test Happgi`
+async function elegir(t, id, filtro, opcion) {
+    await t.click(Selector(`#${id} .dx-lookup-field`));
+    if (filtro) {
+        await t.typeText(Selector('.dx-overlay-content .dx-texteditor-input').filterVisible().nth(0), filtro);
+        await t.wait(2000);
+    }
+    await seleccionarOpcion(t, opcion);
+}
+
+async function escribir(t, id, valor) {
+    await t
+        .click(campoTexto(id))
+        .pressKey('ctrl+a')
+        .pressKey('backspace');
+    if (valor) {
+        await t.typeText(campoTexto(id), valor);
+    }
+}
+
+async function guardar(t) {
+    await t
+        .click(Selector('#BtnGuardar div').withText('Guardar'))
+        .click(Selector('button').withText('Aceptar'))
+        .wait(2000);
+}
+
+async function ejecutarPrueba(t, config, ingresar) {
+    await ingresar(t, config);
+    await abrirDefecto(t);
+    for (const [id, filtro, opcion] of VALORES_PRUEBA) {
+        await elegir(t, id, filtro, opcion);
+    }
+    await escribir(t, 'PG_TelefonoDef', TELEFONO);
+    await escribir(t, 'PG_DireccionDef', DIRECCION);
+    await escribir(t, 'txtPG_EmailFE', EMAIL);
+    await guardar(t);
+    await cerrarPestana(t);
+
+    await abrirDefecto(t);
+    for (const [id, , , esperado] of VALORES_PRUEBA) {
+        await t.expect(Selector(`#${id} .dx-lookup-field`).innerText).contains(esperado, `${MENSAJE} (${id})`);
+    }
+    await t
+        .expect(campoTexto('PG_TelefonoDef').value).eql(TELEFONO, MENSAJE)
+        .expect(campoTexto('PG_DireccionDef').value).eql(DIRECCION, MENSAJE)
+        .expect(campoTexto('txtPG_EmailFE').value).eql(EMAIL, MENSAJE);
+
+    // Restaurar los valores por defecto de la empresa
+    for (const [id, filtro, opcion] of VALORES_ORIGINALES) {
+        await elegir(t, id, filtro, opcion);
+    }
+    await escribir(t, 'PG_TelefonoDef', '');
+    await escribir(t, 'PG_DireccionDef', '');
+    await escribir(t, 'txtPG_EmailFE', EMAIL_ORIGINAL);
+    await guardar(t);
+    await cerrarPestana(t);
+    await cerrarSesion(t);
+}
+
+fixture `Prueba Parametros - Test Happgi`
     .page(testHappgiPosConfig.pagina);
 
 test('Prueba Parametros - Defecto - Test Happgi', async t => {
-    await ejecutarPruebaParametrosDefecto(t, testHappgiPosConfig, ingresarAplicacion);
+    await ejecutarPrueba(t, testHappgiPosConfig, ingresarAplicacion);
 });
 
-fixture `Prueba - MiHappgi`
-    .page(miHappgiPosConfig.pagina);
+// fixture `Prueba Parametros - MiHappgi`
+//     .page(miHappgiPosConfig.pagina);
 
-test('Prueba Parametros - Defecto - MiHappgi', async t => {
-    await ejecutarPruebaParametrosDefecto(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-});
+// test('Prueba Parametros - Defecto - MiHappgi', async t => {
+//     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+// });

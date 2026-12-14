@@ -1,68 +1,39 @@
-import { Selector } from 'testcafe';
-import {
-    abrirHerramientas360,
-    cerrarSesion360,
-    ingresarAplicacion,
-    seleccionarOpcion,
-    cerrarPestana360,
-    eliminarRegistroDesdeGrid,
-    limpiarCacheChromeTestCafe
-} from '../../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdmin8901Config, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { cerrarSesion360, ingresarAplicacion, limpiarCacheChromeTestCafe } from '../../../../../../Funciones/HelpersHgi360Web.js';
+import { ejecutarCrudMaestroContable360 } from '../../../../../../Funciones/HelpersMaestrosContable360Web.js';
+import { testAdmin8901Config } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const CODIGO_FORMATO = '1973';
-const TIPO_FORMATO = '1 - Documentos';
-const DESCRIPCION = 'midesc';
-const TIPO_ANEXO = '2 - Pago';
-const TRANSACCION_PRUEBA = '01 - FACTURA DE VENTA ELECTRÓNICA';
-const DOCUMENTO_PRUEBA = '10203040';
-const DESCRIPCION_EDIT = 'minuevadesc';
+/**
+ * Herramientas > Formatos (Administrativo 360). Probado en vivo el 14-dic-2026 (8902, AutAdmin): crea el formato 1973
+ * Standard (8901): portada desde Enterprise el 14-dic-2026; menú, ids, datos y plantillas revisados en vivo en 8901 (AutAdmin).
+ * (1 - Documentos), cambia la descripción y lo elimina. Al guardar sale "Registro almacenado/actualizado con éxito" y
+ * la pregunta "¿Deseas editar el diseño del formato?" (se responde Cancelar).
+ * El formulario cambió: ya no tiene Imprime anexo, Tipo anexo, Transacción ni Documento de prueba, y el código es
+ * #txtFormato_Id (antes #txtIntIdFormato). Las acciones de la fila son por aria-label (Ver/Editar Diseño/Editar/Eliminar).
+ */
+const MAESTRO = {
+    modulo: 'Herramientas',
+    opcion: 'Formatos',
+    grid: '#PnlGridFormatos',
+    btnNuevo: '#PnlGridFormatos .dx-icon-add',
+    formulario: '#PnlGestionFormatos',
+    btnGuardar: '#BtnGuardarFormato',
+    codigo: '1973',
+    crear: [
+        { id: 'txtFormato_Id', valor: '1973' },
+        { id: 'txtFormato_TipoFormato', lookup: '1' }, // 1 - Documentos
+        { id: 'txtFormato_Descripcion', valor: 'midesc' }
+    ],
+    editar: [
+        { id: 'txtFormato_Descripcion', valor: 'minuevadesc' }
+    ],
+    textoCreado: 'midesc',
+    textoEditado: 'minuevadesc'
+};
 
-async function ejecutarPrueba(t, config, ingresar) {
-    await ingresar(t, config);
-        await t
-            .wait(3000)
-    
-            await abrirHerramientas360(t, 'Formatos');
-        await t
-            .click(Selector('#gridFormatos .dx-button-content').nth(1))
-            .typeText('#txtIntIdFormato', CODIGO_FORMATO)
-            .click('#txtFormato_TipoFormato .dx-lookup-field')
-            ;
-    await seleccionarOpcion(t, TIPO_FORMATO);
-    await t
-            .typeText('#txtFormato_Descripcion .dx-texteditor-input', DESCRIPCION)
-            .click(Selector('#txtFormatosNet_ImprimeAnexo span').withText('Imprime anexo'))
-            .click(Selector('#txtFormato_TipoAnexo div').withText('Pago').nth(1))
-            ;
-    await seleccionarOpcion(t, TIPO_ANEXO);
-    await t
-            .click('#txtFormato_TransaccionPrueba .dx-lookup-field')
-            ;
-    await seleccionarOpcion(t, TRANSACCION_PRUEBA);
-    await t
-            .typeText('#txtFormato_DocumentoPrueba .dx-texteditor-input', DOCUMENTO_PRUEBA)
-            .click(Selector('#BtnGuardarFormato span').withText('Guardar'))
-            .click(Selector('button').withText('Cancelar'));
-    
-        await cerrarPestana360(t);
-        await abrirHerramientas360(t, 'Formatos');
-        await t
-            .typeText('#gridFormatos .dx-texteditor-input', CODIGO_FORMATO)
-            .expect((Selector('#gridFormatos td').withText(CODIGO_FORMATO)).exists).ok('no se creó el formato')
-            .wait(1000)
-            .click(Selector('#gridFormatos [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').nth(2))
-            .click('#txtFormato_Descripcion .dx-texteditor-input')
-            .pressKey('ctrl+a')
-            .pressKey('backspace')
-            .typeText('#txtFormato_Descripcion .dx-texteditor-input', DESCRIPCION_EDIT)
-            .click(Selector('#BtnGuardarFormato div').withText('Guardar'))
-            .click(Selector('button').withText('Cancelar'))
-            .wait(3000);
-        await eliminarRegistroDesdeGrid(t, '#gridFormatos');
-        await t.click('#gridFormatos .dx-icon.dx-icon-refresh');
-        await cerrarPestana360(t);
-        await cerrarSesion360(t);
+async function ejecutarPrueba(t, config) {
+    await ingresarAplicacion(t, config);
+    await ejecutarCrudMaestroContable360(t, MAESTRO);
+    await cerrarSesion360(t);
 }
 
 fixture `Prueba Formatos - Test Hgi360 Standard`
@@ -71,17 +42,6 @@ fixture `Prueba Formatos - Test Hgi360 Standard`
         await limpiarCacheChromeTestCafe(t);
     });
 
-test('Prueba Parametros - Formatos - Test Hgi360 Standard', async t => {
-    await ejecutarPrueba(t, testAdmin8901Config, ingresarAplicacion);
+test('Prueba Formatos - Test Hgi360 Standard', async t => {
+    await ejecutarPrueba(t, testAdmin8901Config);
 });
-
-// fixture `Prueba Formatos - Hgi360 Admin`
-//     .page(hgiAdminConfig.pagina)
-//     .afterEach(async t => {
-//         await limpiarCacheChromeTestCafe(t);
-//     });
-// 
-// test('Prueba Parametros - Formatos - Hgi360 Admin', async t => {
-//     await ejecutarPrueba(t, hgiAdminConfig, ingresarAplicacion);
-// });
-// 

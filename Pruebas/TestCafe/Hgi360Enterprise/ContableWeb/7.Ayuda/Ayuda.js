@@ -4,7 +4,7 @@ import {
     ingresarAplicacion,
     limpiarCacheChromeTestCafe
 } from '../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 async function ejecutarPruebaAyuda1(t, config) {
     await ingresarAplicacion(t, config);
@@ -47,37 +47,19 @@ async function ejecutarPruebaAyuda3(t, config) {
 }
 
 fixture `Ayuda - Test Hgi360`
-    .page(testAdminConfig.pagina)
+    .page(testContableConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
 test('Prueba Redireccionamiento canal de Youtube testerp - Test Hgi360', async t => {
-    await ejecutarPruebaAyuda1(t, testAdminConfig);
+    await ejecutarPruebaAyuda1(t, testContableConfig);
 });
 
 test('Prueba Conexion Remota testerp - Test Hgi360', async t => {
-    await ejecutarPruebaAyuda2(t, testAdminConfig);
+    await ejecutarPruebaAyuda2(t, testContableConfig);
 });
 
 test('Prueba Documentacion - Test Hgi360', async t => {
-    await ejecutarPruebaAyuda3(t, testAdminConfig);
-});
-
-fixture `Ayuda - Hgi360 Admin`
-    .page(hgiAdminConfig.pagina)
-    .afterEach(async t => {
-        await limpiarCacheChromeTestCafe(t);
-    });
-
-test('Prueba Redireccionamiento canal de Youtube Hgi360 Admin - Hgi360 Admin', async t => {
-    await ejecutarPruebaAyuda1(t, hgiAdminConfig);
-});
-
-test('Prueba Conexion Remota Hgi360 Admin - Hgi360 Admin', async t => {
-    await ejecutarPruebaAyuda2(t, hgiAdminConfig);
-});
-
-test('Prueba Documentacion - Hgi360 Admin', async t => {
-    await ejecutarPruebaAyuda3(t, hgiAdminConfig);
+    await ejecutarPruebaAyuda3(t, testContableConfig);
 });

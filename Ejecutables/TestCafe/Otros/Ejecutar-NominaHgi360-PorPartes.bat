@@ -68,117 +68,268 @@ echo.
 
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
 
+REM 14-dic-2026: depurado contra el menu real de Nomina. Se agregaron 4.Herramientas/Administracion e Interfaz,
+REM Autogestion, 5.Utilitarios, 6.Reportes y 7.Ayuda. Las carpetas que no existan se omiten.
+
+if not exist "%BASE_SRC%/1.Maestros/1.Maestros" (
+    echo [OMITIDA] 1/20 Maestros - Maestros - no existe la carpeta
+    goto :saltar1
+)
 echo.
 echo ========================================
-echo 1/14 Maestros - Maestros
+echo 1/20 Maestros - Maestros
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/1.Maestros/1.Maestros" %TC_OPTS% --reporter html:%REP_M%/Maestros_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar1
 
+if not exist "%BASE_SRC%/1.Maestros/2.Configuracion" (
+    echo [OMITIDA] 2/20 Maestros - Configuracion - no existe la carpeta
+    goto :saltar2
+)
 echo.
 echo ========================================
-echo 2/14 Maestros - Configuracion
+echo 2/20 Maestros - Configuracion
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/1.Maestros/2.Configuracion" %TC_OPTS% --reporter html:%REP_M%/Configuracion_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar2
 
+if not exist "%BASE_SRC%/1.Maestros/3.Parafiscales" (
+    echo [OMITIDA] 3/20 Maestros - Parafiscales - no existe la carpeta
+    goto :saltar3
+)
 echo.
 echo ========================================
-echo 3/14 Maestros - Parafiscales
+echo 3/20 Maestros - Parafiscales
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/1.Maestros/3.Parafiscales" %TC_OPTS% --reporter html:%REP_M%/Parafiscales_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar3
 
+if not exist "%BASE_SRC%/2.Herramientas/Administracion" (
+    echo [OMITIDA] 4/20 Herramientas - Parametros Ano - no existe la carpeta
+    goto :saltar4
+)
 echo.
 echo ========================================
-echo 4/14 Herramientas - Administracion
+echo 4/20 Herramientas - Parametros Ano
 echo ========================================
-call node_modules\.bin\testcafe chrome "%BASE_SRC%/2.Herramientas/Administracion" %TC_OPTS% --reporter html:%REP_H%/Administracion_%FECHA%.html
+call node_modules\.bin\testcafe chrome "%BASE_SRC%/2.Herramientas/Administracion" %TC_OPTS% --reporter html:%REP_H%/ParametrosAno_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar4
 
+if not exist "%BASE_SRC%/2.Herramientas/Interfaz" (
+    echo [OMITIDA] 5/20 Herramientas - Interfaz Cesantias - no existe la carpeta
+    goto :saltar5
+)
 echo.
 echo ========================================
-echo 5/14 Herramientas - Interfaz
+echo 5/20 Herramientas - Interfaz Cesantias
 echo ========================================
-call node_modules\.bin\testcafe chrome "%BASE_SRC%/2.Herramientas/Interfaz" %TC_OPTS% --reporter html:%REP_H%/Interfaz_%FECHA%.html
+call node_modules\.bin\testcafe chrome "%BASE_SRC%/2.Herramientas/Interfaz" %TC_OPTS% --reporter html:%REP_H%/InterfazCesantias_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar5
 
+if not exist "%BASE_SRC%/4.Herramientas/Administracion" (
+    echo [OMITIDA] 6/20 Herramientas - Administracion y Parametros - no existe la carpeta
+    goto :saltar6
+)
 echo.
 echo ========================================
-echo 6/14 Herramientas - Perfiles
+echo 6/20 Herramientas - Administracion y Parametros
+echo ========================================
+call node_modules\.bin\testcafe chrome "%BASE_SRC%/4.Herramientas/Administracion" %TC_OPTS% --reporter html:%REP_H%/Administracion_%FECHA%.html
+if errorlevel 1 set FAILED=1
+call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar6
+
+if not exist "%BASE_SRC%/4.Herramientas/Interfaz" (
+    echo [OMITIDA] 7/20 Herramientas - Interfaz - no existe la carpeta
+    goto :saltar7
+)
+echo.
+echo ========================================
+echo 7/20 Herramientas - Interfaz
+echo ========================================
+call node_modules\.bin\testcafe chrome "%BASE_SRC%/4.Herramientas/Interfaz" %TC_DOCS% --reporter html:%REP_H%/Interfaz_%FECHA%.html
+if errorlevel 1 set FAILED=1
+call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar7
+
+if not exist "%BASE_SRC%/4.Herramientas/Perfiles" (
+    echo [OMITIDA] 8/20 Herramientas - Perfiles - no existe la carpeta
+    goto :saltar8
+)
+echo.
+echo ========================================
+echo 8/20 Herramientas - Perfiles
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/4.Herramientas/Perfiles" %TC_OPTS% --reporter html:%REP_H%/Perfiles_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar8
 
+if not exist "%BASE_SRC%/4.Herramientas/Usuarios" (
+    echo [OMITIDA] 9/20 Herramientas - Usuarios - no existe la carpeta
+    goto :saltar9
+)
 echo.
 echo ========================================
-echo 7/14 Herramientas - Usuarios
+echo 9/20 Herramientas - Usuarios
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/4.Herramientas/Usuarios" %TC_OPTS% --reporter html:%REP_H%/Usuarios_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar9
 
+if not exist "%BASE_SRC%/4.Herramientas/Autogestion" (
+    echo [OMITIDA] 10/20 Herramientas - Autogestion - no existe la carpeta
+    goto :saltar10
+)
 echo.
 echo ========================================
-echo 8/14 Movimientos - Novedades
+echo 10/20 Herramientas - Autogestion
+echo ========================================
+call node_modules\.bin\testcafe chrome "%BASE_SRC%/4.Herramientas/Autogestion" %TC_OPTS% --reporter html:%REP_H%/Autogestion_%FECHA%.html
+if errorlevel 1 set FAILED=1
+call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar10
+
+if not exist "%BASE_SRC%/3.Movimientos - Novedades" (
+    echo [OMITIDA] 11/20 Movimientos - Novedades - no existe la carpeta
+    goto :saltar11
+)
+echo.
+echo ========================================
+echo 11/20 Movimientos - Novedades
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/3.Movimientos - Novedades" %TC_DOCS% --reporter html:%REP_MOV_NOV%/Novedades_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar11
 
+if not exist "%BASE_SRC%/4.Procesos" (
+    echo [OMITIDA] 12/20 Procesos - no existe la carpeta
+    goto :saltar12
+)
 echo.
 echo ========================================
-echo 9/14 Procesos
+echo 12/20 Procesos
 echo ========================================
-call node_modules\.bin\testcafe chrome "%BASE_SRC%/4.Procesos" %TC_OPTS% --reporter html:%REP_PROC%/Procesos_%FECHA%.html
+call node_modules\.bin\testcafe chrome "%BASE_SRC%/4.Procesos" %TC_DOCS% --reporter html:%REP_PROC%/Procesos_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar12
 
+if not exist "%BASE_SRC%/5.Movimientos - Liquidacion" (
+    echo [OMITIDA] 13/20 Movimientos - Liquidacion - no existe la carpeta
+    goto :saltar13
+)
 echo.
 echo ========================================
-echo 10/14 Movimientos - Liquidacion
+echo 13/20 Movimientos - Liquidacion
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/5.Movimientos - Liquidacion" %TC_DOCS% --reporter html:%REP_MOV_LIQ%/Liquidacion_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar13
 
+if not exist "%BASE_SRC%/6.NominaE" (
+    echo [OMITIDA] 14/20 NominaE - no existe la carpeta
+    goto :saltar14
+)
 echo.
 echo ========================================
-echo 11/14 NominaE
+echo 14/20 NominaE
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/6.NominaE" %TC_OPTS% --reporter html:%REP_NE%/NominaE_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar14
 
+if not exist "%BASE_SRC%/6.Reportes" (
+    echo [OMITIDA] 15/20 Reportes generales - no existe la carpeta
+    goto :saltar15
+)
 echo.
 echo ========================================
-echo 12/14 Reportes
+echo 15/20 Reportes generales
+echo ========================================
+call node_modules\.bin\testcafe chrome "%BASE_SRC%/6.Reportes" %TC_OPTS% --reporter html:%REP_REP%/ReportesGenerales_%FECHA%.html
+if errorlevel 1 set FAILED=1
+call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar15
+
+if not exist "%BASE_SRC%/7.Reportes" (
+    echo [OMITIDA] 16/20 Reportes de nomina - no existe la carpeta
+    goto :saltar16
+)
+echo.
+echo ========================================
+echo 16/20 Reportes de nomina
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/7.Reportes" %TC_OPTS% --reporter html:%REP_REP%/Reportes_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar16
 
+if not exist "%BASE_SRC%/7.Ayuda" (
+    echo [OMITIDA] 17/20 Ayuda - no existe la carpeta
+    goto :saltar17
+)
 echo.
 echo ========================================
-echo 13/14 Utilitarios
+echo 17/20 Ayuda
+echo ========================================
+call node_modules\.bin\testcafe chrome "%BASE_SRC%/7.Ayuda" %TC_OPTS% --reporter html:%REP_REP%/Ayuda_%FECHA%.html
+if errorlevel 1 set FAILED=1
+call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar17
+
+if not exist "%BASE_SRC%/5.Utilitarios" (
+    echo [OMITIDA] 18/20 Utilitarios generales - no existe la carpeta
+    goto :saltar18
+)
+echo.
+echo ========================================
+echo 18/20 Utilitarios generales
+echo ========================================
+call node_modules\.bin\testcafe chrome "%BASE_SRC%/5.Utilitarios" %TC_OPTS% --reporter html:%REP_UTIL%/UtilitariosGenerales_%FECHA%.html
+if errorlevel 1 set FAILED=1
+call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar18
+
+if not exist "%BASE_SRC%/8.Utilitarios" (
+    echo [OMITIDA] 19/20 Utilitarios de nomina - no existe la carpeta
+    goto :saltar19
+)
+echo.
+echo ========================================
+echo 19/20 Utilitarios de nomina
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/8.Utilitarios" %TC_OPTS% --reporter html:%REP_UTIL%/Utilitarios_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar19
 
+if not exist "%BASE_SRC%/PruebasGenerales" (
+    echo [OMITIDA] 20/20 PruebasGenerales - no existe la carpeta
+    goto :saltar20
+)
 echo.
 echo ========================================
-echo 14/14 PruebasGenerales
+echo 20/20 PruebasGenerales
 echo ========================================
 call node_modules\.bin\testcafe chrome "%BASE_SRC%/PruebasGenerales" %TC_OPTS% --reporter html:%REP_PG%/PruebasGenerales_%FECHA%.html
 if errorlevel 1 set FAILED=1
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
+:saltar20
 
 for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm:ss'"`) do set HORA_FIN=%%i
 for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "$ini=[datetime]::ParseExact('%HORA_INICIO%','yyyy-MM-dd HH:mm:ss',$null); $fin=[datetime]::ParseExact('%HORA_FIN%','yyyy-MM-dd HH:mm:ss',$null); $d=$fin-$ini; '{0:00}:{1:00}:{2:00}' -f [int]$d.TotalHours,$d.Minutes,$d.Seconds"`) do set DURACION=%%i

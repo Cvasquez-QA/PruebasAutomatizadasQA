@@ -8,7 +8,7 @@ import {
     cerrarPestana360,
     limpiarCacheChromeTestCafe
 } from '../../../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const PERIODOS_NOM = '32768';
 const DECIMALES_NOM = '999999999';
@@ -344,21 +344,11 @@ async function ejecutarPrueba4ParametrosNomina(t, config) {
 }
 
 fixture `4.Parametros-Nomina - Test Hgi360`
-    .page(testAdminConfig.pagina)
+    .page(testContableConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
 test('Prueba Parametros Nomina ERP POS - Test Hgi360', async t => {
-    await ejecutarPrueba4ParametrosNomina(t, testAdminConfig);
-});
-
-fixture `4.Parametros-Nomina - Hgi360 Admin`
-    .page(hgiAdminConfig.pagina)
-    .afterEach(async t => {
-        await limpiarCacheChromeTestCafe(t);
-    });
-
-test('Prueba Parametros Nomina ERP POS - Hgi360 Admin', async t => {
-    await ejecutarPrueba4ParametrosNomina(t, hgiAdminConfig);
+    await ejecutarPrueba4ParametrosNomina(t, testContableConfig);
 });

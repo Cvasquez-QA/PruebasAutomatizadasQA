@@ -1,109 +1,110 @@
 import { Selector } from 'testcafe';
 import {
-    abrirHerramientas360,
+    cerrarPestana360,
     cerrarSesion360,
     ingresarAplicacion,
-    seleccionarOpcion,
-    cerrarPestana360,
-    limpiarCacheChromeTestCafe
+    limpiarCacheChromeTestCafe,
+    popupEdicion360
 } from '../../../../../../Funciones/HelpersHgi360Web.js';
+import { abrirOpcionContable360 } from '../../../../../../Funciones/HelpersMaestrosContable360Web.js';
+import {
+    alternarPermisos360,
+    eliminarFilaSeguridad360,
+    elegirLookupBuscando360,
+    expandirArbolPermisos360,
+    guardarPopupSeguridad360,
+    leerPermisos360,
+    marcarCasillaPopup360,
+    toast360
+} from '../../../../../../Funciones/HelpersSeguridad360Web.js';
 import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
+/**
+ * Herramientas > Permisos x Usuario (Administrativo 360). Revisado en vivo el 14-dic-2026 (8902, AutAdmin).
+ * Usa MiUsuarioQA, que crea Herramientas-1.Usuarios.js (corre antes en la misma carpeta).
+ * 1) Pestaña general: cambia una casilla por rama del árbol, guarda y valida al volver a abrir.
+ * 2) Pestaña de opciones extra > Transacciones: agrega 01A - FACTURA DE VENTA ELECTRÓNICA (estado General) con todos
+ *    los permisos en el popup ("Registro guardado"), le quita Anular y la elimina ("Registro eliminado con éxito").
+ * Antes: lookup #txt_lista_UsuariosPermisos_Usuario, casilla Imprimir_23104 (ya no existe), grid editado en línea y
+ * pestañas .nav-tabs; ahora #UsuariosPermisos_Usuario, popup de edición y pestañas DevExtreme.
+ * Aviso: una vez (14-dic) la pantalla se cayó con 'Remote "common" no disponible: e.lookup.calculateCellValue is not
+ * a function' al agregar la transacción; al reintentar funcionó. Si vuelve a pasar es un error del ERP.
+ */
+const USUARIO = 'MiUsuarioQA';
 const USUARIO_TEXTO = 'MiUsuarioQA - NombreMiUsuarioQA';
-const TRANSACCION = 'FACTURA DE VENTA ELECTRÓNICA';
-const GENERAL = 'General';
+const PERMISOS = [
+    'Consultar_23',
+    'Editar_23101',
+    'Crear_23102',
+    'Eliminar_231023',
+    'Anular_23103',
+    'Imprimir_23105',
+    'Gestion_23106',
+    'Servicios_23500'
+];
+const TRANSACCION = '01A';
+const TRANSACCION_TEXTO = '01A - FACTURA DE VENTA ELECTRÓNICA';
+const CASILLAS_TRANSACCION = ['Activado', 'Editar', 'Ingresar', 'Eliminar', 'Anular', 'Imprimir', 'Gestion', 'Seguimiento'];
+const GRID_EXTRAS = '#grid_opc_extras_usuario';
 
-async function ejecutarPrueba(t, config, ingresar) {
-    await ingresar(t, config);
-        await abrirHerramientas360(t, 'Permisos X Usuario');
-        await t
-            .wait(2000)
-            .click('#txt_lista_UsuariosPermisos_Usuario .dx-lookup-field')
-            .pressKey('m')
-            .pressKey('i')
-            .wait(2000)
-            ;
-    await seleccionarOpcion(t, USUARIO_TEXTO);
+const filaTransaccion = () => Selector(`${GRID_EXTRAS} tr.dx-data-row`).filterVisible().withText(TRANSACCION_TEXTO);
+
+async function abrirPermisosUsuario(t) {
+    await abrirOpcionContable360(t, 'Herramientas', 'Permisos x Usuario');
+    await elegirLookupBuscando360(t, '#UsuariosPermisos_Usuario', USUARIO, USUARIO_TEXTO);
+}
+
+async function abrirTransacciones(t) {
     await t
-            .click(Selector('#treeListOpcionesPermisos .dx-treelist-empty-space.dx-treelist-collapsed'))
-            .click('#Consultar_23 .dx-checkbox-icon')
-            .click('#Editar_23101 .dx-checkbox-icon')
-            .click('#Crear_23102 .dx-checkbox-icon')
-            .click('#Eliminar_231023 .dx-checkbox-icon')
-            .click('#Anular_23103 .dx-checkbox-icon')
-            .click('#Imprimir_23104 .dx-checkbox-icon')
-            .click('#Gestion_23105 .dx-checkbox-icon')
-            .click('#Servicios_23106 .dx-checkbox-icon')
-            .wait(2000)
-            .click('#tabs_UsuariosPermisos_extras')
-            .click('#grid_opc_extras_usuario .dx-icon.dx-icon-edit-button-addrow')
-            .click(Selector('#grid_opc_extras_usuario .dx-dropdowneditor-icon').nth(10))
-            ;
-    await seleccionarOpcion(t, TRANSACCION);
+        .click('#tabs_UsuariosPermisos_extras')
+        .click('#tabs_UsuariosPermisosExtras_transacciones')
+        .expect(Selector(GRID_EXTRAS).with({ timeout: 15000 }).visible).ok('No cargó el grid de transacciones')
+        .wait(1500);
+}
+
+async function ejecutarPrueba(t, config) {
+    await ingresarAplicacion(t, config);
+
+    // 1) Permisos generales
+    await abrirPermisosUsuario(t);
+    await expandirArbolPermisos360(t, '#treeListOpcionesPermisos');
+    const esperados = await alternarPermisos360(t, PERMISOS);
     await t
-            .click('#grid_opc_extras_usuario .dx-checkbox-icon')
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(1))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(2))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(3))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(4))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(5))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(6))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(7))
-            .click(Selector('#grid_opc_extras_usuario .dx-dropdowneditor-icon').nth(11))
-            ;
-    await seleccionarOpcion(t, GENERAL);
+        .click('#BtnGuardarPermisosUsuario_btn')
+        .expect(toast360(/almacenad.*correctamente|guardad/i).with({ timeout: 30000 }).exists).ok('No se guardaron los permisos del usuario');
+    await cerrarPestana360(t);
+
+    await abrirPermisosUsuario(t);
+    await expandirArbolPermisos360(t, '#treeListOpcionesPermisos');
+    await t.expect(await leerPermisos360(t, PERMISOS)).eql(esperados, 'Los permisos del usuario no quedaron guardados');
+
+    // 2) Transacciones
+    await abrirTransacciones(t);
+    if (await filaTransaccion().with({ timeout: 2000 }).exists) {
+        await eliminarFilaSeguridad360(t, filaTransaccion(), /eliminado/i);
+    }
     await t
-            .click('#grid_opc_extras_usuario .dx-link.dx-link-save.dx-icon-save.dx-link-icon')
-            .wait(2000)
-            .click(Selector('#BtnGuardarPermisosUsuario span').withText('Guardar'))
-            .click(Selector('button').withText('Aceptar'));
-    
-        await cerrarPestana360(t);
-        await abrirHerramientas360(t, 'Permisos X Usuario');
-        await t
-            .click('#txt_lista_UsuariosPermisos_Usuario .dx-lookup-field')
-            .pressKey('m')
-            .pressKey('i')
-            .wait(2000)
-            ;
-    await seleccionarOpcion(t, USUARIO_TEXTO);
+        .click(Selector(`${GRID_EXTRAS} .dx-icon-edit-button-addrow`))
+        .expect(popupEdicion360.with({ timeout: 10000 }).exists).ok('No se abrió el popup de la transacción');
+    await elegirLookupBuscando360(t, popupEdicion360.find('[id$="_StrValor"]'), TRANSACCION, TRANSACCION_TEXTO);
+    await t.expect(popupEdicion360.innerText).contains('General', 'El estado por defecto no es General');
+    for (const casilla of CASILLAS_TRANSACCION) {
+        await marcarCasillaPopup360(t, casilla, true);
+    }
+    await guardarPopupSeguridad360(t, /Registro guardado/i);
+    await t.expect(filaTransaccion().with({ timeout: 10000 }).exists).ok('No quedó la transacción en el grid');
+
     await t
-            .click('#tabs_UsuariosPermisos_extras')
-            .click('#tabs_UsuariosPermisos_content_extras .nav.nav-tabs')
-            .pressKey('enter')
-            .click('#grid_opc_extras_usuario .dx-link.dx-link-edit.dx-icon-edit.dx-link-icon')
-            .click('#grid_opc_extras_usuario .dx-checkbox-icon')
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(1))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(2))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(3))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(4))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(5))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(6))
-            .click(Selector('#grid_opc_extras_usuario .dx-checkbox-icon').nth(7))
-            .click('#grid_opc_extras_usuario .dx-link.dx-link-save.dx-icon-save.dx-link-icon')
-            .click(Selector('#BtnGuardarPermisosUsuario span').withText('Guardar'))
-            .click(Selector('button').withText('Aceptar'));
-    
-        await cerrarPestana360(t);
-        await abrirHerramientas360(t, 'Permisos X Usuario');
-        await t
-            .click('#txt_lista_UsuariosPermisos_Usuario .dx-lookup-field')
-            .pressKey('m')
-            .pressKey('i')
-            .wait(2000)
-            ;
-    await seleccionarOpcion(t, USUARIO_TEXTO);
-    await t
-            .click('#tabs_UsuariosPermisos_extras')
-            .click('#tabs_UsuariosPermisos_content_extras .nav.nav-tabs')
-            .pressKey('enter')
-            .click('#grid_opc_extras_usuario .dx-link.dx-link-delete.dx-icon-trash.dx-link-icon')
-            .click(Selector('span').withText('Sí'))
-            .click(Selector('#BtnGuardarPermisosUsuario span').withText('Guardar'))
-            .click(Selector('button').withText('Aceptar'))
-            .wait(3000)
-        await cerrarPestana360(t);
-        await cerrarSesion360(t);
+        .click(filaTransaccion().find('[aria-label="Editar"]'))
+        .expect(popupEdicion360.with({ timeout: 10000 }).exists).ok('No se abrió la edición de la transacción');
+    await marcarCasillaPopup360(t, 'Anular', false);
+    await guardarPopupSeguridad360(t, /Registro (guardado|actualizado)/i);
+
+    await eliminarFilaSeguridad360(t, filaTransaccion(), /eliminado/i);
+    await t.expect(filaTransaccion().exists).notOk('La transacción sigue en el grid', { timeout: 10000 });
+
+    await cerrarPestana360(t);
+    await cerrarSesion360(t);
 }
 
 fixture `Prueba Permisos x Usuario - Test Hgi360`
@@ -113,7 +114,7 @@ fixture `Prueba Permisos x Usuario - Test Hgi360`
     });
 
 test('Prueba crear permisos x usuario - Test Hgi360', async t => {
-    await ejecutarPrueba(t, testAdminConfig, ingresarAplicacion);
+    await ejecutarPrueba(t, testAdminConfig);
 });
 
 fixture `Prueba Permisos x Usuario - Hgi360 Admin`
@@ -123,5 +124,5 @@ fixture `Prueba Permisos x Usuario - Hgi360 Admin`
     });
 
 test('Prueba crear permisos x usuario - Hgi360 Admin', async t => {
-    await ejecutarPrueba(t, hgiAdminConfig, ingresarAplicacion);
+    await ejecutarPrueba(t, hgiAdminConfig);
 });

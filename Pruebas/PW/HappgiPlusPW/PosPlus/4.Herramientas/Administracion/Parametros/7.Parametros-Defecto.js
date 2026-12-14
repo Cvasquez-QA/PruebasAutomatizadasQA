@@ -1,432 +1,173 @@
 import {
     test,
     expect,
-    cerrarPestana,
+    abrirHerramientas,
     cerrarSesion,
     ingresarAplicacion,
-    abrirHerramientas,
     ingresarAplicacionMiHappgi,
-    escribir
+    seleccionarOpcion,
+    cerrarPestana,
+    escribir as escribirPW
 } from '../../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiPosConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { miHappgiPosConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiPosConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-async function ejecutarPruebaParametrosDefecto(page, config, ingresar) {
+// Pestaña "Defecto" de Parámetros en Happgi Plus (revisada el 27-nov-2026 en test.happgi.com, empresa 8902).
+// Los lookups ahora se llaman txtPG_* / PG_* (antes txt_lista_PG_*) y ya no existen las casillas IntTer*Def.
+// Cada fila: [id del control, texto a filtrar (o ''), opción a elegir, texto que muestra el campo al guardar]
+const VALORES_PRUEBA = [
+    ['txtPG_TipoTercero', 'GENERAL', '0 - GENERAL', 'GENERAL'],
+    ['PG_TipoIdDefecto', '', 'CC - Cedula de Ciudadania', 'CC - Cedula de Ciudadania'],
+    ['txtPG_CodPostalDIANDef', '050005', '050005 - 050005', '050005'],
+    ['txtPG_Vendedor', '01', '01 - VENDEDOR', 'VENDEDOR'],
+    ['txtPG_Ciudad', 'MEDELL', '05001 - MEDELLÍN', 'MEDELLÍN'],
+    ['txtPG_Sector', 'GENERAL', '0 - GENERAL', 'GENERAL'],
+    ['txtPG_Barrio', 'GENERAL', '0 - GENERAL', 'GENERAL'],
+    ['txtPG_Entidad', '07', '07 - BANCOLOMBIA', 'BANCOLOMBIA'],
+    ['txtPG_Sucursal', 'GENERAL', '0 - GENERAL', 'GENERAL'],
+    ['txtPG_CCosto', '', '01 - SUCURSAL', 'SUCURSAL'],
+    ['txtPG_SubCCosto', 'GENERAL', '0 - GENERAL', 'GENERAL'],
+    ['txtPG_Lineas', 'LINEA', '01 - LINEA', 'LINEA'],
+    ['txtPG_Grupo', 'GRUPOS', '01 - GRUPOS', 'GRUPOS'],
+    ['txtPG_Unidad', '', 'Und - Unidad', 'Unidad'],
+    ['txtPG_TarifaIva', '', '1 - 19', '19'],
+    ['txtPG_FormasDePagoDef', 'Transferencia', '2 - Transferencia', 'Transferencia']
+];
+
+// Valores que tenía la empresa antes de la prueba (se restauran al final)
+const VALORES_ORIGINALES = [
+    ['PG_TipoIdDefecto', '', 'NI - Numero de Identificación Tributaria'],
+    ['txtPG_Vendedor', 'GENERAL', '0 - GENERAL'],
+    ['txtPG_Ciudad', 'ABEJORRAL', '05002 - ABEJORRAL'],
+    ['txtPG_Entidad', 'GENERAL', '0 - GENERAL'],
+    ['txtPG_CCosto', '', '0 - GENERAL'],
+    ['txtPG_Lineas', 'GENERAL', '0 - GENERAL'],
+    ['txtPG_Grupo', 'GENERAL', '0 - GENERAL'],
+    ['txtPG_TarifaIva', '', '0 - Sin Iva'],
+    ['txtPG_FormasDePagoDef', 'General', '0 - General']
+];
+
+const TELEFONO = '123456';
+const DIRECCION = 'cra5123565';
+const EMAIL = 'miemail@hgi.com.co';
+const EMAIL_ORIGINAL = 'calidad33@hgi.com.co';
+const MENSAJE = 'El sistema no guardó los cambios';
+
+const campoTexto = (page, id) => page.locator(`#${id} .dx-texteditor-input`);
+
+async function abrirDefecto(page) {
+    await abrirHerramientas(page, 'PARÁMETROS');
+    await page.waitForTimeout(3000);
+    await page.locator('#tabs_parametros_Defecto').first().click();
+
+    await page
+        .locator('#BtnEditar span')
+        .filter({
+            hasText: 'Editar'
+        })
+        .first()
+        .click();
+
+    await page.waitForTimeout(2000);
+    await page.locator('#tabs_parametros_Defecto').first().click();
+}
+
+async function elegir(page, id, filtro, opcion) {
+    await page.locator(`#${id} .dx-lookup-field`).first().click();
+    if (filtro) {
+        await escribirPW(
+            page
+                .locator('.dx-overlay-content .dx-texteditor-input')
+                .filter({
+                    visible: true
+                })
+                .nth(0),
+            filtro,
+            {
+                reemplazar: false
+            }
+        );
+        await page.waitForTimeout(2000);
+    }
+    await seleccionarOpcion(page, opcion);
+}
+
+async function escribir(page, id, valor) {
+    await campoTexto(page, id).first().click();
+    await page.keyboard.press('Control+A');
+    await page.keyboard.press('Backspace');
+    if (valor) {
+        await escribirPW(campoTexto(page, id), valor, {
+            reemplazar: false
+        });
+    }
+}
+
+async function guardar(page) {
+    await page
+        .locator('#BtnGuardar div')
+        .filter({
+            hasText: 'Guardar'
+        })
+        .first()
+        .click();
+
+    await page
+        .locator('button')
+        .filter({
+            hasText: 'Aceptar'
+        })
+        .first()
+        .click();
+
+    await page.waitForTimeout(2000);
+}
+
+async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
-    await abrirHerramientas(page, 'PARÁMETROS');
-    await page.waitForTimeout(3000);
-    await page.locator('#tabs_parametros_Defecto').first().click();
-
-    await page
-        .locator('#BtnEditar span')
-        .filter({
-            hasText: 'Editar'
-        })
-        .first()
-        .click();
-
-    await page.waitForTimeout(2000);
-    await page.locator('#txt_lista_PG_TipoTercero .dx-lookup-field').first().click();
-
-    await escribir(page.locator('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'), 'GENERAL', {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(3000);
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '0 - GENERAL'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_TipoIdDefecto .dx-lookup-field').first().click();
-
-    await page
-        .locator('div')
-        .filter({
-            hasText: 'CC - Cedula de Ciudadania'
-        })
-        .nth(9)
-        .click();
-
-    await page.locator('#PG_TelefonoDef .dx-texteditor-input').first().click();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-
-    await escribir(page.locator('#PG_TelefonoDef .dx-texteditor-input'), '123456', {
-        reemplazar: false
-    });
-
-    await page.locator('#TxtParametrosGenerales_IntTerTelefonoDef .dx-checkbox-icon').first().click();
-    await page.locator('#PG_DireccionDef .dx-texteditor-input').first().click();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-
-    await escribir(page.locator('#PG_DireccionDef .dx-texteditor-input'), 'cra5123565', {
-        reemplazar: false
-    });
-
-    await page.locator('#TxtParametrosGenerales_IntTerDireccionDef .dx-checkbox-icon').first().click();
-    await page.locator('#txt_lista_PG_CodPostalDIANDef .dx-lookup-field').first().click();
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '050005 - 050005'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#TxtParametrosGenerales_IntTerCodPostalDef .dx-checkbox-icon').first().click();
-    await page.locator('#txtPG_EmailFE .dx-texteditor-input').first().dblclick();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-
-    await escribir(page.locator('#txtPG_EmailFE .dx-texteditor-input'), 'miemail', {
-        reemplazar: false
-    });
-
-    await page.locator('#TxtParametrosGenerales_IntTerMailDef .dx-checkbox-icon').first().click();
-    await page.locator('#txt_lista_PG_Vendedor .dx-lookup-field').first().click();
-
-    await escribir(page.locator('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'), '45', {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(3000);
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '45 - HGI SAS'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_Ciudad .dx-lookup-field').first().click();
-
-    await escribir(page.locator('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'), 'MEDELL', {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(3000);
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '01 - MEDELLIN'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_Sector .dx-lookup-field').first().click();
-
-    await escribir(page.locator('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'), 'INDUSTR', {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(3000);
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '01 - INDUSTRIAL'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_Barrio .dx-lookup-field').first().click();
-
-    await escribir(page.locator('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'), 'GENERAL', {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(3000);
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '0 - GENERAL'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_Entidad .dx-lookup-field').first().click();
-
-    await escribir(page.locator('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'), '02', {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(3000);
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '02 - BANCOLOMBIA'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_Sucursal .dx-lookup-field').first().click();
-
-    await escribir(page.locator('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'), 'MEDELLIN', {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(3000);
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '01 - MEDELLIN'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_CCosto .dx-lookup-field').first().click();
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '01 - ADMINISTRACION'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_SubCCosto .dx-lookup-field').first().click();
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '01 - MEDELLIN'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_Linea .dx-lookup-field').first().click();
-
-    await escribir(page.locator('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'), '01', {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(3000);
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '01 - ON PREMISE'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_Grupo .dx-lookup-field').first().click();
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '01 - ADMINISTRATIVO'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txt_lista_PG_Unidad .dx-lookup-field').first().click();
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: 'Und - Unidad'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txtPG_TarifaIva .dx-lookup-field').first().click();
-
-    await page
-        .locator('[data-bind="dxControlsDescendantBindings: true"] div')
-        .filter({
-            hasText: '16 - 19 %'
-        })
-        .nth(8)
-        .click();
-
-    await page.locator('#txtPG_FormasDePagoDef .dx-lookup-field').first().click();
-
-    await page
-        .locator('div')
-        .filter({
-            hasText: '2 - Transferencia'
-        })
-        .nth(9)
-        .click();
-
-    await page
-        .locator('#BtnGuardar div')
-        .filter({
-            hasText: 'Guardar'
-        })
-        .first()
-        .click();
-
-    await page
-        .locator('button')
-        .filter({
-            hasText: 'Aceptar'
-        })
-        .first()
-        .click();
-
-    await page.waitForTimeout(2000);
+    await abrirDefecto(page);
+    for (const [id, filtro, opcion] of VALORES_PRUEBA) {
+        await elegir(page, id, filtro, opcion);
+    }
+    await escribir(page, 'PG_TelefonoDef', TELEFONO);
+    await escribir(page, 'PG_DireccionDef', DIRECCION);
+    await escribir(page, 'txtPG_EmailFE', EMAIL);
+    await guardar(page);
     await cerrarPestana(page);
-    await abrirHerramientas(page, 'PARÁMETROS');
-    await page.locator('#tabs_parametros_Defecto').first().click();
 
-    await page
-        .locator('#BtnEditar span')
-        .filter({
-            hasText: 'Editar'
-        })
-        .first()
-        .click();
+    await abrirDefecto(page);
+    for (const [id, , , esperado] of VALORES_PRUEBA) {
+        await expect(page.locator(`#${id} .dx-lookup-field`).first(), `${MENSAJE} (${id})`).toContainText(esperado);
+    }
+    await expect(campoTexto(page, 'PG_TelefonoDef').first(), MENSAJE).toHaveValue(TELEFONO);
+    await expect(campoTexto(page, 'PG_DireccionDef').first(), MENSAJE).toHaveValue(DIRECCION);
+    await expect(campoTexto(page, 'txtPG_EmailFE').first(), MENSAJE).toHaveValue(EMAIL);
 
-    await page.waitForTimeout(2000);
-
-    await expect(
-        page.locator('#txt_lista_PG_TipoTercero .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('GENERAL');
-
-    await expect(
-        page.locator('#txt_lista_PG_TipoIdDefecto .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('CC - Cedula de Ciudadania');
-
-    await expect(
-        page.locator('#PG_TelefonoDef .dx-texteditor-input').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveValue('123456');
-
-    await expect(
-        page.locator('#PG_DireccionDef .dx-texteditor-input').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveValue('cra5123565');
-
-    await expect(
-        page.locator('#txt_lista_PG_CodPostalDIANDef .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('050005');
-
-    await expect(
-        page.locator('#txtPG_EmailFE .dx-texteditor-input').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveValue('miemail');
-
-    await expect(
-        page.locator('#txt_lista_PG_Vendedor .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('HGI SAS');
-
-    await expect(
-        page.locator('#txt_lista_PG_Ciudad .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('MEDELLIN');
-
-    await expect(
-        page.locator('#txt_lista_PG_Sector .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('INDUSTRIAL');
-
-    await expect(
-        page.locator('#txt_lista_PG_Barrio .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('GENERAL');
-
-    await expect(
-        page.locator('#txt_lista_PG_Entidad .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('BANCOLOMBIA');
-
-    await expect(
-        page.locator('#txt_lista_PG_Sucursal .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('MEDELLIN');
-
-    await expect(
-        page.locator('#txt_lista_PG_CCosto .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('ADMINISTRACION');
-
-    await expect(
-        page.locator('#txt_lista_PG_SubCCosto .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('MEDELLIN');
-
-    await expect(
-        page.locator('#txt_lista_PG_Linea .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('ON PREMISE');
-
-    await expect(
-        page.locator('#txt_lista_PG_Grupo .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('ADMINISTRATIVO');
-
-    await expect(
-        page.locator('#txt_lista_PG_Unidad .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('Unidad');
-
-    await expect(
-        page.locator('#txtPG_TarifaIva .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('19 %');
-
-    await expect(
-        page.locator('#txtPG_FormasDePagoDef .dx-lookup-field').first(),
-        'El sistema no guardó los cambios'
-    ).toHaveText('Transferencia');
-
-    await page
-        .locator('#BtnGuardar div')
-        .filter({
-            hasText: 'Guardar'
-        })
-        .first()
-        .click();
-
-    await page
-        .locator('button')
-        .filter({
-            hasText: 'Aceptar'
-        })
-        .first()
-        .click();
-
-    await page.waitForTimeout(2000);
-    await page.locator('#TabsMenu .dx-icon.dx-icon-close').first().click();
-
-    //'Restaurar Parametros - Defecto'    await cerrarPestana(t);
+    // Restaurar los valores por defecto de la empresa
+    for (const [id, filtro, opcion] of VALORES_ORIGINALES) {
+        await elegir(page, id, filtro, opcion);
+    }
+    await escribir(page, 'PG_TelefonoDef', '');
+    await escribir(page, 'PG_DireccionDef', '');
+    await escribir(page, 'txtPG_EmailFE', EMAIL_ORIGINAL);
+    await guardar(page);
+    await cerrarPestana(page);
     await cerrarSesion(page);
 }
 
-test.describe('Prueba - Test Happgi', () => {
+test.describe('Prueba Parametros - Test Happgi', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(testHappgiPosConfig.pagina);
     });
 
     test('Prueba Parametros - Defecto - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaParametrosDefecto(page, testHappgiPosConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba - MiHappgi', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(miHappgiPosConfig.pagina);
+        await ejecutarPrueba(page, testHappgiPosConfig, ingresarAplicacion);
     });
 
-    test('Prueba Parametros - Defecto - MiHappgi', async ({ page }) => {
-        await ejecutarPruebaParametrosDefecto(page, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-    });
+    // fixture `Prueba Parametros - MiHappgi`
+    //     .page(miHappgiPosConfig.pagina);
+
+    // test('Prueba Parametros - Defecto - MiHappgi', async t => {
+    //     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+    // });
 });

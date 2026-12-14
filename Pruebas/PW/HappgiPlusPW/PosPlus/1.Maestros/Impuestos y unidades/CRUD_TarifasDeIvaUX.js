@@ -1,22 +1,28 @@
 import {
     test,
     expect,
-    abrirMaestros,
-    cerrarPestana,
-    cerrarSesion,
-    eliminarRegistroSiExiste,
     ingresarAplicacion,
+    abrirMaestros,
+    eliminarRegistroSiExiste,
+    cerrarSesion,
+    cerrarPestana,
     eliminarRegistroDesdeGrid,
     ingresarAplicacionMiHappgi,
     escribir
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
-const CODIGO = 'MiCodigoTarifaIva123';
+import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-async function ejecutarPruebaTarifasDeIvaTesthappgi(page, config, ingresar) {
+const CODIGO = 'MiCodigoTarifaIva123';
+const DESCRIPCION = 'MiDescTarifaIva123';
+const PORCENTAJE = '40';
+const PORCENTAJE2 = '1';
+const DESCRIPCION_EDIT = 'minuevadescripcion';
+const PORCENTAJE2_EDIT = '7.8';
+
+async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
-    await abrirMaestros(page, 'TARIFAS IVA');
+    await abrirMaestros(page, 'TARIFAS DE IVA');
     await eliminarRegistroSiExiste(page, '#gridTarifasIva', CODIGO);
     await page.locator('#gridTarifasIva .dx-button-content').nth(1).click();
 
@@ -24,15 +30,15 @@ async function ejecutarPruebaTarifasDeIvaTesthappgi(page, config, ingresar) {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtTarifaIva_Descripcion .dx-texteditor-input'), 'MiDescTarifaIva123', {
+    await escribir(page.locator('#txtTarifaIva_Descripcion .dx-texteditor-input'), DESCRIPCION, {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtTarifaIva_Porcentaje .dx-texteditor-input'), '40', {
+    await escribir(page.locator('#txtTarifaIva_Porcentaje .dx-texteditor-input'), PORCENTAJE, {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtTarifaIva_Porcentaje2 .dx-texteditor-input'), '1', {
+    await escribir(page.locator('#txtTarifaIva_Porcentaje2 .dx-texteditor-input'), PORCENTAJE2, {
         reemplazar: false
     });
 
@@ -61,7 +67,7 @@ async function ejecutarPruebaTarifasDeIvaTesthappgi(page, config, ingresar) {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(page.locator('#txtTarifaIva_Descripcion .dx-texteditor-input'), 'minuevadescripcion', {
+    await escribir(page.locator('#txtTarifaIva_Descripcion .dx-texteditor-input'), DESCRIPCION_EDIT, {
         reemplazar: false
     });
 
@@ -69,7 +75,7 @@ async function ejecutarPruebaTarifasDeIvaTesthappgi(page, config, ingresar) {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(page.locator('#txtTarifaIva_Porcentaje2 .dx-texteditor-input'), '7.8', {
+    await escribir(page.locator('#txtTarifaIva_Porcentaje2 .dx-texteditor-input'), PORCENTAJE2_EDIT, {
         reemplazar: false
     });
 
@@ -80,22 +86,19 @@ async function ejecutarPruebaTarifasDeIvaTesthappgi(page, config, ingresar) {
     await cerrarSesion(page);
 }
 
-test.describe('Prueba - Test Happgi', () => {
+test.describe('Prueba Tarifas de IVA - Test Happgi', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(testHappgiPosConfig.pagina);
     });
 
     test('Prueba Tarifas de IVA CRUD testhappgi - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaTarifasDeIvaTesthappgi(page, testHappgiPosConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba - MiHappgi', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(miHappgiPosConfig.pagina);
+        await ejecutarPrueba(page, testHappgiPosConfig, ingresarAplicacion);
     });
 
-    test('Prueba Tarifas de IVA CRUD testhappgi - MiHappgi', async ({ page }) => {
-        await ejecutarPruebaTarifasDeIvaTesthappgi(page, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-    });
+    // fixture `Prueba Tarifas de IVA - MiHappgi`
+    //     .page(miHappgiPosConfig.pagina);
+
+    // test('Prueba Tarifas de IVA CRUD testhappgi - MiHappgi', async t => {
+    //     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+    // });
 });

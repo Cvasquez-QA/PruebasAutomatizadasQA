@@ -57,12 +57,12 @@ const DESC_SERIE3_RESTAURAR = 'Serie3';
 const IVA_SIN = '0 - Sin Iva';
 
 /** Texto de la opción marcada en un grupo de radios (p. ej. '#TxtParametrosGenerales_ControlDias'). */
-const radioMarcado = grupo =>
+const radioMarcado = (page, grupo) =>
     page
         .locator(`${grupo} .dx-radiobutton[aria-checked="true"]`)
         .first()
         .innerText()
-        .then(page => page.replace(/\s+/g, ' ').trim());
+        .then(texto => texto.replace(/\s+/g, ' ').trim());
 
 async function ejecutarPruebaGeneral(page, config, ingresar) {
     await ingresar(page, config);
@@ -639,15 +639,15 @@ async function ejecutarPruebaCartera(page, config, ingresar) {
 
     await page.waitForTimeout(2000);
 
-    await expect(radioMarcado('#TxtParametrosGenerales_CarteraFormaCxC'), 'no guardó la forma CxC').toEqual(
+    expect(await radioMarcado(page, '#TxtParametrosGenerales_CarteraFormaCxC'), 'no guardó la forma CxC').toEqual(
         CARTERA_FORMA_ESPERADA
     );
 
-    await expect(radioMarcado('#TxtParametrosGenerales_CarteraFormaCxP'), 'no guardó la forma CxP').toEqual(
+    expect(await radioMarcado(page, '#TxtParametrosGenerales_CarteraFormaCxP'), 'no guardó la forma CxP').toEqual(
         CARTERA_FORMA_ESPERADA
     );
 
-    await expect(radioMarcado('#TxtParametrosGenerales_ControlDias'), 'no guardó el control de días').toEqual(
+    expect(await radioMarcado(page, '#TxtParametrosGenerales_ControlDias'), 'no guardó el control de días').toEqual(
         CONTROL_DIAS_ESPERADO
     );
 

@@ -55,9 +55,9 @@ const ejecutarCrudFormatos = async (page, config, ingresar) => {
     await page.locator('#gridFormatos .dx-button-content').nth(1).click();
     await page.waitForTimeout(2000);
 
-    await switchToContextoConSelector(page, '#txtIntIdFormato');
+    await switchToContextoConSelector(page, '#txtFormato_Id');
 
-    await escribir(page.locator('#txtIntIdFormato'), CODIGO_FORMATO, {
+    await escribir(page.locator('#txtFormato_Id .dx-texteditor-input'), CODIGO_FORMATO, {
         reemplazar: false
     });
 

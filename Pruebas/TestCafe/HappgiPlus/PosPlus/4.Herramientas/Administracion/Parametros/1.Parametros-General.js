@@ -121,7 +121,6 @@ async function ejecutarPruebaParametrosGeneralGeneral(t, config, ingresar) {
         .click(Selector('button').withText('Aceptar').nth(1))
         .wait(2000);
     //'Validacion Parametros General - General
-        .wait(2000);
 
     await cerrarPestana(t);
     await abrirHerramientas(t, 'PARÁMETROS');

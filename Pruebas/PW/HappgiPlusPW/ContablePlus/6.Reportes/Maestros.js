@@ -5,29 +5,47 @@ import {
     cerrarPestana,
     cerrarSesion,
     ingresarAplicacion,
-    textoExacto,
+    ingresarAplicacionMiHappgi,
+    textoExacto
 } from '../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { miHappgiContableConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiContableConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const PLANTILLAS = [
     { nombre: 'Terceros', validarDatos: true },
-    { nombre: 'Productos', validarDatos: true },
+    { nombre: 'Plan Contable', validarDatos: true }
 ];
 
 /** Prefijo de controles de reporte varía por aplicativo (2350001, 2650001, etc.).
  *  En Happgi Plus la lista de plantillas es un lookup "Reporte" con id <prefijo>_Lista_Plantillas. */
 const listaPlantillas = page => page.locator('[id$="_Lista_Plantillas"] .dx-lookup-field');
-const btnGenerar = page => page.locator('[id$="_BtnGenerar"] span').filter({ hasText: 'Generar' });
+const btnGenerar = page =>
+    page.locator('[id$="_BtnGenerar"] span').filter({
+        hasText: 'Generar'
+    });
 const filasReporte = page => page.locator('[id$="_GridReportes"] tr.dx-data-row');
 
 async function generarReporte(page, { nombre, validarDatos }) {
     await listaPlantillas(page).first().click();
-    await page.locator('.dx-overlay-content .dx-list-item').filter({ visible: true }).filter({ hasText: textoExacto(nombre) }).first().click();
+
+    await page
+        .locator('.dx-overlay-content .dx-list-item')
+        .filter({
+            visible: true
+        })
+        .filter({
+            hasText: textoExacto(nombre)
+        })
+        .first()
+        .click();
+
     await page.waitForTimeout(1000);
     await btnGenerar(page).first().click();
 
     if (validarDatos) {
-        await expect(filasReporte(page).first(), `El reporte ${nombre} no devolvió datos`).toBeAttached();
+        await expect(filasReporte(page).first(), `El reporte ${nombre} no devolvió datos`).toBeAttached({
+            timeout: 60000
+        });
     }
 }
 
@@ -46,10 +64,17 @@ async function ejecutarPruebaMaestros(page, config, ingresar) {
 
 test.describe('Reportes Maestros - Test Happgi', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testHappgiAdminConfig.pagina);
+        await page.goto(testHappgiContableConfig.pagina);
     });
 
     test('Prueba Reportes Maestros - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaMaestros(page, testHappgiAdminConfig, ingresarAplicacion);
+        await ejecutarPruebaMaestros(page, testHappgiContableConfig, ingresarAplicacion);
     });
+
+    // fixture `Reportes Maestros - MiHappgi`
+    //     .page(miHappgiContableConfig.pagina);
+
+    // test('Prueba Reportes Maestros - MiHappgi', async t => {
+    //     await ejecutarPruebaMaestros(t, miHappgiContableConfig, ingresarAplicacionMiHappgi);
+    // });
 });

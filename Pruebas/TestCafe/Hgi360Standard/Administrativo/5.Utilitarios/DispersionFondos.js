@@ -1,66 +1,44 @@
-import { Selector } from 'testcafe';
-import {
-    abrirUtilitarios360,
-    cerrarSesion360,
-    filtrarPor,
-    filtrarPorInput,
-    ingresarAplicacion,
-    seleccionarOpcion,
-    cerrarPestana360,
-    limpiarCacheChromeTestCafe
-} from '../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdmin8901Config, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { cerrarSesion360, ingresarAplicacion, limpiarCacheChromeTestCafe } from '../../../../../Funciones/HelpersHgi360Web.js';
+import { validarPantallaNomina360 } from '../../../../../Funciones/HelpersPantallasNomina360Web.js';
+import { testAdmin8901Config } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const BANCO = 'BANCOLOMBIA';
-const ENTIDAD_FINANCIERA = 'BANCOLOMBIA';
-const FILTRO_EMPLEADO = '1000099598';
-const EMPLEADO = '1000099598';
-const SUCURSAL = 'GENERAL';
-const REGISTRO_EMPLEADO = '1000099598';
+/**
+ * Administrativo > Utilitarios > Dispersión de Fondos. Revisado en vivo el 14-dic-2026 (empresa 8902, AutAdmin).
+ * Standard (8901): portada desde Enterprise el 14-dic-2026; menú, ids, datos y plantillas revisados en vivo en 8901 (AutAdmin).
+ * La pantalla se rehízo: los filtros viejos (#txt_lista_DispersionFondoAd_*, #dispersionFondo_General,
+ * #BtnConsultarDispersionFondos, #DispersionFondo_BtnGenerarPlano) ya no existen; ahora son #txtDispersionFondosAd_*,
+ * #BtnConsultarDispersionFondosAd, #gridDispersionFondosAd y #BtnGenerarDispersionFondosAd.
+ * Prueba de humo: abre la pantalla y valida filtros, Consultar, grid, Matricular y Generar, sin generar el plano.
+ * El flujo viejo (consultar un empleado y generar el plano) queda pendiente de grabar con datos de la empresa.
+ */
+const PANTALLAS = [
+    {
+        "modulo": "Utilitarios",
+        "opcion": "Dispersión de Fondos",
+        "elementos": [
+            "#txtDispersionFondosAd_Banco",
+            "#txtDispersionFondosAd_Entidad",
+            "#txtDispersionFondosAd_Tercero",
+            "#txtDispersionFondosAd_Sucursal",
+            "#txtDispersionFondosAd_CCosto",
+            "#txtDispersionFondosAd_SubCCosto",
+            "#txtDispersionFondosAd_Transaccion",
+            "#txtDispersionFondosAd_FechaInicial",
+            "#txtDispersionFondosAd_FechaFinal",
+            "#BtnConsultarDispersionFondosAd",
+            "#gridDispersionFondosAd",
+            "#txtDispersionFondosAd_Matricular",
+            "#BtnGenerarDispersionFondosAd"
+        ]
+    }
+];
 
-async function ejecutarPruebaDispersionFondos(t, config) {
+async function ejecutarPrueba(t, config) {
     await ingresarAplicacion(t, config);
-    await abrirUtilitarios360(t, 'Dispersión De Fondos');
-    await t
-            .click('#txt_lista_DispersionFondoAd_Banco .dx-lookup-field')
-
-            ;
-    await seleccionarOpcion(t, BANCO);
-    await t
-            .click(Selector('#txt_lista_DispersionFondoAd_Entidad div').withText('Todos').nth(1))
-            ;
-    await seleccionarOpcion(t, ENTIDAD_FINANCIERA);
-    await t
-            .click(Selector('#txt_lista_DispersionFondoAd_Empleado div').withText('Todos').nth(1))
-            .click(filtrarPorInput);
-
-            await filtrarPor(t, FILTRO_EMPLEADO);
-            await t
-            .wait(2000)
-            ;
-    await seleccionarOpcion(t, EMPLEADO);
-    await t
-            .click(Selector('#txt_lista_DispersionFondoAd_Sucursal div').withText('Todos').nth(1))
-            ;
-    await seleccionarOpcion(t, SUCURSAL);
-    await t
-            .click(Selector('#txt_lista_DispersionFondoAd_cCosto div').withText('Todos').nth(1))
-            ;
-    await seleccionarOpcion(t, SUCURSAL);
-    await t
-            .click(Selector('#txt_lista_DispersionFondoAd_subcCosto div').withText('Todos').nth(1))
-            ;
-    await seleccionarOpcion(t, SUCURSAL);
-    await t
-            .click('#dispersionFondo_General .dx-checkbox-icon')
-            .click(Selector('#BtnConsultarDispersionFondos span').withText('Consultar'))
-            .expect((Selector('#dispersionFondo_GridConsignacionElectronica td').withText(REGISTRO_EMPLEADO)).exists).ok('No se encontró el registro en el grid')
-            .click('#dispersionFondo_MatricularCuentas .dx-checkbox-icon')
-            .click(Selector('#DispersionFondo_BtnGenerarPlano span').withText('Generar plano'))
-            .wait(5000)
-           // .click(Selector('#dispersionFondo_GridConsignacionElectronica .centrarTextoVerticalmente').nth(19))
-        await cerrarPestana360(t);
-        await cerrarSesion360(t);
+    for (const pantalla of PANTALLAS) {
+        await validarPantallaNomina360(t, pantalla);
+    }
+    await cerrarSesion360(t);
 }
 
 fixture `DispersionFondos - Test Hgi360 Standard`
@@ -69,17 +47,6 @@ fixture `DispersionFondos - Test Hgi360 Standard`
         await limpiarCacheChromeTestCafe(t);
     });
 
-test('Prueba Formatos - Nomina - Test Hgi360 Standard', async t => {
-    await ejecutarPruebaDispersionFondos(t, testAdmin8901Config);
+test('Prueba Dispersion de Fondos - Test Hgi360 Standard', async t => {
+    await ejecutarPrueba(t, testAdmin8901Config);
 });
-
-// fixture `DispersionFondos - Hgi360 Admin`
-//     .page(hgiAdminConfig.pagina)
-//     .afterEach(async t => {
-//         await limpiarCacheChromeTestCafe(t);
-//     });
-// 
-// test('Prueba Formatos - Nomina - Hgi360 Admin', async t => {
-//     await ejecutarPruebaDispersionFondos(t, hgiAdminConfig);
-// });
-// 

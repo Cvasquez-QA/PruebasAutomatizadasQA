@@ -24,14 +24,14 @@ async function ejecutarPrueba(t, config, ingresar) {
 
     await t
         .click('#gridEntidadesFinancieras .dx-icon.dx-icon-add')
-    //Se ingresa la informaci�n para la creaci�n de la entidad financiera
+    //Se ingresa la información para la creación de la entidad financiera
         .typeText('#txtIdEntidadfoco', CODIGO_ENTIDAD)
         .typeText('#txtEntidadFinanciera_Descripcion .dx-texteditor-input', DESCRIPCION_ENTIDAD)
         .typeText('#txtEntidadFinanciera_CodigoAch .dx-texteditor-input', CODIGO_ACH)
         .typeText('#txtEntidadFinanciera_CodigoAch1 .dx-texteditor-input', CODIGO_ACH_ALTERNO)
         .click(Selector('#BtnActualizarEntidadFinanciera span').withText('Guardar'))
         .wait(2000)
-    //Se valida la creaci�n
+    //Se valida la creación
         .expect(Selector('#gridEntidadesFinancieras td').withText(CODIGO_ENTIDAD).exists).ok()
     //Se edita
         .click(Selector('#gridEntidadesFinancieras [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').nth(1))

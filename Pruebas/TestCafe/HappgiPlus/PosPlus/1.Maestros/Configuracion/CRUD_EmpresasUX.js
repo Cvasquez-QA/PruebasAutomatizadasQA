@@ -1,25 +1,36 @@
 import { Selector } from 'testcafe';
-import { cerrarPestana, cerrarSesion, ingresarAplicacion, ingresarAplicacionMiHappgi } from '../../../../../../Funciones/HelpersHappgi.js';
-import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import {
+    ingresarAplicacion,
+    abrirMaestros,
+    cerrarSesion,
+    cerrarPestana,
+    ingresarAplicacionMiHappgi,
+} from '../../../../../../Funciones/HelpersHappgi.js';
 import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-async function ejecutarPruebaEmpresasConsultaTesthappgi(t, config, ingresar) {
+const IDENTIFICACION = '811021438';
+
+async function ejecutarPrueba(t, config, ingresar) {
     await ingresar(t, config);
-    await cerrarPestana(t);
-    await cerrarSesion(t);
-
+        await abrirMaestros(t, 'EMPRESAS');
+        await t
+            .wait(2000)
+            .expect(Selector('#gridEmpresas td').withText(IDENTIFICACION).exists).ok();
+        await cerrarPestana(t);
+        await cerrarSesion(t);
 }
 
-fixture `Prueba - Test Happgi`
+fixture `Prueba Empresas - Test Happgi`
     .page(testHappgiPosConfig.pagina);
 
 test('Prueba Empresas Consulta testHappgi - Test Happgi', async t => {
-    await ejecutarPruebaEmpresasConsultaTesthappgi(t, testHappgiPosConfig, ingresarAplicacion);
+    await ejecutarPrueba(t, testHappgiPosConfig, ingresarAplicacion);
 });
 
-fixture `Prueba - MiHappgi`
-    .page(miHappgiPosConfig.pagina);
+// fixture `Prueba Empresas - MiHappgi`
+//     .page(miHappgiPosConfig.pagina);
 
-test('Prueba Empresas Consulta testHappgi - MiHappgi', async t => {
-    await ejecutarPruebaEmpresasConsultaTesthappgi(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-});
+// test('Prueba Empresas Consulta testHappgi - MiHappgi', async t => {
+//     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+// });

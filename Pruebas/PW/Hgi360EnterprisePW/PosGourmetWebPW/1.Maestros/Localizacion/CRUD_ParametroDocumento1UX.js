@@ -5,7 +5,7 @@ import { testGourmetConfig } from '../../../../../../ParametrosPruebas/Parametro
 // Parametro Documento 1 - test.hgi360.com (Maestros). Selectores validados en el navegador el 25-nov-2026 (POS Gourmet).
 // En POS Gourmet no hay toast al guardar y algunos grids no se refrescan solos: lo maneja HelpersMaestros360.js.
 const MAESTRO = {
-    maestro: 'DocParQA2', // nombre del parámetro de documento 1 en el menú de POS Gourmet
+    maestro: 'ParamDoc11', // nombre del parámetro de documento 1 (Parámetros > Parámetros lo deja en ParamDoc11, 14-dic-2026)
     grupo: 'localizacion',
     grid: 'gridDocParametro1',
     guardar: 'BtnGuardarDocParametro1_btn',

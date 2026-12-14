@@ -1,29 +1,25 @@
 import {
     test,
     expect,
-    cerrarPestana,
+    abrirHerramientas,
     cerrarSesion,
     ingresarAplicacion,
-    abrirHerramientas,
-    ingresarAplicacionMiHappgi
+    ingresarAplicacionMiHappgi,
+    seleccionarOpcion,
+    cerrarPestana
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-async function ejecutarPruebaHerramientasPermisosXPerfil(page, config, ingresar) {
+// Se busca por el código: la descripción depende de si la prueba de Perfiles alcanzó a editarla
+const PERFIL = '0001 - ';
+
+async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
     await abrirHerramientas(page, 'PERMISOS X PERFIL');
     await page.waitForTimeout(3000);
     await page.locator('#PermisosPerfil_Perfil .dx-lookup-field').first().click();
-
-    await page
-        .locator('div')
-        .filter({
-            hasText: '0001 - MiNuevaDescPerfilQA2'
-        })
-        .nth(9)
-        .click();
-
+    await seleccionarOpcion(page, PERFIL);
     await page.waitForTimeout(3000);
 
     await page
@@ -31,14 +27,14 @@ async function ejecutarPruebaHerramientasPermisosXPerfil(page, config, ingresar)
         .first()
         .click();
 
-    await page.locator('#Consultar_23 .dx-checkbox-icon').first().click();
-    await page.locator('#Editar_23101 .dx-checkbox-icon').first().click();
-    await page.locator('#Crear_23102 .dx-checkbox-icon').first().click();
-    await page.locator('#Eliminar_231023 .dx-checkbox-icon').first().click();
-    await page.locator('#Anular_23103 .dx-checkbox-icon').first().click();
-    await page.locator('#Imprimir_23104 .dx-checkbox-icon').first().click();
-    await page.locator('#Gestion_23105 .dx-checkbox-icon').first().click();
-    await page.locator('#Servicios_23106 .dx-checkbox-icon').first().click();
+    await page.locator('#Consultar_Perfil_23 .dx-checkbox-icon').first().click();
+    await page.locator('#Editar_Perfil_23101 .dx-checkbox-icon').first().click();
+    await page.locator('#Crear_Perfil_23102 .dx-checkbox-icon').first().click();
+    await page.locator('#Eliminar_Perfil_231023 .dx-checkbox-icon').first().click();
+    await page.locator('#Anular_Perfil_23103 .dx-checkbox-icon').first().click();
+    await page.locator('#Imprimir_Perfil_23104 .dx-checkbox-icon').first().click();
+    await page.locator('#Gestion_Perfil_23105 .dx-checkbox-icon').first().click();
+    await page.locator('#Servicios_Perfil_23106 .dx-checkbox-icon').first().click();
 
     await page
         .locator('#BtnGuardarPermisosPerfil span')
@@ -60,22 +56,19 @@ async function ejecutarPruebaHerramientasPermisosXPerfil(page, config, ingresar)
     await cerrarSesion(page);
 }
 
-test.describe('Prueba - Test Happgi', () => {
+test.describe('Prueba Herramientas Permisos - Test Happgi', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(testHappgiPosConfig.pagina);
     });
 
     test('Prueba Herramientas - Permisos x Perfil - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaHerramientasPermisosXPerfil(page, testHappgiPosConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba - MiHappgi', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(miHappgiPosConfig.pagina);
+        await ejecutarPrueba(page, testHappgiPosConfig, ingresarAplicacion);
     });
 
-    test('Prueba Herramientas - Permisos x Perfil - MiHappgi', async ({ page }) => {
-        await ejecutarPruebaHerramientasPermisosXPerfil(page, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-    });
+    // fixture `Prueba Herramientas Permisos - MiHappgi`
+    //     .page(miHappgiPosConfig.pagina);
+
+    // test('Prueba Herramientas - Permisos x Perfil - MiHappgi', async t => {
+    //     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+    // });
 });

@@ -14,7 +14,7 @@ import {
     eliminarFilaSiExiste360,
     escribirFecha360
 } from '../../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 // mi.hgi360.com (React):
 //  - grid [data-testid="gridCalendario"] (columnas Año | Periodo | Fecha inicial | Fecha fin | Festivos)
@@ -78,22 +78,11 @@ async function ejecutarPrueba(t, config, ingresar) {
 }
 
 fixture `Prueba Calendario - Test Hgi360`
-    .page(testAdminConfig.pagina)
+    .page(testContableConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
 test('Prueba Calendario Hgi360 CRUD - Test Hgi360', async t => {
-    await ejecutarPrueba(t, testAdminConfig, ingresarAplicacion);
+    await ejecutarPrueba(t, testContableConfig, ingresarAplicacion);
 });
-/*
-fixture `Prueba Calendario - Hgi360 Admin`
-    .page(hgiAdminConfig.pagina)
-    .afterEach(async t => {
-        await limpiarCacheChromeTestCafe(t);
-    });
-
-test('Prueba Calendario Hgi360 CRUD - Hgi360 Admin', async t => {
-    await ejecutarPrueba(t, hgiAdminConfig, ingresarAplicacion);
-});
-*/

@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { ejecutarCrudMaestro } from '../../../../../../Funciones/HelpersMaestros360PW.js';
+import { ejecutarCrudMaestro, validarPestanasProducto360 } from '../../../../../../Funciones/HelpersMaestros360PW.js';
 import { testAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 // Productos - test.hgi360.com (Maestros > productos).
@@ -38,6 +38,8 @@ const MAESTRO = {
         { id: 'txtMaestroProductos_TarifasImpuesto1', tipo: 'lookup', opcion: 'No Aplica' },
         { id: 'txtMaestroProductos_TarifasImpuesto2', tipo: 'lookup', opcion: 'No Aplica' }
     ],
+    // 10-dic-2026: valida la pestaña E-Commerce y la pestaña Descripción Corta antes de guardar
+    antesDeGuardar: validarPestanasProducto360,
     validarEditado: 'MINUEVADESCRIPCION'
 };
 

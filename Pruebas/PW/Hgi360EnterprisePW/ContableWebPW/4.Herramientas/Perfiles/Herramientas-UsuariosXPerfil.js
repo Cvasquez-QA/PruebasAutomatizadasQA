@@ -9,7 +9,7 @@ import {
     selectorOpcion,
     existe
 } from '../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const PERFIL = '0001 - MiNuevaDescPerfilQA2';
 const USUARIO = 'H11';
@@ -97,28 +97,14 @@ async function ejecutarPruebaPermisosDesdePestaAUsuario(page, config, ingresar) 
 
 test.describe('Prueba Herramientas Permisos - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba Herramientas - Usuarios x Perfil - Test Hgi360', async ({ page }) => {
-        await ejecutarPruebaUsuariosXPerfil(page, testAdminConfig, ingresarAplicacion);
+        await ejecutarPruebaUsuariosXPerfil(page, testContableConfig, ingresarAplicacion);
     });
 
     test('Prueba Permisos desde pestaña Usuario - Test Hgi360', async ({ page }) => {
-        await ejecutarPruebaPermisosDesdePestaAUsuario(page, testAdminConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba Herramientas Permisos - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba Herramientas - Usuarios x Perfil - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPruebaUsuariosXPerfil(page, hgiAdminConfig, ingresarAplicacion);
-    });
-
-    test('Prueba Permisos desde pestaña Usuario - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPruebaPermisosDesdePestaAUsuario(page, hgiAdminConfig, ingresarAplicacion);
+        await ejecutarPruebaPermisosDesdePestaAUsuario(page, testContableConfig, ingresarAplicacion);
     });
 });

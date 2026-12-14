@@ -6,7 +6,7 @@ import { testGourmetConfig } from '../../../../../../ParametrosPruebas/Parametro
 // está en Funciones/HelpersMaestros360.js.
 // El nombre del menú (PT11) es el configurado en Herramientas > Parámetros > Parámetros.
 const MAESTRO = {
-    maestro: 'TerParQA2', // nombre del parámetro de tercero 1 en el menú de POS Gourmet
+    maestro: 'PT11', // nombre del parámetro de tercero 1 (Parámetros > Parámetros lo deja en PT11, 14-dic-2026)
     grupo: 'terceros',
     grid: 'gridTerParametro1',
     guardar: 'BtnGuardarTerParametro1_btn',

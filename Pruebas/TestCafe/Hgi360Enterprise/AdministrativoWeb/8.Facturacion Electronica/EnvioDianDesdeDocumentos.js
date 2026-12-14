@@ -7,7 +7,7 @@ import {
     ingresarAplicacion,
     seleccionarOpcion,
     limpiarCacheChromeTestCafe,
-    abrirEnlace360
+    abrirFacturacionElectronica360
 } from '../../../../../Funciones/HelpersHgi360Web.js';
 import { testAdminConfig, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
@@ -52,7 +52,7 @@ async function ejecutarPrueba(t, config) {
     const numeroDocumento = await Selector('#txtDocumento .dx-texteditor-input').value;
 
     // Se envía el documento a la DIAN directamente desde el formulario de Documentos
-    // (botón desplegable #BtnDian → opción "Enviar"), sin pasar por Facturación Electrónica > FACTURA E
+    // (botón desplegable #BtnDian → opción "Enviar"), sin pasar por Facturación Electrónica > Facturador
     const opcionEnviar = Selector('.dx-overlay-content').filterVisible().find('div').withText('Enviar');
 
     await t
@@ -70,9 +70,9 @@ async function ejecutarPrueba(t, config) {
     const imprimirDeshabilitado = await botonImprimir.getAttribute('aria-disabled');
     await t.expect(imprimirDeshabilitado).notEql('true', `El documento ${numeroDocumento} no quedó habilitado para imprimir tras el envío a la DIAN`);
 
-    // Verificación cruzada: el documento debe figurar como enviado en Facturación Electrónica > FACTURA E > Consultar
+    // Verificación cruzada: el documento debe figurar como enviado en Facturación Electrónica > Facturador > Consultar
     await cerrarPestana360(t);
-    await abrirEnlace360(t, 'Facturación Electrónica', 'FACTURA E');
+    await abrirFacturacionElectronica360(t, 'Facturador');
     await t.click('#Documentos_Electronicos_Transaccion .dx-lookup-field');
     await filtrarPor(t, TX_DOCUMENTO);
     await t.wait(2000);

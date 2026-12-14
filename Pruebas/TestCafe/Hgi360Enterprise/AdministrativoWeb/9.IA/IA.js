@@ -4,7 +4,7 @@ import {
     ingresarAplicacion,
     cerrarPestana360,
     limpiarCacheChromeTestCafe,
-    abrirEnlace360
+    abrirIA360
 } from '../../../../../Funciones/HelpersHgi360Web.js';
 import { testAdminConfig, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
@@ -12,7 +12,7 @@ const CONSULTA_IA = 'hola';
 
 async function ejecutarPrueba(t, config) {
     await ingresarAplicacion(t, config);
-    await abrirEnlace360(t, 'IA', 'INTELIGENCIA ARTIFICIAL');
+    await abrirIA360(t, 'Inteligencia Artificial');
     await t
         .switchToIframe(Selector('iframe').withAttribute('id', /^iframe_tab_/))
         .wait(1500)

@@ -3,18 +3,17 @@ import {
     cerrarSesion360,
     ingresarAplicacion,
     cerrarPestana360,
-    limpiarCacheChromeTestCafe
+    limpiarCacheChromeTestCafe,
+    abrirIA360
 } from '../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdmin8901Config, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testAdmin8901Config } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const CONSULTA_IA = 'hola';
 
 async function ejecutarPrueba(t, config) {
     await ingresarAplicacion(t, config);
+    await abrirIA360(t, 'Inteligencia Artificial');
     await t
-        .click(Selector('a').withText('IA'))
-        .click(Selector('span').withText('INTELIGENCIA ARTIFICIAL'))
-        .wait(1500)
         .switchToIframe(Selector('iframe').withAttribute('id', /^iframe_tab_/))
         .wait(1500)
         .typeText('#ConsultaIA .dx-texteditor-input', CONSULTA_IA)
@@ -34,14 +33,3 @@ fixture `Prueba IA - Test Hgi360 Standard`
 test('Prueba Respuesta IA - Test Hgi360 Standard', async t => {
     await ejecutarPrueba(t, testAdmin8901Config);
 });
-
-// fixture `Prueba IA - Hgi360 Admin`
-//     .page(hgiAdminConfig.pagina)
-//     .afterEach(async t => {
-//         await limpiarCacheChromeTestCafe(t);
-//     });
-// 
-// test('Prueba Respuesta IA - Hgi360 Admin', async t => {
-//     await ejecutarPrueba(t, hgiAdminConfig);
-// });
-// 

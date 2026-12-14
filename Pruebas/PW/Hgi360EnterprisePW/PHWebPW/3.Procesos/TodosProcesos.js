@@ -6,10 +6,10 @@ import {
 import { ejecutarProceso360 } from '../../../../../Funciones/HelpersProcesos360PW.js';
 import { testPhConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-// Cada proceso se ejecuta con su botón: Cartera #ProcesosCarteraContainer_BtnEjecutar,
-// Pedidos #ProcesosPedidosContainer_BtnEjecutar e Inventario / Inventario con saldo inicial
-// #ProcesosGeneralesContainer_BtnEjecutar (ver Funciones/HelpersProcesos360PW.js).
-const PROCESOS = ['Cartera', 'Pedidos', 'Inventario', 'Inventario con saldo inicial'];
+// PH > Procesos solo tiene Generales > Cartera (menú revisado en vivo el 14-dic-2026, AutPH): se quitaron Pedidos,
+// Inventario e Inventario con saldo inicial. Cartera se ejecuta con #ProcesosCarteraContainer_BtnEjecutar
+// (ver Funciones/HelpersProcesos360PW.js).
+const PROCESOS = ['Cartera'];
 
 async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);

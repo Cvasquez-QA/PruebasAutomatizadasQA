@@ -13,7 +13,7 @@ import {
 const probarMovimientoLiquidacion = async (page, config, ingresar) => {
     await ingresar(page, config);
     await abrirMovimiento(page, 'LIQUIDACION');
-    await page.locator('#txt_lista_NominaEmpleado .dx-lookup-field').first().click();
+    await page.locator('#TxtLiquidacionNom_Empleado .dx-lookup-field').first().click();
 
     await escribir(
         page.locator('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'),

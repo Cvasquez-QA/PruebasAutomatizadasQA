@@ -6,7 +6,7 @@ import {
     seleccionarOpcion,
     cerrarPestana360
 } from '../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const USUARIO_TEXTO = 'MiUsuarioQA - NombreMiUsuarioQA';
 const TRANSACCION = 'FACTURA DE VENTA ELECTRÓNICA';
@@ -94,20 +94,10 @@ async function ejecutarPrueba(page, config, ingresar) {
 
 test.describe('Prueba Permisos x Usuario - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba crear permisos x usuario - Test Hgi360', async ({ page }) => {
-        await ejecutarPrueba(page, testAdminConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba Permisos x Usuario - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba crear permisos x usuario - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPrueba(page, hgiAdminConfig, ingresarAplicacion);
+        await ejecutarPrueba(page, testContableConfig, ingresarAplicacion);
     });
 });

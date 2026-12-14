@@ -33,7 +33,7 @@ async function ejecutarPrueba(t, config, ingresar) {
     await t
         .click('#gridCalendarioNom .dx-icon.dx-icon-add')
         .typeText('#txtIdCalendarioNom', CODIGO_CALENDARIO)
-        .click('#txtCalendarioNom_A�os .dx-texteditor-input')
+        .click('#txtCalendarioNom_Anyo .dx-texteditor-input')
         .pressKey('ctrl+a')
         .pressKey('backspace')
         .typeText('#txtCalendarioNom_Anyo .dx-texteditor-input', ANIO)

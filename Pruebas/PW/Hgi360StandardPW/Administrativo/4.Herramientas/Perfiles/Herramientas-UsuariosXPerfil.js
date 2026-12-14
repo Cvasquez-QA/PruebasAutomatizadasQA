@@ -1,125 +1,69 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+import { cerrarPestana360, cerrarSesion360, ingresarAplicacion, existe, popupEdicion360 } from '../../../../../../Funciones/HelpersHgi360PW.js';
+import { abrirOpcionContable360 } from '../../../../../../Funciones/HelpersMaestrosContable360PW.js';
 import {
-    abrirHerramientas360,
-    cerrarSesion360,
-    filtrarPor,
-    ingresarAplicacion,
-    seleccionarOpcion,
-    cerrarPestana360,
-    selectorOpcion,
-    existe
-} from '../../../../../../Funciones/HelpersHgi360PW.js';
+    PERFIL_QA,
+    asegurarPerfilQA360,
+    eliminarFilaSeguridad360,
+    elegirLookupBuscando360,
+    guardarPopupSeguridad360,
+    marcarCasillaPopup360
+} from '../../../../../../Funciones/HelpersSeguridad360PW.js';
 import { testAdmin8901Config } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const PERFIL = '0001 - MiNuevaDescPerfilQA2';
+/**
+ * Herramientas > Usuarios x Perfil (Administrativo 360). Probado en vivo el 14-dic-2026 (8902, AutAdmin).
+ * Standard (8901): portada desde Enterprise el 14-dic-2026; menú, ids, datos y plantillas revisados en vivo en 8901 (AutAdmin).
+ * En el perfil 0002 - PerfilQAPermisos (lo crea si no existe): agrega el usuario H11 en el popup ("Perfiles Usuario
+ * almacenado correctamente."), lo desactiva ("... actualizado correctamente.") y lo quita ("... eliminado correctamente.").
+ * El usuario H11 se llama "H11 - PRUEBA 11" (antes la prueba buscaba "H11 - H11").
+ */
 const USUARIO = 'H11';
-const USUARIO_TEXTO = 'H11 - H11';
-const FILTRO_USUARIO = 'h11';
+const USUARIO_TEXTO = 'H11 - PRUEBA 11';
+const GRID = '[data-testid="gridUsuariosPerfil"], #gridUsuariosPerfil';
 
-async function ejecutarPruebaUsuariosXPerfil(page, config, ingresar) {
-    await ingresar(page, config);
-        await abrirHerramientas360(page, 'Usuarios X Perfil');
-        await page.locator('#txtUsuariosPerfil_Perfil .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, PERFIL);
-        await page.locator('#gridUsuariosPerfil .dx-icon.dx-icon-edit-button-addrow').first().click();
-        await page.locator('#gridUsuariosPerfil .dx-dropdowneditor-icon').nth(2).click();
-        await page.waitForTimeout(6000);
-    await seleccionarOpcion(page, USUARIO);
-        await page.locator('#gridUsuariosPerfil .dx-link.dx-link-save.dx-icon-save.dx-link-icon').first().click();
-        await page.waitForTimeout(3000);
-        await page.locator('button').filter({ hasText: 'Aceptar' }).first().click();
-        await page.waitForTimeout(3000);
+const filaUsuario = page => page.locator(GRID).locator('tr.dx-data-row').filter({ hasText: USUARIO_TEXTO, visible: true });
 
-        await cerrarPestana360(page);
-        await abrirHerramientas360(page, 'Usuarios X Perfil');
-        await page.locator('#txtUsuariosPerfil_Perfil .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, PERFIL);
-        await page.locator('#gridUsuariosPerfil .dx-texteditor-input').first().click();
-        await page.waitForTimeout(9000);
-    await seleccionarOpcion(page, USUARIO_TEXTO);
-        await page.waitForTimeout(9000);
-        await page.locator('#gridUsuariosPerfil .dx-link.dx-link-edit.dx-icon-edit.dx-link-icon').first().click();
-        await page.locator('#gridUsuariosPerfil .dx-checkbox-icon').first().click();
-        await page.locator('#gridUsuariosPerfil .dx-link.dx-link-save.dx-icon-save.dx-link-icon').first().click();
-        await page.locator('button').filter({ hasText: 'Aceptar' }).first().click();
-        await page.waitForTimeout(9000);
+async function ejecutarPrueba(page, config) {
+    await ingresarAplicacion(page, config);
+    await asegurarPerfilQA360(page);
 
-        await cerrarPestana360(page);
-        await abrirHerramientas360(page, 'Usuarios X Perfil');
-        await page.locator('#txtUsuariosPerfil_Perfil .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, PERFIL);
-        await page.locator('#gridUsuariosPerfil .dx-texteditor-input').first().click();
-        await page.waitForTimeout(3000);
-    await seleccionarOpcion(page, USUARIO_TEXTO);
-        await page.waitForTimeout(3000);
-        await page.locator('#gridUsuariosPerfil .dx-link.dx-link-delete.dx-icon-trash.dx-link-icon').first().click();
-        await page.locator('span').filter({ hasText: 'Sí' }).first().click();
-        await page.locator('button').filter({ hasText: 'Aceptar' }).first().click();
-        await cerrarPestana360(page);
-        await cerrarSesion360(page);
+    await abrirOpcionContable360(page, 'Herramientas', 'Usuarios x Perfil');
+    await elegirLookupBuscando360(page, '#txtUsuariosPerfil_Perfil', PERFIL_QA.codigo, PERFIL_QA.texto);
+    if (await existe(filaUsuario(page), 3000)) {
+        await eliminarFilaSeguridad360(page, filaUsuario(page), /Usuario eliminado correctamente/i);
+    }
+
+    // Agregar
+    await page.locator(GRID).locator('.dx-icon-edit-button-addrow').first().click();
+    await expect(popupEdicion360(page).first(), 'No se abrió el popup del usuario').toBeVisible({ timeout: 10000 });
+    await elegirLookupBuscando360(page, popupEdicion360(page).locator('[id$="_Usuario"]'), USUARIO, USUARIO_TEXTO);
+    await marcarCasillaPopup360(page, 'Activado', true);
+    await guardarPopupSeguridad360(page, /Usuario almacenado correctamente/i);
+    await expect(filaUsuario(page).first(), `No quedó ${USUARIO} en el perfil`).toBeVisible({ timeout: 10000 });
+
+    // Editar: desactivar
+    await filaUsuario(page).locator('[aria-label="Editar"]').first().click();
+    await expect(popupEdicion360(page).first(), 'No se abrió la edición del usuario').toBeVisible({ timeout: 10000 });
+    await marcarCasillaPopup360(page, 'Activado', false);
+    await guardarPopupSeguridad360(page, /Usuario actualizado correctamente/i);
+    await expect(filaUsuario(page).locator('[aria-checked]').first(), `${USUARIO} sigue activado`)
+        .toHaveAttribute('aria-checked', 'false', { timeout: 10000 });
+
+    // Eliminar
+    await eliminarFilaSeguridad360(page, filaUsuario(page), /Usuario eliminado correctamente/i);
+    await expect(filaUsuario(page), `${USUARIO} sigue en el perfil`).toHaveCount(0, { timeout: 10000 });
+
+    await cerrarPestana360(page);
+    await cerrarSesion360(page);
 }
 
-async function ejecutarPruebaPermisosDesdePestaAUsuario(page, config, ingresar) {
-    await ingresar(page, config);
-        await abrirHerramientas360(page, 'Usuarios X Perfil');
-        await page.locator('#txtUsuariosPerfil_Perfil_Usuario .dx-radiobutton-icon').nth(1).click();
-        await page.locator('#txtUsuariosPerfil_Usuario .dx-lookup-field').first().click();
-
-            await filtrarPor(page, FILTRO_USUARIO);
-            await page.waitForTimeout(200);
-    await seleccionarOpcion(page, USUARIO_TEXTO);
-                var existePerfil = existe(selectorOpcion(page, PERFIL));
-            if(!existePerfil){
-                await page.locator('#gridUsuariosPerfil .dx-icon.dx-icon-edit-button-addrow').first().click();
-                await page.locator('#gridUsuariosPerfil .dx-texteditor-input').nth(2).click();
-    await seleccionarOpcion(page, PERFIL);
-                await page.locator('#gridUsuariosPerfil .dx-link.dx-link-save.dx-icon-save.dx-link-icon').first().click();
-                await page.locator('button').filter({ hasText: 'Aceptar' }).first().click();
-                await page.waitForTimeout(2000);
-
-        await cerrarPestana360(page);
-        await abrirHerramientas360(page, 'Usuarios X Perfil');
-        await page.locator('#txtUsuariosPerfil_Perfil_Usuario .dx-radio-value-container').nth(1).click();
-                await page.locator('#txtUsuariosPerfil_Usuario .dx-lookup-field').first().click();
-                await page.waitForTimeout(2000);
-    await seleccionarOpcion(page, USUARIO_TEXTO);
-                await page.waitForTimeout(2000);
-                await page.locator('#gridUsuariosPerfil .dx-texteditor-input').first().click();
-    await seleccionarOpcion(page, PERFIL);
-                 await page.locator('#gridUsuariosPerfil .dx-link.dx-link-delete.dx-icon-trash.dx-link-icon').first().click();
-                 await page.locator('div').filter({ hasText: 'Sí' }).nth(9).click();
-                 await page.locator('button').filter({ hasText: 'Aceptar' }).first().click();
-            }
-            await page.waitForTimeout(3000);
-        await cerrarPestana360(page);
-        await cerrarSesion360(page);
-}
-
-test.describe('Prueba Herramientas Permisos - Test Hgi360 Standard', () => {
+test.describe('Prueba Usuarios x Perfil - Test Hgi360 Standard', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(testAdmin8901Config.pagina);
     });
 
-    test('Prueba Herramientas - Usuarios x Perfil - Test Hgi360 Standard', async ({ page }) => {
-        await ejecutarPruebaUsuariosXPerfil(page, testAdmin8901Config, ingresarAplicacion);
-    });
-
-    test('Prueba Permisos desde pestaña Usuario - Test Hgi360 Standard', async ({ page }) => {
-        await ejecutarPruebaPermisosDesdePestaAUsuario(page, testAdmin8901Config, ingresarAplicacion);
+    test('Prueba Usuarios x Perfil - Test Hgi360 Standard', async ({ page }) => {
+        await ejecutarPrueba(page, testAdmin8901Config);
     });
 });
-
-// Producción (hgi360.com) deshabilitada en HGI360 Standard, igual que en la versión TestCafe:
-// test.describe('Prueba Herramientas Permisos - Hgi360 Admin', () => {
-//     test.beforeEach(async ({ page }) => {
-//         await page.goto(hgiAdminConfig.pagina);
-//     });
-//
-//     test('Prueba Herramientas - Usuarios x Perfil - Hgi360 Admin', async ({ page }) => {
-//         await ejecutarPruebaUsuariosXPerfil(page, hgiAdminConfig, ingresarAplicacion);
-//     });
-//
-//     test('Prueba Permisos desde pestaña Usuario - Hgi360 Admin', async ({ page }) => {
-//         await ejecutarPruebaPermisosDesdePestaAUsuario(page, hgiAdminConfig, ingresarAplicacion);
-//     });
-// });

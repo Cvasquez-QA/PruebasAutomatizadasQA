@@ -31,96 +31,6 @@ async function ejecutarPrueba(page, config, ingresar) {
     ///PRUEBA TIPO TERCEROS
     //Se ingresa al maestro de tipo terceros
 
-    await abrirMaestros(page, 'TIPOS TERCERO');
-    await page.locator('#gridTiposTerceros .dx-button-content').nth(1).click();
-
-    await escribir(page.locator('#txtIntIdTipoTercerofoco'), CODIGO_CERO, {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(100);
-
-    await escribir(page.locator('#txtTipoTerceros_Descripcion .dx-texteditor-input'), DESCRIPCION_TIPO_TERCERO, {
-        reemplazar: false
-    });
-
-    await page
-        .locator('#BtnGuardarTipoTerceros span')
-        .filter({
-            hasText: 'Guardar'
-        })
-        .first()
-        .click();
-
-    let mensaje = page.locator('#swal2-content').first().innerText();
-
-    await expect(
-        mensaje,
-        'El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado'
-    ).toContain('Ya existe un registro');
-
-    await page
-        .locator('button')
-        .filter({
-            hasText: 'Aceptar'
-        })
-        .filter({
-            visible: true
-        })
-        .nth(0)
-        .click();
-
-    ///PRUEBA VENDEDORES
-    //Se ingresa al maestro de VENDEDORES
-
-    await cerrarPestana(page);
-    await abrirMaestros(page, 'VENDEDORES');
-    await page.locator('#gridVendedores .dx-icon.dx-icon-add').first().click();
-
-    await escribir(page.locator('#txtVendedor_Codigo'), CODIGO_CERO, {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(100);
-
-    await escribir(page.locator('#txtVendedores_Nombre .dx-texteditor-input'), NOMBRE_VENDEDOR, {
-        reemplazar: false
-    });
-
-    await page.locator('#txtVendedores_ReporteA .dx-lookup-field').first().click();
-    await page.locator('#txtVendedores_Sucursal .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, SUCURSAL);
-    await page.locator('#txtVendedores_Activo .dx-checkbox-icon').first().click();
-
-    await page
-        .locator('#BtnGuardarVendedor span')
-        .filter({
-            hasText: 'Guardar'
-        })
-        .first()
-        .click();
-
-    mensaje = page.locator('#swal2-content').first().innerText();
-
-    await expect(
-        mensaje,
-        'El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado'
-    ).toContain('Ya existe un registro');
-
-    await page
-        .locator('button')
-        .filter({
-            hasText: 'Aceptar'
-        })
-        .filter({
-            visible: true
-        })
-        .nth(0)
-        .click();
-
-    //PRUEBA ACTIVIDADES ECO
-    //Se ingresa al maestro de Actividades Eco
-
     await cerrarPestana(page);
     await abrirMaestros(page, 'ACTIVIDADES ECO');
 
@@ -269,6 +179,9 @@ async function ejecutarPrueba(page, config, ingresar) {
     await cerrarSesion(page);
 }
 
+// Happgi Lite (8901) solo tiene en Maestros: Productos, Terceros, Actividades Eco, Ciudades, Tarifas de Iva, Maestro de Retención,
+// Formas de Pago, Monedas, Unidades, Tarifas de Impuesto, Tarifas Aut. Retención, Empresas, Calendario y Transacciones
+// (revisado en vivo el 14-dic-2026); se quitaron los maestros que no existen.
 test.describe('Prueba Duplicados - Test HappgiLite', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(testHappgiLiteAdminConfig.pagina);

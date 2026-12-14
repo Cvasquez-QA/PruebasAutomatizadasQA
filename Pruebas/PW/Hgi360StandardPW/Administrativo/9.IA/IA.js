@@ -4,7 +4,7 @@ import {
     ingresarAplicacion,
     cerrarPestana360,
     escribir,
-    abrirEnlace360
+    abrirIA360
 } from '../../../../../Funciones/HelpersHgi360PW.js';
 import { testAdmin8901Config } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
@@ -12,7 +12,7 @@ const CONSULTA_IA = 'hola';
 
 async function ejecutarPrueba(page, config) {
     await ingresarAplicacion(page, config);
-    await abrirEnlace360(page, 'IA', 'INTELIGENCIA ARTIFICIAL');
+    await abrirIA360(page, 'Inteligencia Artificial');
     const frame = page.frameLocator('iframe[id^="iframe_tab_"]').first();
     await page.waitForTimeout(1500);
     await escribir(frame.locator('#ConsultaIA .dx-texteditor-input'), CONSULTA_IA, { reemplazar: false });
@@ -32,14 +32,3 @@ test.describe('Prueba IA - Test Hgi360 Standard', () => {
         await ejecutarPrueba(page, testAdmin8901Config);
     });
 });
-
-// Producción (hgi360.com) deshabilitada en HGI360 Standard, igual que en la versión TestCafe:
-// test.describe('Prueba IA - Hgi360 Admin', () => {
-//     test.beforeEach(async ({ page }) => {
-//         await page.goto(hgiAdminConfig.pagina);
-//     });
-//
-//     test('Prueba Respuesta IA - Hgi360 Admin', async ({ page }) => {
-//         await ejecutarPrueba(page, hgiAdminConfig);
-//     });
-// });

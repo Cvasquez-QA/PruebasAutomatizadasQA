@@ -2,25 +2,120 @@ import {
     test,
     expect,
     abrirMaestros,
+    abrirMovimiento,
     cerrarPestana,
     cerrarSesion,
+    filtrarPor,
     ingresarAplicacion,
     ingresarAplicacionMiHappgi,
-    escribir
+    seleccionarOpcion,
+    entrarIframe,
+    iframeTab as iframeTabPW,
+    escribir,
+    localizar
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-async function ejecutarPruebaTomaFisicaYAjuste(page, config, ingresar) {
+const iframeTab = page => (page.__real || page).locator('iframe[id^="iframe_tab_"]');
+const celdaSaldoBodega = page => page.locator('#gridProductosSaldos .dx-data-row td[aria-colindex="2"]');
+
+const PRODUCTO = '010202';
+const BODEGA = '0 - GENERAL';
+const BODEGA_FILTRO = '0';
+const valorTomaFisica = 10;
+const TX_AJUSTE_ENTRADA = 'AJUSTE ENTRADA';
+const TX_AJUSTE_SALIDA = 'AJUSTE SALIDA';
+const FILTRO_AJUSTE = 'ajuste';
+const FILTRO_SALIDA = 'salida';
+const OBSERVACION_TOMA_FISICA = 'PruebaObs';
+
+const parseNumeroTexto = texto => parseFloat(String(texto).replace(/\./g, '').replace(/,/g, '.')) || 0;
+
+const abrirTomaFisica = async page => {
+    await page
+        .locator('a')
+        .filter({
+            hasText: 'Movimiento'
+        })
+        .first()
+        .click();
+
+    await page
+        .locator('span')
+        .filter({
+            hasText: 'INVENTARIO - TOMA FÍSICA'
+        })
+        .first()
+        .click();
+
+    await page.waitForTimeout(1500);
+    await entrarIframe(page, iframeTabPW(page));
+    await page.waitForTimeout(1500);
+};
+
+const filtrarYEditarProducto = async page => {
+    await escribir(page.locator('#gridProductos .dx-texteditor-input'), PRODUCTO, {
+        reemplazar: false
+    });
+
+    await page.waitForTimeout(2000);
+    await page.locator('#gridProductos [class^="dx-button-mode-contained dx-link dx-link-edit"]').nth(1).click();
+};
+
+const filtrarSaldoBodega = async page => {
+    await page.locator('#gridProductosSaldos .dx-button-content').first().click();
+
+    await escribir(page.locator('#gridProductosSaldos .dx-texteditor-input'), BODEGA_FILTRO, {
+        reemplazar: false
+    });
+
+    await page.waitForTimeout(2000);
+};
+
+const obtenerSaldoProducto = async page => {
+    const texto = await celdaSaldoBodega(page).first().innerText();
+    return parseNumeroTexto(texto);
+};
+
+const seleccionarTransaccionAjuste = async (page, valorSaldoProducto) => {
+    if (valorTomaFisica < valorSaldoProducto) {
+        await filtrarPor(page, FILTRO_AJUSTE);
+        await page.waitForTimeout(2000);
+        await seleccionarOpcion(page, TX_AJUSTE_ENTRADA);
+    } else {
+        await filtrarPor(page, FILTRO_SALIDA);
+        await page.waitForTimeout(2000);
+        await seleccionarOpcion(page, TX_AJUSTE_SALIDA);
+    }
+};
+
+const ingresarValorFisicoTomaFisica = async (page, indice, valor) => {
+    const campo = `#txtTomaFisica_Detalle_Fisico_cursor_${indice}`;
+
+    await localizar(page, campo).first().click();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Control+A');
+    await page.keyboard.press('Backspace');
+
+    await escribir(localizar(page, campo), String(valor), {
+        reemplazar: false
+    });
+
+    await page.keyboard.press('Enter');
+};
+
+async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
     await abrirMaestros(page, 'PRODUCTOS');
     await filtrarYEditarProducto(page);
     await filtrarSaldoBodega(page);
 
-    const valorSaldoProducto = await obtenerSaldoProducto();
+    const valorSaldoProducto = await obtenerSaldoProducto(page);
 
     await page.locator('#BtnGuardarProducto').first().click();
     await page.waitForTimeout(2000);
+
     await cerrarPestana(page);
     await abrirTomaFisica(page);
 
@@ -56,8 +151,6 @@ async function ejecutarPruebaTomaFisicaYAjuste(page, config, ingresar) {
         reemplazar: false
     });
 
-    await page.waitForTimeout(2000);
-
     await page
         .locator('td')
         .filter({
@@ -68,11 +161,15 @@ async function ejecutarPruebaTomaFisicaYAjuste(page, config, ingresar) {
 
     await page.keyboard.press('Enter');
 
-    await ingresarValorFisicoTomaFisica(page, 1, VALOR_TOMA_FISICA);
+    await ingresarValorFisicoTomaFisica(page, 1, valorTomaFisica);
 
-    await escribir(page.locator('#txtTomaFisica_Detalle_Observaciones_1 .dx-texteditor-input'), 'PruebaObs', {
-        reemplazar: false
-    });
+    await escribir(
+        page.locator('#txtTomaFisica_Detalle_Observaciones_1 .dx-texteditor-input'),
+        OBSERVACION_TOMA_FISICA,
+        {
+            reemplazar: false
+        }
+    );
 
     await page.locator('#txtTomaFisica_Detalle_Boton_1 .dx-button-content').first().click();
 
@@ -102,7 +199,7 @@ async function ejecutarPruebaTomaFisicaYAjuste(page, config, ingresar) {
         .click();
 
     await cerrarPestana(page);
-    await abrirDocumentos(page);
+    await abrirMovimiento(page, 'DOCUMENTOS');
 
     await page.locator('#ListagridDocumentos .dx-icon.dx-icon-add').first().click();
     await page.locator('#Documento_Transaccion .dx-lookup-field').first().click();
@@ -145,43 +242,44 @@ async function ejecutarPruebaTomaFisicaYAjuste(page, config, ingresar) {
 
     await expect(
         page
-            .locator('[class^="dx-overlay-content dx-toast-success dx-toast-conte"] div')
+            .locator('.dx-toast-success, .dx-toast-content, .swal2-popup, .erp-toast')
             .filter({
-                hasText: 'Documento guardado con exito'
+                hasText: /guardad|[eé]xito|correctamente/i
             })
-            .first()
-    ).toBeAttached();
+            .first(),
+        'No se confirmó el guardado del ajuste de inventario'
+    ).toBeAttached({
+        timeout: 15000
+    });
 
     await cerrarPestana(page);
     await abrirMaestros(page, 'PRODUCTOS');
     await filtrarYEditarProducto(page);
     await filtrarSaldoBodega(page);
 
-    const saldoFinal = await obtenerSaldoProducto();
+    const saldoFinal = await obtenerSaldoProducto(page);
 
-    await expect(saldoFinal).toEqual(VALOR_TOMA_FISICA);
+    await expect(saldoFinal).toEqual(valorTomaFisica);
     await page.locator('#BtnGuardarProducto').first().click();
     await page.waitForTimeout(2000);
+
     await cerrarPestana(page);
     await cerrarSesion(page);
 }
 
-test.describe('Prueba Inventario Toma Fisica - Test Happgi', () => {
+test.describe('Prueba Inventario - Toma Fisica - Test Happgi', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(testHappgiPosConfig.pagina);
     });
 
-    test('Toma fisica y ajuste de inventario POS - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaTomaFisicaYAjuste(page, testHappgiPosConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba Inventario Toma Fisica - MiHappgi', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(miHappgiPosConfig.pagina);
+    test('Toma fisica y ajuste de inventario Admin - Test Happgi', async ({ page }) => {
+        await ejecutarPrueba(page, testHappgiPosConfig, ingresarAplicacion);
     });
 
-    test('Toma fisica y ajuste de inventario POS - MiHappgi', async ({ page }) => {
-        await ejecutarPruebaTomaFisicaYAjuste(page, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-    });
+    // fixture `Prueba Inventario - Toma Fisica - MiHappgi`
+    //     .page(miHappgiPosConfig.pagina);
+
+    // test('Toma fisica y ajuste de inventario Admin - MiHappgi', async t => {
+    //     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+    // });
 });

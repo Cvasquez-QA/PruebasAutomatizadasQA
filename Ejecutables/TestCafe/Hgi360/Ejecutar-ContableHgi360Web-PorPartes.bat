@@ -22,7 +22,7 @@ set TC_DOCS=--concurrency 1 --test-execution-timeout 600000 --assertion-timeout 
 set MODULO=ContableHgi360Web
 set BASE_REP=Reportes\Hgi360\ContableWeb
 set BASE_SRC=Pruebas/TestCafe/Hgi360Enterprise/ContableWeb
-set TOTAL=18
+set TOTAL=22
 set LOG=%BASE_REP%\ejecucion_%FECHA%.log
 
 if not exist "%BASE_REP%" mkdir "%BASE_REP%"
@@ -54,34 +54,38 @@ echo.
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
 
 REM ========== 1. Maestros ==========
-call :parte 1  "Maestros - Configuracion"          "1.Maestros/Configuracion"          TC_OPTS Maestros     Configuracion
-call :parte 2  "Maestros - Impuestos y unidades"   "1.Maestros/Impuestos y unidades"   TC_OPTS Maestros     ImpuestosUnidades
-call :parte 3  "Maestros - Localizacion"           "1.Maestros/Localizacion"           TC_OPTS Maestros     Localizacion
-call :parte 4  "Maestros - Productos y Servicios"  "1.Maestros/Productos y Servicios"  TC_OPTS Maestros     ProductosYServicios
-call :parte 5  "Maestros - Terceros"               "1.Maestros/Terceros"               TC_OPTS Maestros     Terceros
+call :parte 1  "Maestros - Maestros - Plan de Cuentas"              "1.Maestros/Maestros"              TC_OPTS Maestros Maestros
+call :parte 2  "Maestros - Configuracion"                           "1.Maestros/Configuracion"         TC_OPTS Maestros Configuracion
+call :parte 3  "Maestros - Impuestos y unidades"                    "1.Maestros/Impuestos y unidades"  TC_OPTS Maestros ImpuestosUnidades
+call :parte 4  "Maestros - Localizacion"                            "1.Maestros/Localizacion"          TC_OPTS Maestros Localizacion
+call :parte 5  "Maestros - Productos y Servicios"                   "1.Maestros/Productos y Servicios" TC_OPTS Maestros ProductosYServicios
+call :parte 6  "Maestros - Terceros"                                "1.Maestros/Terceros"              TC_OPTS Maestros Terceros
+call :parte 7  "Maestros - Activos Fijos"                           "1.Maestros/ActivosFijos"          TC_OPTS Maestros ActivosFijos
 
 REM ========== 2. Movimientos ==========
-call :parte 6  "Movimientos - Documentos / Causaciones / Pagos" "2.Movimientos/Movimientos" TC_DOCS Movimientos DocumentosPagos
-call :parte 7  "Movimientos - Herramientas"        "2.Movimientos/Herramientas"        TC_OPTS Movimientos  Herramientas
+call :parte 8  "Movimientos - Documentos"                           "2.Movimientos/Movimientos"        TC_DOCS Movimientos DocumentosPagos
+call :parte 9  "Movimientos - Utilidades - Presupuesto y Certificados""2.Movimientos/Utilidades"         TC_OPTS Movimientos Utilidades
+call :parte 10 "Movimientos - Herramientas"                         "2.Movimientos/Herramientas"       TC_OPTS Movimientos Herramientas
 
 REM ========== 3. Procesos ==========
-call :parte 8  "Procesos"                          "3.Procesos"                        TC_OPTS Procesos     Procesos
+call :parte 11 "Procesos"                                           "3.Procesos"                       TC_OPTS Procesos Procesos
 
 REM ========== 4. Herramientas ==========
-call :parte 9  "Herramientas - Administracion y Parametros" "4.Herramientas/Administracion" TC_OPTS Herramientas Administracion
-call :parte 10 "Herramientas - Interfaz"           "4.Herramientas/Interfaz"           TC_DOCS Herramientas Interfaz
-call :parte 11 "Herramientas - Perfiles"           "4.Herramientas/Perfiles"           TC_OPTS Herramientas Perfiles
-call :parte 12 "Herramientas - Usuarios"           "4.Herramientas/Usuarios"           TC_OPTS Herramientas Usuarios
+call :parte 12 "Herramientas - Administracion y Parametros"         "4.Herramientas/Administracion"    TC_OPTS Herramientas Administracion
+call :parte 13 "Herramientas - Interfaz"                            "4.Herramientas/Interfaz"          TC_DOCS Herramientas Interfaz
+call :parte 14 "Herramientas - Perfiles"                            "4.Herramientas/Perfiles"          TC_OPTS Herramientas Perfiles
+call :parte 15 "Herramientas - Usuarios"                            "4.Herramientas/Usuarios"          TC_OPTS Herramientas Usuarios
 
-REM ========== 5 a 9 ==========
-call :parte 13 "Utilitarios"                       "5.Utilitarios"                     TC_OPTS Utilitarios  Utilitarios
-call :parte 14 "Reportes"                          "6.Reportes"                        TC_OPTS Reportes     Reportes
-call :parte 15 "Ayuda"                             "7.Ayuda"                           TC_OPTS Ayuda        Ayuda
-call :parte 16 "Facturacion Electronica"           "8.Facturacion Electronica"         TC_DOCS FacturacionElectronica FacturacionElectronica
-call :parte 17 "IA"                                "9.IA"                              TC_OPTS IA           IA
+REM ========== 5 a 9 (las carpetas que no existan se omiten) ==========
+call :parte 16 "Utilitarios"                                        "5.Utilitarios"                    TC_OPTS Utilitarios Utilitarios
+call :parte 17 "Reportes"                                           "6.Reportes"                       TC_OPTS Reportes Reportes
+call :parte 18 "Ayuda"                                              "7.Ayuda"                          TC_OPTS Ayuda Ayuda
+call :parte 19 "Recepcion DIAN"                                     "8.RecepcionDIAN"                  TC_OPTS RecepcionDIAN RecepcionDIAN
+call :parte 20 "Facturacion Electronica"                            "8.Facturacion Electronica"        TC_DOCS FacturacionElectronica FacturacionElectronica
+call :parte 21 "IA"                                                 "9.IA"                             TC_OPTS IA IA
 
 REM ========== Pruebas generales (validacion de campos e InsertarDuplicados) ==========
-call :parte 18 "PruebasGenerales"                  "PruebasGenerales"                  TC_OPTS PruebasGenerales PruebasGenerales
+call :parte 22 "PruebasGenerales"                                   "PruebasGenerales"                 TC_OPTS PruebasGenerales PruebasGenerales
 
 goto :fin
 
@@ -89,6 +93,12 @@ REM ---------------------------------------------------------------
 REM :parte  numero  "titulo"  "carpeta fuente"  VARIABLE_OPCIONES  carpetaReporte  nombreReporte
 REM ---------------------------------------------------------------
 :parte
+REM 13-dic-2026: si la carpeta no existe (p. ej. se depuro) se omite y no cuenta como fallo
+if exist "%BASE_SRC%/%~3" goto :parte_corre
+echo [OMITIDA] %~1/%TOTAL% %~2 - no existe %BASE_SRC%/%~3
+echo [OMITIDA] %~1/%TOTAL% %~2 - no existe %BASE_SRC%/%~3 >> "%LOG%"
+goto :eof
+:parte_corre
 set REP_DIR=%BASE_REP%\%~5\%FECHA%
 if not exist "%REP_DIR%" mkdir "%REP_DIR%"
 echo.

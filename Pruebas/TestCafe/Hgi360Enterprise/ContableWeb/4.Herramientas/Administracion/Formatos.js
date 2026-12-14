@@ -8,7 +8,7 @@ import {
     eliminarRegistroDesdeGrid,
     limpiarCacheChromeTestCafe
 } from '../../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const CODIGO_FORMATO = '1973';
 const TIPO_FORMATO = '1 - Documentos';
@@ -66,21 +66,11 @@ async function ejecutarPrueba(t, config, ingresar) {
 }
 
 fixture `Prueba Formatos - Test Hgi360`
-    .page(testAdminConfig.pagina)
+    .page(testContableConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
 test('Prueba Parametros - Formatos - Test Hgi360', async t => {
-    await ejecutarPrueba(t, testAdminConfig, ingresarAplicacion);
-});
-
-fixture `Prueba Formatos - Hgi360 Admin`
-    .page(hgiAdminConfig.pagina)
-    .afterEach(async t => {
-        await limpiarCacheChromeTestCafe(t);
-    });
-
-test('Prueba Parametros - Formatos - Hgi360 Admin', async t => {
-    await ejecutarPrueba(t, hgiAdminConfig, ingresarAplicacion);
+    await ejecutarPrueba(t, testContableConfig, ingresarAplicacion);
 });

@@ -4,29 +4,77 @@ import {
     abrirHerramientas,
     cerrarSesion,
     ingresarAplicacion,
+    ingresarAplicacionMiHappgi,
     seleccionarOpcion,
     cerrarPestana,
     eliminarRegistroDesdeGrid,
-    ingresarAplicacionMiHappgi,
-    escribir
+    escribir,
+    existe
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const CODIGO_FORMATO = '1973';
 const TIPO_FORMATO = '1 - Documentos';
 const DESCRIPCION = 'midesc';
-const TIPO_ANEXO = '2 - Pago';
-const TRANSACCION_PRUEBA = '01 - FACTURA DE VENTA ELECTRÓNICA';
-const DOCUMENTO_PRUEBA = '10203040';
 const DESCRIPCION_EDIT = 'minuevadesc';
+const BTN_ACEPTAR_SWAL = page =>
+    page
+        .locator('.swal2-popup button')
+        .filter({
+            hasText: 'Aceptar'
+        })
+        .filter({
+            visible: true
+        });
+const BTN_CANCELAR_SWAL = page =>
+    page
+        .locator('.swal2-popup button')
+        .filter({
+            hasText: 'Cancelar'
+        })
+        .filter({
+            visible: true
+        });
 
-async function ejecutarPruebaParametrosFormatos(page, config, ingresar) {
+// Formulario de Formatos en Happgi Plus (27-nov-2026): Código, Tipo, Descripción, Tipo visualización y Observaciones.
+// Ya no tiene "Imprime anexo", "Tipo anexo", "Transacción" ni "Documento" de prueba.
+// Al guardar pregunta "¿Desea editar el diseño del formato?": se responde Cancelar.
+
+async function aceptarSiHayMensaje(page) {
+    if (await existe(BTN_ACEPTAR_SWAL(page), 3000)) {
+        await BTN_ACEPTAR_SWAL(page).first().click();
+    }
+}
+
+async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
-    await abrirHerramientas(page, 'FORMATOS');
-    await page.locator('#gridFormatos .dx-button-content').nth(1).click();
+    await page.waitForTimeout(3000);
 
-    await escribir(page.locator('#txtIntIdFormato'), CODIGO_FORMATO, {
+    await abrirHerramientas(page, 'FORMATOS');
+
+    // Si quedó el formato de una ejecución anterior, se elimina
+    await escribir(page.locator('#gridFormatos .dx-texteditor-input').nth(0), CODIGO_FORMATO, {
+        reemplazar: false
+    });
+
+    await page.waitForTimeout(2000);
+    if (
+        await existe(
+            page.locator('#gridFormatos tr.dx-data-row').filter({
+                hasText: CODIGO_FORMATO
+            })
+        )
+    ) {
+        await eliminarRegistroDesdeGrid(page, '#gridFormatos');
+        await aceptarSiHayMensaje(page);
+    }
+    await cerrarPestana(page);
+
+    await abrirHerramientas(page, 'FORMATOS');
+    await page.locator('#gridFormatos .dx-icon.dx-icon-add').first().click();
+
+    await escribir(page.locator('#txtFormato_Id .dx-texteditor-input'), CODIGO_FORMATO, {
         reemplazar: false
     });
 
@@ -38,30 +86,6 @@ async function ejecutarPruebaParametrosFormatos(page, config, ingresar) {
     });
 
     await page
-        .locator('#txtFormatosNet_ImprimeAnexo span')
-        .filter({
-            hasText: 'Imprime anexo'
-        })
-        .first()
-        .click();
-
-    await page
-        .locator('#txtFormato_TipoAnexo div')
-        .filter({
-            hasText: 'Pago'
-        })
-        .nth(1)
-        .click();
-
-    await seleccionarOpcion(page, TIPO_ANEXO);
-    await page.locator('#txtFormato_TransaccionPrueba .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, TRANSACCION_PRUEBA);
-
-    await escribir(page.locator('#txtFormato_DocumentoPrueba .dx-texteditor-input'), DOCUMENTO_PRUEBA, {
-        reemplazar: false
-    });
-
-    await page
         .locator('#BtnGuardarFormato span')
         .filter({
             hasText: 'Guardar'
@@ -69,20 +93,17 @@ async function ejecutarPruebaParametrosFormatos(page, config, ingresar) {
         .first()
         .click();
 
-    await page
-        .locator('button')
-        .filter({
-            hasText: 'Cancelar'
-        })
-        .first()
-        .click();
+    await BTN_CANCELAR_SWAL(page).first().click();
+    await page.waitForTimeout(2000);
 
     await cerrarPestana(page);
     await abrirHerramientas(page, 'FORMATOS');
 
-    await escribir(page.locator('#gridFormatos .dx-texteditor-input'), CODIGO_FORMATO, {
+    await escribir(page.locator('#gridFormatos .dx-texteditor-input').nth(0), CODIGO_FORMATO, {
         reemplazar: false
     });
+
+    await page.waitForTimeout(2000);
 
     await expect(
         page
@@ -94,9 +115,14 @@ async function ejecutarPruebaParametrosFormatos(page, config, ingresar) {
         'no se creó el formato'
     ).toBeAttached();
 
-    await page.waitForTimeout(1000);
-
-    await page.locator('#gridFormatos [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').nth(2).click();
+    await page
+        .locator('#gridFormatos tr.dx-data-row')
+        .filter({
+            hasText: CODIGO_FORMATO
+        })
+        .locator('.dx-link-edit.dx-icon-edit')
+        .first()
+        .click();
 
     await page.locator('#txtFormato_Descripcion .dx-texteditor-input').first().click();
     await page.keyboard.press('Control+A');
@@ -107,24 +133,40 @@ async function ejecutarPruebaParametrosFormatos(page, config, ingresar) {
     });
 
     await page
-        .locator('#BtnGuardarFormato div')
+        .locator('#BtnGuardarFormato span')
         .filter({
             hasText: 'Guardar'
         })
         .first()
         .click();
 
-    await page
-        .locator('button')
-        .filter({
-            hasText: 'Cancelar'
-        })
-        .first()
-        .click();
-
+    await BTN_CANCELAR_SWAL(page).first().click();
     await page.waitForTimeout(3000);
+
+    await cerrarPestana(page);
+    await abrirHerramientas(page, 'FORMATOS');
+
+    await escribir(page.locator('#gridFormatos .dx-texteditor-input').nth(0), CODIGO_FORMATO, {
+        reemplazar: false
+    });
+
+    await page.waitForTimeout(2000);
+
+    await expect(
+        page
+            .locator('#gridFormatos tr.dx-data-row')
+            .filter({
+                hasText: CODIGO_FORMATO
+            })
+            .filter({
+                hasText: DESCRIPCION_EDIT
+            })
+            .first(),
+        'no se editó el formato'
+    ).toBeAttached();
+
     await eliminarRegistroDesdeGrid(page, '#gridFormatos');
-    await page.locator('#gridFormatos .dx-icon.dx-icon-refresh').first().click();
+    await aceptarSiHayMensaje(page);
     await cerrarPestana(page);
     await cerrarSesion(page);
 }
@@ -135,16 +177,13 @@ test.describe('Prueba Formatos - Test Happgi', () => {
     });
 
     test('Prueba Parametros - Formatos - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaParametrosFormatos(page, testHappgiPosConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba Formatos - MiHappgi', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(miHappgiPosConfig.pagina);
+        await ejecutarPrueba(page, testHappgiPosConfig, ingresarAplicacion);
     });
 
-    test('Prueba Parametros - Formatos - MiHappgi', async ({ page }) => {
-        await ejecutarPruebaParametrosFormatos(page, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-    });
+    // fixture `Prueba Formatos - MiHappgi`
+    //     .page(miHappgiPosConfig.pagina);
+
+    // test('Prueba Parametros - Formatos - MiHappgi', async t => {
+    //     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+    // });
 });

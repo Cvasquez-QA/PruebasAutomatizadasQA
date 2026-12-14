@@ -34,6 +34,7 @@ const MENSAJE_DESCARGA = 'El archivo que se descargó contiene el resultado d';
  *  - validarEn: 'grid' (por defecto) busca el valor en la fila del grid;
  *               'formulario' abre Editar y busca el valor en los campos (para columnas que no muestra el grid).
  */
+// 14-dic-2026: en PH el combo Tabla de Herramientas > Archivos no trae Productos ni Terceros; se quitaron esos casos.
 const CASOS = [
     {
         nombre: 'Actividades Eco',
@@ -80,14 +81,6 @@ const CASOS = [
         registros: [{ codigo: '102030', creado: 'PEntidad', actualizado: 'PEntidadN' }]
     },
     {
-        nombre: 'Productos',
-        archivo: 'TblProductos',
-        tabla: 'Productos',
-        maestro: 'Productos',
-        grupo: 'productos',
-        registros: [{ codigo: '102030', creado: 'PProducto', actualizado: 'PProductoN' }]
-    },
-    {
         // Se valida en Maestros > Terceros: se edita el tercero y en la pestaña "Precios"
         // se ubica la fila del producto 01 con su precio (IntPrecio 10000 -> 20000).
         nombre: 'Terceros Precio Producto',
@@ -105,16 +98,6 @@ const CASOS = [
         maestro: 'Sectores',
         grupo: 'localizacion',
         registros: [{ codigo: '102030', creado: 'PSector', actualizado: 'PSectorN' }]
-    },
-    {
-        // Cambia StrDireccion; el grid de terceros no muestra la dirección, se valida en el formulario.
-        nombre: 'Terceros',
-        archivo: 'TblTerceros',
-        tabla: 'Terceros',
-        maestro: 'Terceros',
-        grupo: 'terceros',
-        validarEn: 'formulario',
-        registros: [{ codigo: '1000099596', creado: 'CR 51 b # 67 a -11', actualizado: 'CALLE 11A 15-23' }]
     },
     {
         nombre: 'Tipos Tercero',

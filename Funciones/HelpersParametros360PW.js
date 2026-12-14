@@ -465,53 +465,66 @@ export async function cambiarGuardarYRestaurar360(page, clave, subpestanaId, cam
         else await escribirParametro360(page, c.id, valor);
     };
 
-    // 1) Cambiar y guardar (si el valor de prueba ya es el actual, se usa el alterno)
-    await editarParametros360(page);
-    await abrirPestanaParametros360(page, clave, subpestanaId);
+    // 14-dic-2026: si el paso 1 o 2 falla, igual se restauran los valores originales (antes quedaban
+    // cambiados, p. ej. los nombres de Parámetro 1 de terceros/documentos en TerParQA2/DocParQA2).
     const aplicados = [];
-    for (const c of cambios) {
-        let valor = c.valor;
-        if (c.tipo === 'check') {
-            valor = originales[c.id] !== 'true';
-        } else if (normalizar(originales[c.id]) === normalizar(c.esperado ?? c.valor) && c.alterno !== undefined) {
-            valor = c.alterno;
+    let fallo = null;
+    try {
+        // 1) Cambiar y guardar (si el valor de prueba ya es el actual, se usa el alterno)
+        await editarParametros360(page);
+        await abrirPestanaParametros360(page, clave, subpestanaId);
+        for (const c of cambios) {
+            let valor = c.valor;
+            if (c.tipo === 'check') {
+                valor = originales[c.id] !== 'true';
+            } else if (normalizar(originales[c.id]) === normalizar(c.esperado ?? c.valor) && c.alterno !== undefined) {
+                valor = c.alterno;
+            }
+            await aplicar(c, valor);
+            aplicados.push({ ...c, valorAplicado: valor });
         }
-        await aplicar(c, valor);
-        aplicados.push({ ...c, valorAplicado: valor });
-    }
-    await guardarParametros360(page);
+        await guardarParametros360(page);
 
-    // 2) Validar lo guardado después de reabrir la pestaña
-    await abrirPestanaParametros360(page, clave, subpestanaId);
-    for (const c of aplicados) {
-        const visto = normalizar(await leerParametro360(page, c.id));
-        const esperado = c.tipo === 'check'
-            ? String(c.valorAplicado)
-            : normalizar(c.valorAplicado === c.valor ? (c.esperado ?? c.valor) : (c.esperadoAlterno ?? c.alterno));
-        if (c.tipo === 'lookup') {
-            expect(visto.toLowerCase().startsWith(esperado.toLowerCase()),
-                `No se guardó ${c.id}: se ve "${visto}", se esperaba "${esperado}"`).toBeTruthy();
-        } else {
-            expect(visto, `No se guardó ${c.id}`).toEqual(esperado);
+        // 2) Validar lo guardado después de reabrir la pestaña
+        await abrirPestanaParametros360(page, clave, subpestanaId);
+        for (const c of aplicados) {
+            const visto = normalizar(await leerParametro360(page, c.id));
+            const esperado = c.tipo === 'check'
+                ? String(c.valorAplicado)
+                : normalizar(c.valorAplicado === c.valor ? (c.esperado ?? c.valor) : (c.esperadoAlterno ?? c.alterno));
+            if (c.tipo === 'lookup') {
+                expect(visto.toLowerCase().startsWith(esperado.toLowerCase()),
+                    `No se guardó ${c.id}: se ve "${visto}", se esperaba "${esperado}"`).toBeTruthy();
+            } else {
+                expect(visto, `No se guardó ${c.id}`).toEqual(esperado);
+            }
         }
+    } catch (e) {
+        fallo = e;
     }
 
     // 3) Restaurar los valores originales
-    await editarParametros360(page);
-    await abrirPestanaParametros360(page, clave, subpestanaId);
-    for (const c of aplicados) {
-        const original = originales[c.id];
-        if (c.tipo === 'check') await aplicar(c, original === 'true');
-        else if (c.tipo === 'lookup' || c.tipo === 'radio') {
-            // Sin valor original no hay opción que volver a elegir
-            if (original) await aplicar({ ...c, filtro: original.split(' - ')[0] }, original);
-        } else await aplicar(c, original);
+    try {
+        if (fallo) await cerrarEdicionParametros360(page);
+        await editarParametros360(page);
+        await abrirPestanaParametros360(page, clave, subpestanaId);
+        for (const c of aplicados) {
+            const original = originales[c.id];
+            if (c.tipo === 'check') await aplicar(c, original === 'true');
+            else if (c.tipo === 'lookup' || c.tipo === 'radio') {
+                // Sin valor original no hay opción que volver a elegir
+                if (original) await aplicar({ ...c, filtro: original.split(' - ')[0] }, original);
+            } else await aplicar(c, original);
+        }
+        if (!await tieneClase(btnGuardar(page), 'dx-state-disabled')) {
+            await guardarParametros360(page);
+        } else {
+            await cerrarEdicionParametros360(page);
+        }
+    } catch (e) {
+        if (!fallo) throw e;
     }
-    if (!await tieneClase(btnGuardar(page), 'dx-state-disabled')) {
-        await guardarParametros360(page);
-    } else {
-        await cerrarEdicionParametros360(page);
-    }
+    if (fallo) throw fallo;
     await abrirPestanaParametros360(page, clave, subpestanaId);
     for (const c of aplicados) {
         const visto = normalizar(await leerParametro360(page, c.id));

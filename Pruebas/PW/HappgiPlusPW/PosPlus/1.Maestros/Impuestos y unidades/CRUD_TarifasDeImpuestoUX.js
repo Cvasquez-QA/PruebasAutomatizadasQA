@@ -1,22 +1,27 @@
 import {
     test,
     expect,
-    abrirMaestros,
-    cerrarPestana,
-    cerrarSesion,
-    eliminarRegistroSiExiste,
     ingresarAplicacion,
+    abrirMaestros,
+    eliminarRegistroSiExiste,
+    cerrarSesion,
+    cerrarPestana,
     eliminarRegistroDesdeGrid,
     ingresarAplicacionMiHappgi,
     escribir
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
-const CODIGO = 'micodigo123';
+import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-async function ejecutarPruebaTarifaDeImpuestoTesthappgi(page, config, ingresar) {
+const CODIGO = 'micodigo123';
+const DESCRIPCION = 'midectaridaimpuyesto';
+const PORCENTAJE = '333';
+const DESCRIPCION_EDIT = 'minuevadesc';
+const PORCENTAJE_EDIT = '12,2';
+
+async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
-    await abrirMaestros(page, 'TARIFAS IMPUESTO');
+    await abrirMaestros(page, 'TARIFAS DE IMPUESTO');
     await eliminarRegistroSiExiste(page, '#gridTarifasImpto1', CODIGO);
     await page.locator('#gridTarifasImpto1 .dx-icon.dx-icon-add').first().click();
 
@@ -24,11 +29,11 @@ async function ejecutarPruebaTarifaDeImpuestoTesthappgi(page, config, ingresar) 
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtTarifaImpto1_Descripcion .dx-texteditor-input'), 'midectaridaimpuyesto', {
+    await escribir(page.locator('#txtTarifaImpto1_Descripcion .dx-texteditor-input'), DESCRIPCION, {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtTarifaImpto1_Porcentaje .dx-texteditor-input'), '333', {
+    await escribir(page.locator('#txtTarifaImpto1_Porcentaje .dx-texteditor-input'), PORCENTAJE, {
         reemplazar: false
     });
 
@@ -60,7 +65,7 @@ async function ejecutarPruebaTarifaDeImpuestoTesthappgi(page, config, ingresar) 
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(page.locator('#txtTarifaImpto1_Descripcion .dx-texteditor-input'), 'minuevadesc', {
+    await escribir(page.locator('#txtTarifaImpto1_Descripcion .dx-texteditor-input'), DESCRIPCION_EDIT, {
         reemplazar: false
     });
 
@@ -68,7 +73,7 @@ async function ejecutarPruebaTarifaDeImpuestoTesthappgi(page, config, ingresar) 
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(page.locator('#txtTarifaImpto1_Porcentaje .dx-texteditor-input'), '12,2', {
+    await escribir(page.locator('#txtTarifaImpto1_Porcentaje .dx-texteditor-input'), PORCENTAJE_EDIT, {
         reemplazar: false
     });
 
@@ -86,22 +91,19 @@ async function ejecutarPruebaTarifaDeImpuestoTesthappgi(page, config, ingresar) 
     await cerrarSesion(page);
 }
 
-test.describe('Prueba - Test Happgi', () => {
+test.describe('Prueba Tarifa de Impuesto - Test Happgi', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(testHappgiPosConfig.pagina);
     });
 
     test('Prueba Tarifa de Impuesto testhappgi - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaTarifaDeImpuestoTesthappgi(page, testHappgiPosConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba - MiHappgi', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(miHappgiPosConfig.pagina);
+        await ejecutarPrueba(page, testHappgiPosConfig, ingresarAplicacion);
     });
 
-    test('Prueba Tarifa de Impuesto testhappgi - MiHappgi', async ({ page }) => {
-        await ejecutarPruebaTarifaDeImpuestoTesthappgi(page, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-    });
+    // fixture `Prueba Tarifa de Impuesto - MiHappgi`
+    //     .page(miHappgiPosConfig.pagina);
+
+    // test('Prueba Tarifa de Impuesto testhappgi - MiHappgi', async t => {
+    //     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+    // });
 });

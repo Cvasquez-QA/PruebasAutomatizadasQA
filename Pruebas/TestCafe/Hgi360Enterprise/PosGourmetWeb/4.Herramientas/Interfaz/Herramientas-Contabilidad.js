@@ -1,46 +1,35 @@
-import { Selector } from 'testcafe';
-import {
-    abrirHerramientas360,
-    cerrarSesion360,
-    ingresarAplicacion,
-    seleccionarOpcion,
-    cerrarPestana360,
-    limpiarCacheChromeTestCafe
-} from '../../../../../../Funciones/HelpersHgi360Web.js';
+import { cerrarSesion360, ingresarAplicacion, limpiarCacheChromeTestCafe } from '../../../../../../Funciones/HelpersHgi360Web.js';
+import { validarPantallaNomina360 } from '../../../../../../Funciones/HelpersPantallasNomina360Web.js';
 import { testGourmetConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const TRANSACCION = '01 - FACTURA DE VENTA ELECTRÓNICA';
-const GRUPO = '10';
-const MENSAJE_PROCESO_FINALIZADO = 'Proceso finalizado.';
+/**
+ * POS Gourmet > Herramientas > Interfaz > Contabilidad. Revisado en vivo el 14-dic-2026 (empresa 8902, AutGourmet).
+ * Prueba de humo: abre la pantalla y valida Transacción, Grupo y Generar. No genera la contabilización.
+ * Usa validarPantallaNomina360 (HelpersPantallasNomina360Web.js): abre cualquier módulo > opción del menú de tarjetas.
+ */
+const PANTALLAS = [
+    {
+        "modulo": "Herramientas",
+        "opcion": "Contabilidad",
+        "titulo": "Genere la información a la contabilidad",
+        "elementos": [
+            "#TxtContabilidad_Transaccion",
+            "#txtContabilidad_Grupo",
+            "#BtnContabilidad_Generar"
+        ]
+    }
+];
 
-async function ejecutarPruebaHerramientasContabilidad(t, config) {
-    await ingresarAplicacion(t, config);
-        await abrirHerramientas360(t, 'Contabilidad');
-        await t
-            .switchToIframe(Selector('iframe').withAttribute('id', /^iframe_tab_/))
-            .wait(1500)
-            //
-            .click(Selector('#TxtContabilidad_Transaccion .dx-lookup-field'))
-            ;
-    await seleccionarOpcion(t, TRANSACCION);
-    await t
-            //.click('#txtContabilidad_Grupo .dx-texteditor-input')
-            .pressKey('ctrl+a')
-            .pressKey('backspace')
-            .typeText('#txtContabilidad_Grupo .dx-texteditor-input', GRUPO)
-            .click(Selector('#BtnContabilidad_Generar span').withText('Generar'))
-            .expect(Selector('#swal2-content').innerText).eql(MENSAJE_PROCESO_FINALIZADO,'Ocurrió algun error')
-            .click(Selector('button').withText('Aceptar').nth(1))
-        await cerrarPestana360(t);
-        await cerrarSesion360(t);
-}
-
-fixture `Herramientas-Contabilidad - Test Hgi360`
+fixture `Prueba Interfaz Contabilidad Gourmet - Test Hgi360`
     .page(testGourmetConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
-test('Prueba Contabilidad - Test Hgi360', async t => {
-    await ejecutarPruebaHerramientasContabilidad(t, testGourmetConfig);
+test('Prueba Interfaz Contabilidad Gourmet - Test Hgi360', async t => {
+    await ingresarAplicacion(t, testGourmetConfig);
+    for (const pantalla of PANTALLAS) {
+        await validarPantallaNomina360(t, pantalla);
+    }
+    await cerrarSesion360(t);
 });

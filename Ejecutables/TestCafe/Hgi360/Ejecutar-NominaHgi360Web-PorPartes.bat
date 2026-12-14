@@ -20,7 +20,7 @@ set TC_DOCS=--concurrency 1 --test-execution-timeout 600000 --assertion-timeout 
 set MODULO=NominaHgi360Web
 set BASE_REP=Reportes\Hgi360\NominaWeb
 set BASE_SRC=Pruebas/TestCafe/Hgi360Enterprise/NominaWeb
-set TOTAL=28
+set TOTAL=19
 set LOG=%BASE_REP%\ejecucion_%FECHA%.log
 
 if not exist "%BASE_REP%" mkdir "%BASE_REP%"
@@ -50,47 +50,28 @@ echo.
 
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
 
-REM ========== 1. Maestros de nomina ==========
-call :parte 1  "Maestros - Maestros de nomina"     "1.Maestros/1.Maestros"             TC_OPTS Maestros     MaestrosNomina
-call :parte 2  "Maestros - Configuracion de nomina" "1.Maestros/2.Configuracion"       TC_OPTS Maestros     ConfiguracionNomina
-call :parte 3  "Maestros - Parafiscales"           "1.Maestros/3.Parafiscales"         TC_OPTS Maestros     Parafiscales
-
-REM ========== 1. Maestros generales ==========
-call :parte 4  "Maestros - Configuracion"          "1.Maestros/Configuracion"          TC_OPTS Maestros     Configuracion
-call :parte 5  "Maestros - Impuestos y unidades"   "1.Maestros/Impuestos y unidades"   TC_OPTS Maestros     ImpuestosUnidades
-call :parte 6  "Maestros - Localizacion"           "1.Maestros/Localizacion"           TC_OPTS Maestros     Localizacion
-call :parte 7  "Maestros - Productos y Servicios"  "1.Maestros/Productos y Servicios"  TC_OPTS Maestros     ProductosYServicios
-call :parte 8  "Maestros - Terceros"               "1.Maestros/Terceros"               TC_OPTS Maestros     Terceros
-
-REM ========== 2. Herramientas de nomina y Movimientos generales ==========
-call :parte 9  "Herramientas de nomina - Parametros e Interfaz" "2.Herramientas"       TC_OPTS Herramientas HerramientasNomina
-call :parte 10 "Movimientos - Documentos / Causaciones / Pagos" "2.Movimientos/Movimientos" TC_DOCS Movimientos DocumentosPagos
-call :parte 11 "Movimientos - Herramientas"        "2.Movimientos/Herramientas"        TC_OPTS Movimientos  Herramientas
-
-REM ========== 3. Novedades y Procesos generales ==========
-call :parte 12 "Movimientos - Novedades"           "3.Movimientos - Novedades"         TC_DOCS MovimientosNovedades Novedades
-call :parte 13 "Procesos generales"                "3.Procesos"                        TC_OPTS Procesos     ProcesosGenerales
-
-REM ========== 4. Herramientas generales y Procesos de nomina ==========
-call :parte 14 "Herramientas - Administracion y Parametros" "4.Herramientas/Administracion" TC_OPTS Herramientas Administracion
-call :parte 15 "Herramientas - Interfaz"           "4.Herramientas/Interfaz"           TC_DOCS Herramientas Interfaz
-call :parte 16 "Herramientas - Perfiles"           "4.Herramientas/Perfiles"           TC_OPTS Herramientas Perfiles
-call :parte 17 "Herramientas - Usuarios"           "4.Herramientas/Usuarios"           TC_OPTS Herramientas Usuarios
-call :parte 18 "Procesos de nomina"                "4.Procesos"                        TC_DOCS Procesos     ProcesosNomina
-
-REM ========== 5 a 9 ==========
-call :parte 19 "Movimientos - Liquidacion"         "5.Movimientos - Liquidacion"       TC_DOCS MovimientosLiquidacion Liquidacion
-call :parte 20 "Utilitarios generales"             "5.Utilitarios"                     TC_OPTS Utilitarios  UtilitariosGenerales
-call :parte 21 "Nomina electronica"                "6.NominaE"                         TC_DOCS NominaE      NominaE
-call :parte 22 "Reportes generales"                "6.Reportes"                        TC_OPTS Reportes     ReportesGenerales
-call :parte 23 "Ayuda"                             "7.Ayuda"                           TC_OPTS Ayuda        Ayuda
-call :parte 24 "Reportes de nomina"                "7.Reportes"                        TC_DOCS Reportes     ReportesNomina
-call :parte 25 "Facturacion Electronica"           "8.Facturacion Electronica"         TC_DOCS FacturacionElectronica FacturacionElectronica
-call :parte 26 "Utilitarios de nomina"             "8.Utilitarios"                     TC_OPTS Utilitarios  UtilitariosNomina
-call :parte 27 "IA"                                "9.IA"                              TC_OPTS IA           IA
-
-REM ========== Pruebas generales ==========
-call :parte 28 "PruebasGenerales"                  "PruebasGenerales"                  TC_OPTS PruebasGenerales PruebasGenerales
+REM 14-dic-2026: depurado contra el menu real de Nomina (test.hgi360.com). Se quitaron las partes de
+REM Maestros generales (Admin), Productos, Movimientos Documentos/Causaciones/Pagos, Procesos generales,
+REM Facturacion Electronica e IA; se agrego Herramientas - Autogestion.
+call :parte 1  "Maestros - Maestros de nomina" "1.Maestros/1.Maestros" TC_OPTS Maestros MaestrosNomina
+call :parte 2  "Maestros - Configuracion de nomina" "1.Maestros/2.Configuracion" TC_OPTS Maestros ConfiguracionNomina
+call :parte 3  "Maestros - Parafiscales" "1.Maestros/3.Parafiscales" TC_OPTS Maestros Parafiscales
+call :parte 4  "Herramientas de nomina - Parametros Ano e Interfaz Cesantias" "2.Herramientas" TC_OPTS Herramientas HerramientasNomina
+call :parte 5  "Movimientos - Novedades, Recurso Humano y Prestaciones" "3.Movimientos - Novedades" TC_DOCS MovimientosNovedades Novedades
+call :parte 6  "Herramientas - Administracion y Parametros" "4.Herramientas/Administracion" TC_OPTS Herramientas Administracion
+call :parte 7  "Herramientas - Interfaz" "4.Herramientas/Interfaz" TC_DOCS Herramientas Interfaz
+call :parte 8  "Herramientas - Perfiles" "4.Herramientas/Perfiles" TC_OPTS Herramientas Perfiles
+call :parte 9  "Herramientas - Usuarios" "4.Herramientas/Usuarios" TC_OPTS Herramientas Usuarios
+call :parte 10 "Herramientas - Autogestion" "4.Herramientas/Autogestion" TC_OPTS Herramientas Autogestion
+call :parte 11 "Procesos de nomina" "4.Procesos" TC_DOCS Procesos ProcesosNomina
+call :parte 12 "Movimientos - Liquidacion" "5.Movimientos - Liquidacion" TC_DOCS MovimientosLiquidacion Liquidacion
+call :parte 13 "Utilitarios generales" "5.Utilitarios" TC_OPTS Utilitarios UtilitariosGenerales
+call :parte 14 "Nomina electronica" "6.NominaE" TC_DOCS NominaE NominaE
+call :parte 15 "Reportes generales" "6.Reportes" TC_OPTS Reportes ReportesGenerales
+call :parte 16 "Ayuda" "7.Ayuda" TC_OPTS Ayuda Ayuda
+call :parte 17 "Reportes de nomina" "7.Reportes" TC_DOCS Reportes ReportesNomina
+call :parte 18 "Utilitarios de nomina" "8.Utilitarios" TC_OPTS Utilitarios UtilitariosNomina
+call :parte 19 "PruebasGenerales" "PruebasGenerales" TC_OPTS PruebasGenerales PruebasGenerales
 
 goto :fin
 
@@ -98,6 +79,12 @@ REM ---------------------------------------------------------------
 REM :parte  numero  "titulo"  "carpeta fuente"  VARIABLE_OPCIONES  carpetaReporte  nombreReporte
 REM ---------------------------------------------------------------
 :parte
+REM 14-dic-2026: si la carpeta no existe (p. ej. se depuro) se omite y no cuenta como fallo
+if exist "%BASE_SRC%/%~3" goto :parte_corre
+echo [OMITIDA] %~1/%TOTAL% %~2 - no existe %BASE_SRC%/%~3
+echo [OMITIDA] %~1/%TOTAL% %~2 - no existe %BASE_SRC%/%~3 >> "%LOG%"
+goto :eof
+:parte_corre
 set REP_DIR=%BASE_REP%\%~5\%FECHA%
 if not exist "%REP_DIR%" mkdir "%REP_DIR%"
 echo.

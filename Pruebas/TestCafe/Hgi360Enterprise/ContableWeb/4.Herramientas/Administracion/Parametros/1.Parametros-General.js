@@ -7,7 +7,7 @@ import {
     cerrarPestana360,
     limpiarCacheChromeTestCafe
 } from '../../../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const FORMATO_I_VALOR = 'n1';
 const FORMATO_I_CANTIDAD = 'n2';
@@ -436,45 +436,23 @@ async function ejecutarPruebaDocumentos(t, config, ingresar) {
 }
 
 fixture `Prueba Parametros Generales - Test Hgi360`
-    .page(testAdminConfig.pagina)
+    .page(testContableConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
 test('Prueba Parametros General - General - Test Hgi360', async t => {
-    await ejecutarPruebaGeneral(t, testAdminConfig, ingresarAplicacion);
+    await ejecutarPruebaGeneral(t, testContableConfig, ingresarAplicacion);
 });
 
 test('Prueba Parametros Generales - Inventario - Test Hgi360', async t => {
-    await ejecutarPruebaInventario(t, testAdminConfig, ingresarAplicacion);
+    await ejecutarPruebaInventario(t, testContableConfig, ingresarAplicacion);
 });
 
 test('Prueba Parámetros Generales - Cartera - Test Hgi360', async t => {
-    await ejecutarPruebaCartera(t, testAdminConfig, ingresarAplicacion);
+    await ejecutarPruebaCartera(t, testContableConfig, ingresarAplicacion);
 });
 
 test('Prueba Parámetros Generales - Documentos - Test Hgi360', async t => {
-    await ejecutarPruebaDocumentos(t, testAdminConfig, ingresarAplicacion);
-});
-
-fixture `Prueba Parametros Generales - Hgi360 Admin`
-    .page(hgiAdminConfig.pagina)
-    .afterEach(async t => {
-        await limpiarCacheChromeTestCafe(t);
-    });
-
-test('Prueba Parametros General - General - Hgi360 Admin', async t => {
-    await ejecutarPruebaGeneral(t, hgiAdminConfig, ingresarAplicacion);
-});
-
-test('Prueba Parametros Generales - Inventario - Hgi360 Admin', async t => {
-    await ejecutarPruebaInventario(t, hgiAdminConfig, ingresarAplicacion);
-});
-
-test('Prueba Parámetros Generales - Cartera - Hgi360 Admin', async t => {
-    await ejecutarPruebaCartera(t, hgiAdminConfig, ingresarAplicacion);
-});
-
-test('Prueba Parámetros Generales - Documentos - Hgi360 Admin', async t => {
-    await ejecutarPruebaDocumentos(t, hgiAdminConfig, ingresarAplicacion);
+    await ejecutarPruebaDocumentos(t, testContableConfig, ingresarAplicacion);
 });

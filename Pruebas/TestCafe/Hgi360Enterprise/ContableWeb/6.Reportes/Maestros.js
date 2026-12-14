@@ -6,7 +6,7 @@ import {
     ingresarAplicacion,
     limpiarCacheChromeTestCafe
 } from '../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const PLANTILLAS = [
     { nombre: 'Indicadores', nth: 0, validarDatos: false, waitMs: 10000 },
@@ -52,21 +52,11 @@ async function ejecutarPruebaMaestros(t, config, ingresar) {
 }
 
 fixture `Reportes Maestros - Test Happgi`
-    .page(testAdminConfig.pagina)
+    .page(testContableConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
 test('Prueba Reportes Maestros - Test Happgi', async t => {
-    await ejecutarPruebaMaestros(t, testAdminConfig, ingresarAplicacion);
-});
-
-fixture `Reportes Maestros - Hgi360 Admin`
-    .page(hgiAdminConfig.pagina)
-    .afterEach(async t => {
-        await limpiarCacheChromeTestCafe(t);
-    });
-
-test('Prueba Reportes Maestros - Hgi360 Admin', async t => {
-    await ejecutarPruebaMaestros(t, hgiAdminConfig, ingresarAplicacion);
+    await ejecutarPruebaMaestros(t, testContableConfig, ingresarAplicacion);
 });

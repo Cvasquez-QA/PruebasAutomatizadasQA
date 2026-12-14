@@ -6,9 +6,10 @@ import {
     filtrarPor,
     ingresarAplicacion,
     seleccionarOpcion,
-    limpiarCacheChromeTestCafe
+    limpiarCacheChromeTestCafe,
+    abrirFacturacionElectronica360
 } from '../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdmin8901Config, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testAdmin8901Config } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const TX_DOCUMENTO = '01FE';
 const TERCERO = '811021438';
@@ -51,7 +52,7 @@ async function ejecutarPrueba(t, config) {
     const numeroDocumento = await Selector('#txtDocumento .dx-texteditor-input').value;
 
     // Se envía el documento a la DIAN directamente desde el formulario de Documentos
-    // (botón desplegable #BtnDian → opción "Enviar"), sin pasar por Facturación Electrónica > FACTURA E
+    // (botón desplegable #BtnDian → opción "Enviar"), sin pasar por Facturación Electrónica > Facturador
     const opcionEnviar = Selector('.dx-overlay-content').filterVisible().find('div').withText('Enviar');
 
     await t
@@ -69,12 +70,10 @@ async function ejecutarPrueba(t, config) {
     const imprimirDeshabilitado = await botonImprimir.getAttribute('aria-disabled');
     await t.expect(imprimirDeshabilitado).notEql('true', `El documento ${numeroDocumento} no quedó habilitado para imprimir tras el envío a la DIAN`);
 
-    // Verificación cruzada: el documento debe figurar como enviado en Facturación Electrónica > FACTURA E > Consultar
+    // Verificación cruzada: el documento debe figurar como enviado en Facturación Electrónica > Facturador > Consultar
     await cerrarPestana360(t);
-    await t
-        .click(Selector('a').withText('Facturación Electrónica'))
-        .click(Selector('span').withText('FACTURA E'))
-        .click('#Documentos_Electronicos_Transaccion .dx-lookup-field');
+    await abrirFacturacionElectronica360(t, 'Facturador');
+    await t.click('#Documentos_Electronicos_Transaccion .dx-lookup-field');
     await filtrarPor(t, TX_DOCUMENTO);
     await t.wait(2000);
     await seleccionarOpcion(t, TX_DOCUMENTO);
@@ -98,14 +97,3 @@ fixture `Prueba Envío a la DIAN desde Documentos - Test Hgi360 Standard`
 test('Prueba Envío de documento a la DIAN desde Movimientos-Documentos - Test Hgi360 Standard', async t => {
     await ejecutarPrueba(t, testAdmin8901Config);
 });
-
-// fixture `Prueba Envío a la DIAN desde Documentos - Hgi360 Admin`
-//     .page(hgiAdminConfig.pagina)
-//     .afterEach(async t => {
-//         await limpiarCacheChromeTestCafe(t);
-//     });
-// 
-// test('Prueba Envío de documento a la DIAN desde Movimientos-Documentos - Hgi360 Admin', async t => {
-//     await ejecutarPrueba(t, hgiAdminConfig);
-// });
-// 

@@ -24,7 +24,10 @@ const DECIMALES_ADM = 'n9';
 const DECIMALES_ADM_D = '123456';
 const DECIMALES_CANTIDAD = '03';
 const DECIMALES_PORCENTAJE = '.2';
-const MODO_CONTABLE_ESPERADO = 'Solo NIIF';
+// 8901 trabaja en modo Mixto (opciones: 0 Solo PCGA, 1 Solo NIIF, 2 Mixto). En Plus (8902) es Solo NIIF.
+// La prueba guarda el modo y lo deja igual, para no cambiar el modo contable de la empresa.
+const MODO_CONTABLE_INDICE = 2;
+const MODO_CONTABLE_ESPERADO = 'Mixto';
 const FORMATO_PORCENTAJE_GUARDADO = 'p8';
 const DECIMALES_ADM_GUARDADO = '9';
 const DECIMALES_ADM_D_GUARDADO = '10';
@@ -57,12 +60,12 @@ const DESC_SERIE3_RESTAURAR = 'Serie3';
 const IVA_SIN = '0 - Sin Iva';
 
 /** Texto de la opción marcada en un grupo de radios (p. ej. '#TxtParametrosGenerales_ControlDias'). */
-const radioMarcado = grupo =>
+const radioMarcado = (page, grupo) =>
     page
         .locator(`${grupo} .dx-radiobutton[aria-checked="true"]`)
         .first()
         .innerText()
-        .then(page => page.replace(/\s+/g, ' ').trim());
+        .then(texto => texto.replace(/\s+/g, ' ').trim());
 
 async function ejecutarPruebaGeneral(page, config, ingresar) {
     await ingresar(page, config);
@@ -77,7 +80,7 @@ async function ejecutarPruebaGeneral(page, config, ingresar) {
         .first()
         .click();
 
-    await page.locator('#TxtPrm_General_IntModoGral .dx-radiobutton-icon').nth(1).click();
+    await page.locator('#TxtPrm_General_IntModoGral .dx-radiobutton-icon').nth(MODO_CONTABLE_INDICE).click();
     await page.locator('#TxtPrm_General_StrFormatoIValor .dx-texteditor-input').first().click();
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
@@ -300,7 +303,7 @@ async function ejecutarPruebaGeneral(page, config, ingresar) {
         .first()
         .click();
 
-    await page.locator('#TxtPrm_General_IntModoGral .dx-radiobutton-icon').nth(1).click();
+    await page.locator('#TxtPrm_General_IntModoGral .dx-radiobutton-icon').nth(MODO_CONTABLE_INDICE).click();
     await page.locator('#TxtPrm_General_StrFormatoIValor .dx-texteditor-input').first().click();
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
@@ -639,15 +642,15 @@ async function ejecutarPruebaCartera(page, config, ingresar) {
 
     await page.waitForTimeout(2000);
 
-    await expect(radioMarcado('#TxtParametrosGenerales_CarteraFormaCxC'), 'no guardó la forma CxC').toEqual(
+    expect(await radioMarcado(page, '#TxtParametrosGenerales_CarteraFormaCxC'), 'no guardó la forma CxC').toEqual(
         CARTERA_FORMA_ESPERADA
     );
 
-    await expect(radioMarcado('#TxtParametrosGenerales_CarteraFormaCxP'), 'no guardó la forma CxP').toEqual(
+    expect(await radioMarcado(page, '#TxtParametrosGenerales_CarteraFormaCxP'), 'no guardó la forma CxP').toEqual(
         CARTERA_FORMA_ESPERADA
     );
 
-    await expect(radioMarcado('#TxtParametrosGenerales_ControlDias'), 'no guardó el control de días').toEqual(
+    expect(await radioMarcado(page, '#TxtParametrosGenerales_ControlDias'), 'no guardó el control de días').toEqual(
         CONTROL_DIAS_ESPERADO
     );
 
@@ -691,7 +694,7 @@ async function ejecutarPruebaCartera(page, config, ingresar) {
 }
 
 async function ejecutarPruebaDocumentos(page, config, ingresar) {
-    // En Happgi Plus la pestaña Documentos solo muestra el IVA general (descripción por lista y series están ocultos)
+    // En Happgi Lite la pestaña Documentos solo muestra el IVA general (descripción por lista y series están ocultos)
     const abrirDocumentos = async () => {
         await abrirHerramientas(page, 'PARÁMETROS');
         await page.locator('#tabs_parametros_Administrativo').first().click();

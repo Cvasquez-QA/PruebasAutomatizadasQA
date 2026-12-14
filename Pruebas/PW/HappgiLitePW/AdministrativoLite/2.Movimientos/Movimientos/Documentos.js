@@ -14,8 +14,9 @@ import {
 import { miHappgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { testHappgiLiteAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-const TX_DOCUMENTO = '25';
-const TX_DOCUMENTO_TEXTO = '25 - VALIDACION CAMPOS';
+// 8901 no tiene la transacción 25 VALIDACION CAMPOS de 8902: se usa la 01 (revisado en vivo el 14-dic-2026)
+const TX_DOCUMENTO = '01';
+const TX_DOCUMENTO_TEXTO = '01 - FACTURA DE VENTA ELECTRÓNICA';
 const DESCUENTO = '10';
 const PRODUCTO_1 = '01';
 const CANTIDAD_1 = '1';
@@ -32,12 +33,13 @@ const VALOR_UNITARIO_4 = '4000';
 const CANTIDAD_EDIT_1 = '2';
 const CANTIDAD_EDIT_2 = '3';
 const PREFIJO_DOCUMENTO = 'SETP - ';
-// La transacción 0101Doc ya no existe en la empresa 8902: se usa la 01FE de pruebas
+// En 8901 la 01FE se llama FACTURA DE VENTA ELECTRÓNICA
 const TX_DOCUMENTO_ENVIO = '01FE';
-const TX_DOCUMENTO_ENVIO_TEXTO = '01FE - PRUEBA FACTURA DE VENTA ELECTRONICA QA';
+const TX_DOCUMENTO_ENVIO_TEXTO = '01FE - FACTURA DE VENTA ELECTRÓNICA';
 const TERCERO_FILTRO = 'hgi';
 const TERCERO_TEXTO = '811021438 - HGI S.A.S';
-const PRODUCTO = '010203';
+// 8901 no tiene el producto 010203 de 8902; 01 = PRUEBA (sin IVA)
+const PRODUCTO = '01';
 const CANTIDAD = '1';
 const VALOR_UNITARIO = '1000';
 

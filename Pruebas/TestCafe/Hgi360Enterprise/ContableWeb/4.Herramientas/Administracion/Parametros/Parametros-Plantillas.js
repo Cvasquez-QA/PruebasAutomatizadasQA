@@ -7,7 +7,7 @@ import {
     cerrarPestana360,
     limpiarCacheChromeTestCafe
 } from '../../../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const TIPO_PLANTILLA = 'Nómina';
 const NOMBRE_PLANTILLA = 'pruebaNomina';
@@ -83,21 +83,11 @@ async function ejecutarPruebaParametrosPlantillas(t, config) {
 }
 
 fixture `Parametros-Plantillas - Test Hgi360`
-    .page(testAdminConfig.pagina)
+    .page(testContableConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
 test('Prueba Crear Parámetro - Plantilla - Test Hgi360', async t => {
-    await ejecutarPruebaParametrosPlantillas(t, testAdminConfig);
-});
-
-fixture `Parametros-Plantillas - Hgi360 Admin`
-    .page(hgiAdminConfig.pagina)
-    .afterEach(async t => {
-        await limpiarCacheChromeTestCafe(t);
-    });
-
-test('Prueba Crear Parámetro - Plantilla - Hgi360 Admin', async t => {
-    await ejecutarPruebaParametrosPlantillas(t, hgiAdminConfig);
+    await ejecutarPruebaParametrosPlantillas(t, testContableConfig);
 });

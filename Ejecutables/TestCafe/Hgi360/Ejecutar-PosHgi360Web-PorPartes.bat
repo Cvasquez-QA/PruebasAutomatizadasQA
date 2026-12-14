@@ -9,7 +9,7 @@ for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "Get-Date -For
 set USUARIO=%USERNAME%
 set FAILED=0
 
-REM Solo fixtures "... - Test Hgi360" (test.hgi360.com); deja fuera _diag_PuntoDeVenta.js
+REM Solo fixtures "... - Test Hgi360" (test.hgi360.com)
 set TC_FILTRO=--fixture-grep "Test (Hgi360|Happgi)$"
 
 REM Si una prueba pasa de 8 min (10 min en documentos/FE/interfaz) se marca fallida y sigue con la siguiente
@@ -21,7 +21,7 @@ set TC_DOCS=--concurrency 1 --test-execution-timeout 600000 --assertion-timeout 
 set MODULO=PosHgi360Web
 set BASE_REP=Reportes\Hgi360\PosWeb
 set BASE_SRC=Pruebas/TestCafe/Hgi360Enterprise/PosWeb
-set TOTAL=20
+set TOTAL=21
 set LOG=%BASE_REP%\ejecucion_%FECHA%.log
 
 if not exist "%BASE_REP%" mkdir "%BASE_REP%"
@@ -52,37 +52,29 @@ echo.
 
 call "%~dp0..\..\_Limpiar-Chrome-TestCafe.bat"
 
-REM ========== 1. Maestros ==========
-call :parte 1  "Maestros - Configuracion"          "1.Maestros/Configuracion"          TC_OPTS Maestros     Configuracion
-call :parte 2  "Maestros - Impuestos y unidades"   "1.Maestros/Impuestos y unidades"   TC_OPTS Maestros     ImpuestosUnidades
-call :parte 3  "Maestros - Localizacion"           "1.Maestros/Localizacion"           TC_OPTS Maestros     Localizacion
-call :parte 4  "Maestros - Productos y Servicios"  "1.Maestros/Productos y Servicios"  TC_OPTS Maestros     ProductosYServicios
-call :parte 5  "Maestros - Terceros"               "1.Maestros/Terceros"               TC_OPTS Maestros     Terceros
-call :parte 6  "Maestros - Productos CRUD_Productos" "2"                               TC_OPTS Maestros     Productos
-
-REM ========== 2. Movimientos ==========
-call :parte 7  "Movimientos - Documentos / Caja / Punto de venta" "2.Movimientos/Movimientos" TC_DOCS Movimientos DocumentosCaja
-call :parte 8  "Movimientos - Herramientas"        "2.Movimientos/Herramientas"        TC_OPTS Movimientos  Herramientas
-
-REM ========== 3. Procesos ==========
-call :parte 9  "Procesos"                          "3.Procesos"                        TC_OPTS Procesos     Procesos
-
-REM ========== 4. Herramientas ==========
-call :parte 10 "Herramientas - Administracion y Parametros" "4.Herramientas/Administracion" TC_OPTS Herramientas Administracion
-call :parte 11 "Herramientas - Interfaz"           "4.Herramientas/Interfaz"           TC_DOCS Herramientas Interfaz
-call :parte 12 "Herramientas - Perfiles"           "4.Herramientas/Perfiles"           TC_OPTS Herramientas Perfiles
-call :parte 13 "Herramientas - Usuarios"           "4.Herramientas/Usuarios"           TC_OPTS Herramientas Usuarios
-
-REM ========== IA / Ayuda / FE ==========
-call :parte 14 "IA"                                "6.IA"                              TC_OPTS IA           IA
-call :parte 15 "Ayuda"                             "7.Ayuda"                           TC_OPTS Ayuda        Ayuda
-call :parte 16 "Facturacion Electronica"           "Facturacion Electronica"           TC_DOCS FacturacionElectronica FacturacionElectronica
-
-REM ========== Pruebas generales ==========
-call :parte 17 "PruebasGenerales - InsertarDuplicados" "PruebasGenerales/InsertarDuplicados" TC_OPTS PruebasGenerales InsertarDuplicados
-call :parte 18 "PruebasGenerales - Prueba Pedidos" "PruebasGenerales/Prueba Pedidos"   TC_DOCS PruebasGenerales PruebaPedidos
-call :parte 19 "PruebasGenerales - Saldos"         "PruebasGenerales/PruebaSaldos"     TC_OPTS PruebasGenerales PruebaSaldos
-call :parte 20 "PruebasGenerales - Valores Documento" "PruebasGenerales/PruebaValoresDocumento" TC_DOCS PruebasGenerales ValoresDocumento
+REM 14-dic-2026: depurado contra el menu real de POS. Las carpetas que no existan se omiten ([OMITIDA]).
+REM La carpeta "2" (CRUD_Productos) se movio a 1.Maestros/Productos y Servicios. Nuevas: 5.Utilitarios y 6.Reportes.
+call :parte 1  "Maestros - Configuracion" "1.Maestros/Configuracion" TC_OPTS Maestros Configuracion
+call :parte 2  "Maestros - Impuestos y unidades" "1.Maestros/Impuestos y unidades" TC_OPTS Maestros ImpuestosUnidades
+call :parte 3  "Maestros - Localizacion" "1.Maestros/Localizacion" TC_OPTS Maestros Localizacion
+call :parte 4  "Maestros - Productos y Servicios" "1.Maestros/Productos y Servicios" TC_OPTS Maestros ProductosYServicios
+call :parte 5  "Maestros - Terceros" "1.Maestros/Terceros" TC_OPTS Maestros Terceros
+call :parte 6  "Movimientos - Documentos / Caja / Punto de venta" "2.Movimientos/Movimientos" TC_DOCS Movimientos DocumentosCaja
+call :parte 7  "Movimientos - Herramientas" "2.Movimientos/Herramientas" TC_OPTS Movimientos Herramientas
+call :parte 8  "Procesos" "3.Procesos" TC_OPTS Procesos Procesos
+call :parte 9  "Herramientas - Administracion y Parametros" "4.Herramientas/Administracion" TC_OPTS Herramientas Administracion
+call :parte 10 "Herramientas - Interfaz" "4.Herramientas/Interfaz" TC_DOCS Herramientas Interfaz
+call :parte 11 "Herramientas - Perfiles" "4.Herramientas/Perfiles" TC_OPTS Herramientas Perfiles
+call :parte 12 "Herramientas - Usuarios" "4.Herramientas/Usuarios" TC_OPTS Herramientas Usuarios
+call :parte 13 "Utilitarios" "5.Utilitarios" TC_OPTS Utilitarios Utilitarios
+call :parte 14 "Reportes" "6.Reportes" TC_DOCS Reportes Reportes
+call :parte 15 "IA" "6.IA" TC_OPTS IA IA
+call :parte 16 "Ayuda" "7.Ayuda" TC_OPTS Ayuda Ayuda
+call :parte 17 "Facturacion Electronica" "Facturacion Electronica" TC_DOCS FacturacionElectronica FacturacionElectronica
+call :parte 18 "PruebasGenerales - InsertarDuplicados" "PruebasGenerales/InsertarDuplicados" TC_OPTS PruebasGenerales InsertarDuplicados
+call :parte 19 "PruebasGenerales - Prueba Pedidos" "PruebasGenerales/Prueba Pedidos" TC_DOCS PruebasGenerales PruebaPedidos
+call :parte 20 "PruebasGenerales - Saldos" "PruebasGenerales/PruebaSaldos" TC_OPTS PruebasGenerales PruebaSaldos
+call :parte 21 "PruebasGenerales - Valores Documento" "PruebasGenerales/PruebaValoresDocumento" TC_DOCS PruebasGenerales ValoresDocumento
 
 goto :fin
 
@@ -90,6 +82,11 @@ REM ---------------------------------------------------------------
 REM :parte  numero  "titulo"  "carpeta fuente"  VARIABLE_OPCIONES  carpetaReporte  nombreReporte
 REM ---------------------------------------------------------------
 :parte
+if not exist "%BASE_SRC%/%~3" (
+    echo [OMITIDA] %~1/%TOTAL% %~2 - no existe la carpeta
+    echo [OMITIDA] %~1/%TOTAL% %~2 - no existe la carpeta >> "%LOG%"
+    goto :eof
+)
 set REP_DIR=%BASE_REP%\%~5\%FECHA%
 if not exist "%REP_DIR%" mkdir "%REP_DIR%"
 echo.

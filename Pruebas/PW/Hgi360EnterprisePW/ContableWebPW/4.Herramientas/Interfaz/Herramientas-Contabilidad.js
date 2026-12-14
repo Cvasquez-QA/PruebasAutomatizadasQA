@@ -10,7 +10,7 @@ import {
     existe,
     rutaArchivo
 } from '../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig, miContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig, miContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 
 const COMPROBANTE = 'INGRESOS';

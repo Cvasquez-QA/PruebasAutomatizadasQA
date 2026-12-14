@@ -7,7 +7,7 @@ import {
     ingresarAplicacion,
     seleccionarOpcion,
     escribir,
-    abrirEnlace360
+    abrirFacturacionElectronica360
 } from '../../../../../Funciones/HelpersHgi360PW.js';
 import { testAdminConfig, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
@@ -42,7 +42,7 @@ async function ejecutarPrueba(page, config, ingresar) {
     await page.waitForTimeout(3000);
     
         await cerrarPestana360(page);
-        await abrirEnlace360(page, 'Facturación Electrónica', 'FACTURA E');
+        await abrirFacturacionElectronica360(page, 'Facturador');
         await page.locator('#Documentos_Electronicos_Transaccion .dx-lookup-field').first().click();
     
         await filtrarPor(page, FILTRO_TX);
@@ -68,7 +68,7 @@ async function ejecutarPrueba(page, config, ingresar) {
         await page.locator('#BtnGuardarDocumento div').filter({ hasText: 'Guardar' }).first().click();
     
         await cerrarPestana360(page);
-        await abrirEnlace360(page, 'Facturación Electrónica', 'FACTURA E');
+        await abrirFacturacionElectronica360(page, 'Facturador');
         await page.locator('#Documentos_Electronicos_Transaccion .dx-lookup-field').first().click();
     
         await filtrarPor(page, FILTRO_TX);

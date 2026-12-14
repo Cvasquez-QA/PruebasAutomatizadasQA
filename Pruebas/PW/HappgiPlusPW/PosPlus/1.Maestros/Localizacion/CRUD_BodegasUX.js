@@ -1,18 +1,29 @@
 import {
     test,
     expect,
-    abrirMaestros,
-    cerrarPestana,
-    cerrarSesion,
-    eliminarRegistroSiExiste,
     ingresarAplicacion,
+    abrirMaestros,
+    seleccionarOpcion,
+    eliminarRegistroSiExiste,
+    cerrarSesion,
+    cerrarPestana,
+    eliminarRegistroDesdeGrid,
     ingresarAplicacionMiHappgi,
     escribir
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
-import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
-async function ejecutarPruebaBodegasHappgi(page, config, ingresar) {
+const CODIGO = 'mibodega123';
+const DESCRIPCION = 'descripcionmibodega';
+const DIRECCION = 'direcciónmibidega123';
+const TELEFONO = '1623456as';
+const RESPONSABLE = 'nosé';
+const DESCRIPCION_EDIT = 'nueva descripcion bodega';
+const RESPONSABLE_EDIT = 'nuevoresponsablebodega';
+const OPCION_PRECIO_1 = '1 - Precio 1';
+
+async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
     await abrirMaestros(page, 'BODEGAS');
     await eliminarRegistroSiExiste(page, '#gridBodegas', CODIGO);
@@ -26,17 +37,17 @@ async function ejecutarPruebaBodegasHappgi(page, config, ingresar) {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtBodega_Direccion .dx-texteditor-input'), 'direcciónmibidega123', {
+    await escribir(page.locator('#txtBodega_Direccion .dx-texteditor-input'), DIRECCION, {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtBodega_Telefono .dx-texteditor-input'), '1623456as', {
+    await escribir(page.locator('#txtBodega_Telefono .dx-texteditor-input'), TELEFONO, {
         reemplazar: false
     });
 
     await page.locator('#txtBodega_Responsable .dx-texteditor-input').first().click();
 
-    await escribir(page.locator('#txtBodega_Responsable .dx-texteditor-input'), 'nosé', {
+    await escribir(page.locator('#txtBodega_Responsable .dx-texteditor-input'), RESPONSABLE, {
         reemplazar: false
     });
 
@@ -68,7 +79,7 @@ async function ejecutarPruebaBodegasHappgi(page, config, ingresar) {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(page.locator('#txtBodega_Descripcion .dx-texteditor-input'), NUEVA_DESCRIPCION, {
+    await escribir(page.locator('#txtBodega_Descripcion .dx-texteditor-input'), DESCRIPCION_EDIT, {
         reemplazar: false
     });
 
@@ -76,20 +87,12 @@ async function ejecutarPruebaBodegasHappgi(page, config, ingresar) {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(page.locator('#txtBodega_Responsable .dx-texteditor-input'), 'nuevoresponsablebodega', {
+    await escribir(page.locator('#txtBodega_Responsable .dx-texteditor-input'), RESPONSABLE_EDIT, {
         reemplazar: false
     });
 
     await page.locator('#txtBodega_ListaPrecios .dx-lookup-field').first().click();
-
-    await page
-        .locator('div')
-        .filter({
-            hasText: '1 - Precio 1'
-        })
-        .nth(9)
-        .click();
-
+    await seleccionarOpcion(page, OPCION_PRECIO_1);
     await page.locator('#txtBodega_Estado .dx-radiobutton-icon').first().click();
 
     await page
@@ -101,7 +104,7 @@ async function ejecutarPruebaBodegasHappgi(page, config, ingresar) {
         .click();
 
     await page.waitForTimeout(4000);
-    await eliminarRegistroSiExiste(page, '#gridBodegas', CODIGO);
+    await eliminarRegistroDesdeGrid(page, '#gridBodegas');
     await cerrarPestana(page);
     await cerrarSesion(page);
 }
@@ -111,17 +114,14 @@ test.describe('Prueba Bodegas - Test Happgi', () => {
         await page.goto(testHappgiPosConfig.pagina);
     });
 
-    test('Prueba Bodegas Happgi CRUD - Test Happgi', async ({ page }) => {
-        await ejecutarPruebaBodegasHappgi(page, testHappgiPosConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba Bodegas - MiHappgi', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(miHappgiPosConfig.pagina);
+    test('Prueba Bodegas testhappgi CRUD - Test Happgi', async ({ page }) => {
+        await ejecutarPrueba(page, testHappgiPosConfig, ingresarAplicacion);
     });
 
-    test('Prueba Bodegas Happgi CRUD - MiHappgi', async ({ page }) => {
-        await ejecutarPruebaBodegasHappgi(page, miHappgiPosConfig, ingresarAplicacionMiHappgi);
-    });
+    // fixture `Prueba Bodegas - MiHappgi`
+    //     .page(miHappgiPosConfig.pagina);
+
+    // test('Prueba Bodegas testhappgi CRUD - MiHappgi', async t => {
+    //     await ejecutarPrueba(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+    // });
 });

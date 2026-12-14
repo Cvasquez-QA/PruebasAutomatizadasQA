@@ -46,161 +46,6 @@ const CODIGO_DIAN_UNIDAD = '91 - alimenta';
 
 async function ejecutarPrueba(page, config, ingresar) {
     await ingresar(page, config);
-    await abrirMaestros(page, 'BANCOS');
-    await page.locator('#gridBancos .dx-icon.dx-icon-add').first().click();
-
-    await escribir(page.locator('#txtBancos_Codigofoco'), CODIGO, {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtBancos_Descripcion .dx-texteditor-input'), DESCRIPCION_BANCO, {
-        reemplazar: false
-    });
-
-    await page
-        .locator('#BtnActualizarBanco span')
-        .filter({
-            hasText: 'Guardar'
-        })
-        .first()
-        .click();
-
-    let mensaje = page.locator('#swal2-content').first().innerText();
-
-    await expect(
-        mensaje,
-        'El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado'
-    ).toContain('Ya existe un registro');
-
-    await page
-        .locator('button')
-        .filter({
-            hasText: 'Aceptar'
-        })
-        .filter({
-            visible: true
-        })
-        .nth(0)
-        .click();
-
-    ///PRUEBA CONCEPTOS DE PAGO
-    //Se ingresa al maestro de Conceptos pago
-
-    await cerrarPestana(page);
-    await abrirMaestros(page, 'CONCEPTOS PAGO');
-    await page.locator('#gridConceptosPago .dx-icon.dx-icon-add').first().click();
-
-    await escribir(page.locator('#txtStrIdConceptoPagofoco'), CODIGO, {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtConceptoPago_Descripcion .dx-texteditor-input'), DESCRIPCION_CONCEPTO_PAGO, {
-        reemplazar: false
-    });
-
-    await page.locator('#txtConceptoPago_Tipo .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, TIPO_PAGO);
-
-    await escribir(page.locator('#txtConceptoPago_Valor .dx-texteditor-input'), VALOR_CONCEPTO, {
-        reemplazar: false
-    });
-
-    await page.locator('#txtMaestroConceptosPago_CuentaPCGA .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, CUENTA_ACTIVO);
-    await page.locator('#txtMaestroConceptosPago_CuentaNIIF .dx-lookup-field').first().click();
-    await seleccionarOpcion(page, CUENTA_ACTIVO);
-    await page.locator('#txtConceptosPago_ActualizaValor .dx-checkbox-icon').first().click();
-
-    await page
-        .locator('#txtConceptosPago_IntCartera span')
-        .filter({
-            hasText: 'Actualiza Cartera'
-        })
-        .first()
-        .click();
-
-    await page.locator('#txtConceptosPago_ValidaSaldoCartera .dx-checkbox-icon').first().click();
-
-    await page
-        .locator('#BtnActualizarConceptosPago div')
-        .filter({
-            hasText: 'Guardar'
-        })
-        .first()
-        .click();
-
-    mensaje = page.locator('#swal2-content').first().innerText();
-
-    await expect(
-        mensaje,
-        'El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado'
-    ).toContain('Ya existe un registro');
-
-    await page
-        .locator('button')
-        .filter({
-            hasText: 'Aceptar'
-        })
-        .filter({
-            visible: true
-        })
-        .nth(0)
-        .click();
-
-    ///PRUEBA CONCEPTOS DE PAGO
-    //Se ingresa al maestro de entidad financiera
-
-    await cerrarPestana(page);
-    await abrirMaestros(page, 'ENTIDADES FINANCIERAS');
-    await page.locator('#gridEntidadesFinancieras .dx-icon.dx-icon-add').first().click();
-
-    await escribir(page.locator('#txtIdEntidadfoco'), CODIGO, {
-        reemplazar: false
-    });
-
-    await page.waitForTimeout(2000);
-
-    await escribir(page.locator('#txtEntidadFinanciera_Descripcion .dx-texteditor-input'), DESCRIPCION_ENTIDAD, {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtEntidadFinanciera_CodigoAch .dx-texteditor-input'), CODIGO_ACH, {
-        reemplazar: false
-    });
-
-    await escribir(page.locator('#txtEntidadFinanciera_CodigoAch1 .dx-texteditor-input'), CODIGO_ACH1, {
-        reemplazar: false
-    });
-
-    await page
-        .locator('#BtnActualizarEntidadFinanciera span')
-        .filter({
-            hasText: 'Guardar'
-        })
-        .first()
-        .click();
-
-    mensaje = page.locator('#swal2-content').first().innerText();
-
-    await expect(
-        mensaje,
-        'El sistema no está mostrando el mensaje prestablecido para cuando se inserta un duplicado'
-    ).toContain('Ya existe un registro');
-
-    await page
-        .locator('button')
-        .filter({
-            hasText: 'Aceptar'
-        })
-        .filter({
-            visible: true
-        })
-        .nth(0)
-        .click();
-
-    //PRUEBA FORMAS DE PAGO
-    //Se ingresa al maestro de Tablade Retención en la fuente
-
     await cerrarPestana(page);
     await abrirMaestros(page, 'FORMAS DE PAGO');
     await page.locator('#gridFormasPago .dx-button-content').nth(1).click();
@@ -291,7 +136,7 @@ async function ejecutarPrueba(page, config, ingresar) {
     //Se ingresa al maestro de Tablade Retención en la fuente
 
     await cerrarPestana(page);
-    await abrirMaestros(page, 'TABLA DE RETENCIÓN EN LA FTE');
+    await abrirMaestros(page, 'MAESTRO DE RETENCIÓN');
     await page.locator('#gridTarifasRetenciones .dx-icon.dx-icon-add').first().click();
 
     await escribir(page.locator('#txtIntIdRetencion'), CODIGO_CERO, {
@@ -354,7 +199,7 @@ async function ejecutarPrueba(page, config, ingresar) {
     //Se ingresa al maestro de Tarifa CREE
 
     await cerrarPestana(page);
-    await abrirMaestros(page, 'TARIFAS CREE');
+    await abrirMaestros(page, 'TARIFAS AUT. RETENCIÓN');
     await page.locator('#gridTarifasCree .dx-icon.dx-icon-add').first().click();
 
     await escribir(page.locator('#txtTarifaCree_Idfoco'), CODIGO_CERO, {
@@ -545,6 +390,9 @@ async function ejecutarPrueba(page, config, ingresar) {
     await cerrarSesion(page);
 }
 
+// Happgi Lite (8901) solo tiene en Maestros: Productos, Terceros, Actividades Eco, Ciudades, Tarifas de Iva, Maestro de Retención,
+// Formas de Pago, Monedas, Unidades, Tarifas de Impuesto, Tarifas Aut. Retención, Empresas, Calendario y Transacciones
+// (revisado en vivo el 14-dic-2026); se quitaron los maestros que no existen.
 test.describe('Prueba Duplicados - Test HappgiLite', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(testHappgiLiteAdminConfig.pagina);

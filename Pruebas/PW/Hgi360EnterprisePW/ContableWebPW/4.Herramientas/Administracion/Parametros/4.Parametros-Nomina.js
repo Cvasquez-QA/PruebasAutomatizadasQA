@@ -8,7 +8,7 @@ import {
     cerrarPestana360,
     escribir
 } from '../../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const PERIODOS_NOM = '32768';
 const DECIMALES_NOM = '999999999';
@@ -257,20 +257,10 @@ async function ejecutarPrueba4ParametrosNomina(page, config) {
 
 test.describe('4.Parametros-Nomina - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba Parametros Nomina ERP POS - Test Hgi360', async ({ page }) => {
-        await ejecutarPrueba4ParametrosNomina(page, testAdminConfig);
-    });
-});
-
-test.describe('4.Parametros-Nomina - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba Parametros Nomina ERP POS - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPrueba4ParametrosNomina(page, hgiAdminConfig);
+        await ejecutarPrueba4ParametrosNomina(page, testContableConfig);
     });
 });

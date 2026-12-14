@@ -7,7 +7,7 @@ import {
     cerrarPestana360,
     limpiarCacheChromeTestCafe
 } from '../../../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 const DECIMALES = '5';
 const FORMATO_VALOR = '5';
 const FORMATO_VALOR_GUARDADO = 'n5';
@@ -84,21 +84,11 @@ async function ejecutarPrueba3ParametrosContable(t, config) {
 }
 
 fixture `3.Parametros-Contable - Test Hgi360`
-    .page(testAdminConfig.pagina)
+    .page(testContableConfig.pagina)
     .afterEach(async t => {
         await limpiarCacheChromeTestCafe(t);
     });
 
 test('Prueba Parametros Contable ERP POS - Test Hgi360', async t => {
-    await ejecutarPrueba3ParametrosContable(t, testAdminConfig);
-});
-
-fixture `3.Parametros-Contable - Hgi360 Admin`
-    .page(hgiAdminConfig.pagina)
-    .afterEach(async t => {
-        await limpiarCacheChromeTestCafe(t);
-    });
-
-test('Prueba Parametros Contable ERP POS - Hgi360 Admin', async t => {
-    await ejecutarPrueba3ParametrosContable(t, hgiAdminConfig);
+    await ejecutarPrueba3ParametrosContable(t, testContableConfig);
 });

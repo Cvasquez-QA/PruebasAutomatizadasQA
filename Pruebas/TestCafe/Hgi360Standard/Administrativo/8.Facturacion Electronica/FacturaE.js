@@ -6,9 +6,10 @@ import {
     filtrarPor,
     ingresarAplicacion,
     seleccionarOpcion,
-    limpiarCacheChromeTestCafe
+    limpiarCacheChromeTestCafe,
+    abrirFacturacionElectronica360
 } from '../../../../../Funciones/HelpersHgi360Web.js';
-import { testAdmin8901Config, hgiAdminConfig } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testAdmin8901Config } from '../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const FILTRO_TX = '01';
 const TX_DOCUMENTO = '01H - FACTURA DE VENTA ELECTRÓNICA';
@@ -48,10 +49,8 @@ async function ejecutarPrueba(t, config, ingresar) {
             .wait(3000);
     
         await cerrarPestana360(t);
-        await t
-            .click(Selector('a').withText('Facturación Electrónica'))
-            .click(Selector('span').withText('FACTURA E'))
-            .click('#Documentos_Electronicos_Transaccion .dx-lookup-field');
+        await abrirFacturacionElectronica360(t, 'Facturador');
+        await t.click('#Documentos_Electronicos_Transaccion .dx-lookup-field');
     
         await filtrarPor(t, FILTRO_TX);
         await t
@@ -79,10 +78,8 @@ async function ejecutarPrueba(t, config, ingresar) {
             .click(Selector('#BtnGuardarDocumento div').withText('Guardar'));
     
         await cerrarPestana360(t);
-        await t
-            .click(Selector('a').withText('Facturación Electrónica'))
-            .click(Selector('span').withText('FACTURA E'))
-            .click('#Documentos_Electronicos_Transaccion .dx-lookup-field');
+        await abrirFacturacionElectronica360(t, 'Facturador');
+        await t.click('#Documentos_Electronicos_Transaccion .dx-lookup-field');
     
         await filtrarPor(t, FILTRO_TX);
         await t

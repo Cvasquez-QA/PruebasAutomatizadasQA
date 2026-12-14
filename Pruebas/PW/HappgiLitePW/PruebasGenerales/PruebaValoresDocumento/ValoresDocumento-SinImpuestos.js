@@ -14,8 +14,9 @@ import { testHappgiLiteAdminConfig } from '../../../../../ParametrosPruebas/Para
 
 // Valida que los totales del documento (Imp. consumo, IVA, subtotal y total) sean la suma de los detalles.
 // Antes el archivo no compilaba (cadenas de acciones cortadas por declaraciones), por eso el reporte quedaba vacío.
-const FILTRO_TX = '25';
-const TX_DOCUMENTO = '25 - VALIDACION CAMPOS';
+// 8901 no tiene la transacción 25 VALIDACION CAMPOS de 8902: se usa la 01 (revisado en vivo el 14-dic-2026)
+const FILTRO_TX = '01';
+const TX_DOCUMENTO = '01 - FACTURA DE VENTA ELECTRÓNICA';
 const PRODUCTO_01 = '01';
 const PRODUCTO_03 = '03';
 const PRODUCTO_05 = '05';
@@ -32,8 +33,9 @@ const buscadorLista = page =>
 
 /** Convierte '1.234,56' en 1234 (como hacía la prueba original). */
 const entero = texto => parseInt(String(texto || '').replace(/\./g, ''), 10) || 0;
-const valorCampo = async id => entero(await page.locator(`#${id} .dx-texteditor-input`).first().inputValue());
-const valorDetalle = async (campo, linea) =>
+// Reciben page: antes usaban una variable page que no existe a nivel de módulo (ReferenceError al validar totales)
+const valorCampo = async (page, id) => entero(await page.locator(`#${id} .dx-texteditor-input`).first().inputValue());
+const valorDetalle = async (page, campo, linea) =>
     entero(await page.locator(`#txtDocumento_Detalle_${campo}_${linea}`).first().innerText());
 
 async function crearDocumento(page, productos) {
@@ -151,24 +153,24 @@ async function validarTotales(page, lineas) {
     let sumSubTotal = 0;
     let sumIva = 0;
     for (let i = 1; i <= lineas; i++) {
-        sumSubTotal += await valorDetalle('total', i);
-        sumImpuesto1 += await valorDetalle('VrImpuesto', i);
-        sumImpuesto2 += await valorDetalle('VrImpuesto2', i);
-        sumIva += await valorDetalle('VrIva', i);
+        sumSubTotal += await valorDetalle(page, 'total', i);
+        sumImpuesto1 += await valorDetalle(page, 'VrImpuesto', i);
+        sumImpuesto2 += await valorDetalle(page, 'VrImpuesto2', i);
+        sumIva += await valorDetalle(page, 'VrIva', i);
     }
 
     await expect(
-        await valorCampo('txtDocumento_ImpCon'),
+        await valorCampo(page, 'txtDocumento_ImpCon'),
         'El impuesto al consumo no es la suma de los detalles'
     ).toEqual(sumImpuesto1 + sumImpuesto2);
 
-    await expect(await valorCampo('txtDocumento_Iva'), 'El IVA no es la suma de los detalles').toEqual(sumIva);
+    await expect(await valorCampo(page, 'txtDocumento_Iva'), 'El IVA no es la suma de los detalles').toEqual(sumIva);
 
-    await expect(await valorCampo('txtDocumento_SubTotal'), 'El subtotal no es la suma de los detalles').toEqual(
+    await expect(await valorCampo(page, 'txtDocumento_SubTotal'), 'El subtotal no es la suma de los detalles').toEqual(
         sumSubTotal
     );
 
-    await expect(await valorCampo('txtDocumento_Total'), 'El total no corresponde a subtotal + impuestos').toEqual(
+    await expect(await valorCampo(page, 'txtDocumento_Total'), 'El total no corresponde a subtotal + impuestos').toEqual(
         sumSubTotal + sumImpuesto1 + sumImpuesto2 + sumIva
     );
 }

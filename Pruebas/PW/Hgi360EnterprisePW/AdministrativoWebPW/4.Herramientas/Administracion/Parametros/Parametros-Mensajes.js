@@ -1,85 +1,76 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+import { conParametros360, antesDeCadaParametros } from '../../../../../../../Funciones/FlujoParametros360PW.js';
 import {
-    abrirHerramientas360,
-    cerrarSesion360,
-    ingresarAplicacion,
-    seleccionarOpcion,
-    cerrarPestana360,
-    escribir
-} from '../../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+    abrirPestanaParametros360,
+    editarParametros360,
+    validarColumnasGrid360,
+    agregarFilaGrid360,
+    editarFilaGrid360,
+    escribirCampoPopupParametros,
+    elegirOpcionLibrePopupParametros,
+    guardarPopupParametros,
+    eliminarFilaGridParametros360,
+    eliminarFilaSiExisteParametros360,
+    filaGridParametros,
+    textosColumnaGrid360
+} from '../../../../../../../Funciones/HelpersParametros360PW.js';
+import { GRIDS_PARAMETROS } from '../../../../../../../Funciones/InventarioParametros360PW.js';
+import { textoExacto } from '../../../../../../../Funciones/HelpersHgi360PW.js';
 
-const TIPO_CORREO = 'Administrativo';
-const CORREO_REMITENTE = 'CorreoRemitente';
-const NOMBRE_REMITENTE = 'NombreRemitente';
-const CUENTA = '123';
-const EMAIL = 'mail';
-const CORREO_REMITENTE_EDIT = 'NuevoCorreoRemitente';
-const NOMBRE_REMITENTE_EDIT = 'NuevoNombreRemitente';
-const CUENTA_EDIT = 'NuevaCuenta';
-const EMAIL_EDIT = 'NuevoEmailccco';
+// Herramientas > Parámetros > Mensajes: CRUD del grid de correos (#ParametrosGeneralesCorreos).
+// test.hgi360.com, AutAdmin, 8902. Revisado en el navegador el 29-oct-2026.
+// - El popup "Mensajes de parámetros" tiene Tipo (Todos, Administrativo, Contable, Nomina, CRM, Servicios Web),
+//   Email Remite, Nombre Remite, Cuenta y Email CCO. Cada fila se guarda sola ("Registro almacenado con éxito").
+// - Hay un correo por Tipo: la prueba usa el primer Tipo que no esté en uso y lo borra al final.
+// - La fila de la prueba se identifica por su Email Remite (EMAIL), así nunca toca los correos reales.
+// - Ojo: quedó una fila "Administrativo | NuevoCorreoRemitente | NuevoNombreRemitente..." de la prueba anterior;
+//   esta prueba no la toca (puede que haya reemplazado el correo real de Administrativo).
 
-async function ejecutarPrueba(page, config, ingresar) {
-    const inputCorreos = n => page.locator('#ParametrosGeneralesCorreos .dx-texteditor-input').nth(n);
+const GRID = GRIDS_PARAMETROS.Mensajes;
+const EMAIL = 'qa.parametros@prueba.com';
+const NOMBRE = 'QA Parametros';
+const NOMBRE_EDITADO = 'QA Parametros editado';
+const CUENTA = 'QACUENTA';
+const EMAIL_CCO = 'qa.cco@prueba.com';
 
-    await ingresar(page, config);
-    await abrirHerramientas360(page, 'Parámetros');
-    await page.waitForTimeout(3000);
-    await page.locator('#tabs_parametros_Mensajes').first().click();
-    await page.locator('#BtnEditar span').filter({ hasText: 'Editar' }).first().click();
-    await page.locator('#ParametrosGeneralesCorreos .dx-icon.dx-icon-edit-button-addrow').first().click();
-    await page.locator('#ParametrosGeneralesCorreos .dx-dropdowneditor-icon').nth(1).click();
-    await page.waitForTimeout(2000);
-    await seleccionarOpcion(page, TIPO_CORREO);
-    await escribir(inputCorreos(6), CORREO_REMITENTE, { reemplazar: false });
-    await escribir(inputCorreos(7), NOMBRE_REMITENTE, { reemplazar: false });
-    await escribir(inputCorreos(8), CUENTA, { reemplazar: false });
-    await escribir(inputCorreos(9), EMAIL, { reemplazar: false });
-    await page.locator('#ParametrosGeneralesCorreos .dx-link.dx-link-save.dx-icon-save.dx-link-icon').first().click();
-    await page.waitForTimeout(2000);
-    await page.locator('#ParametrosGeneralesCorreos .dx-dropdowneditor-icon').first().click();
-    await seleccionarOpcion(page, TIPO_CORREO);
-    await page.locator('#ParametrosGeneralesCorreos .dx-link.dx-link-edit.dx-icon-edit.dx-link-icon').first().click();
-    await inputCorreos(6).click();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-    await escribir(inputCorreos(6), CORREO_REMITENTE_EDIT, { reemplazar: false });
-    await inputCorreos(7).click();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-    await escribir(inputCorreos(7), NOMBRE_REMITENTE_EDIT, { reemplazar: false });
-    await inputCorreos(8).click();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-    await escribir(inputCorreos(8), CUENTA_EDIT, { reemplazar: false });
-    await inputCorreos(9).click();
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Backspace');
-    await escribir(inputCorreos(9), EMAIL_EDIT, { reemplazar: false });
-    await page.locator('#ParametrosGeneralesCorreos .dx-link.dx-link-save.dx-icon-save.dx-link-icon').first().click();
-    await page.waitForTimeout(2000);
-    await page.locator('#ParametrosGeneralesCorreos .dx-link.dx-link-delete.dx-icon-trash.dx-link-icon').first().click();
-    await page.locator('div').filter({ hasText: 'Sí' }).nth(9).click();
-    await cerrarPestana360(page);
-    await cerrarSesion360(page);
-}
-
-test.describe('Prueba Parámetros - Test Hgi360', () => {
+test.describe('Parámetros - Mensajes - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await antesDeCadaParametros(page);
     });
 
-    test('Prueba Parámetros - Mensajes - Test Hgi360', async ({ page }) => {
-        await ejecutarPrueba(page, testAdminConfig, ingresarAplicacion);
-    });
-});
+    test('Parámetros Mensajes - CRUD de correos - Test Hgi360', async ({ page }) => {
+        await conParametros360(page, async () => {
+            await editarParametros360(page);
+            await abrirPestanaParametros360(page, GRID.pestana);
+            await validarColumnasGrid360(page, GRID.grid, GRID.columnas);
+            // Restos de una corrida anterior
+            await eliminarFilaSiExisteParametros360(page, GRID.grid, EMAIL);
 
-test.describe('Prueba Parámetros - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
+            // Tipo libre
+            const usados = await textosColumnaGrid360(page, GRID.grid, 1);
+            await agregarFilaGrid360(page, GRID.grid);
+            const tipo = await elegirOpcionLibrePopupParametros(page, usados);
+            expect(tipo, `Todos los tipos de correo ya están en uso (${usados.join(', ')}): no se puede crear uno de prueba`).toBeTruthy();
 
-    test('Prueba Parámetros - Mensajes - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPrueba(page, hgiAdminConfig, ingresarAplicacion);
+            // Crear (el tipo ya quedó elegido)
+            await escribirCampoPopupParametros(page, 'StrMailEnvio', EMAIL);
+            await escribirCampoPopupParametros(page, 'StrMailEnvioNombre', NOMBRE);
+            await escribirCampoPopupParametros(page, 'StrCuentaEnvio', CUENTA);
+            await escribirCampoPopupParametros(page, 'StrMailEnvioCCO', EMAIL_CCO);
+            await guardarPopupParametros(page);
+            const fila = filaGridParametros(page, GRID.grid, EMAIL);
+            await expect(fila.first(), 'No aparece el correo creado').toBeAttached({ timeout: 15000 });
+            await expect(fila.locator('td').filter({ hasText: textoExacto(tipo) }).first(), `El correo creado no quedó con el Tipo ${tipo}`).toBeAttached();
+            await expect(fila.locator('td').filter({ hasText: textoExacto(NOMBRE) }).first(), 'El correo creado no quedó con el Nombre Remite').toBeAttached();
+
+            // Editar
+            await editarFilaGrid360(page, GRID.grid, EMAIL);
+            await escribirCampoPopupParametros(page, 'StrMailEnvioNombre', NOMBRE_EDITADO);
+            await guardarPopupParametros(page);
+            await expect(filaGridParametros(page, GRID.grid, EMAIL).locator('td').filter({ hasText: textoExacto(NOMBRE_EDITADO) }).first(), 'No se guardó el Nombre Remite editado').toBeAttached({ timeout: 15000 });
+
+            // Eliminar
+            await eliminarFilaGridParametros360(page, GRID.grid, EMAIL);
+        });
     });
 });

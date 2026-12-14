@@ -8,7 +8,7 @@ import {
     escribir,
     existe
 } from '../../../../../../Funciones/HelpersHgi360PW.js';
-import { testAdminConfig, hgiAdminConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
+import { testContableConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
 
 const ANO = '2023';
 const VALOR_ADMIN = '01';
@@ -326,28 +326,14 @@ async function ejecutarPruebaCRUDParametrosAO(page, config, ingresar) {
 
 test.describe('Prueba ParametrosAño - Test Hgi360', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(testAdminConfig.pagina);
+        await page.goto(testContableConfig.pagina);
     });
 
     test('Prueba validación valores año por defecto - Test Hgi360', async ({ page }) => {
-        await ejecutarPruebaValidaciNValoresAOPorDefecto(page, testAdminConfig, ingresarAplicacion);
+        await ejecutarPruebaValidaciNValoresAOPorDefecto(page, testContableConfig, ingresarAplicacion);
     });
 
     test('Prueba CRUD ParametrosAño - Test Hgi360', async ({ page }) => {
-        await ejecutarPruebaCRUDParametrosAO(page, testAdminConfig, ingresarAplicacion);
-    });
-});
-
-test.describe('Prueba ParametrosAño - Hgi360 Admin', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto(hgiAdminConfig.pagina);
-    });
-
-    test('Prueba validación valores año por defecto - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPruebaValidaciNValoresAOPorDefecto(page, hgiAdminConfig, ingresarAplicacion);
-    });
-
-    test('Prueba CRUD ParametrosAño - Hgi360 Admin', async ({ page }) => {
-        await ejecutarPruebaCRUDParametrosAO(page, hgiAdminConfig, ingresarAplicacion);
+        await ejecutarPruebaCRUDParametrosAO(page, testContableConfig, ingresarAplicacion);
     });
 });

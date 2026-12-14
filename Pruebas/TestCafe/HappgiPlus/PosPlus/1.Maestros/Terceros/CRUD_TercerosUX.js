@@ -1,157 +1,64 @@
 import { Selector } from 'testcafe';
-import { abrirMaestros, cerrarPestana, cerrarSesion, ingresarAplicacion, seleccionarOpcion, eliminarRegistroDesdeGrid, ingresarAplicacionMiHappgi } from '../../../../../../Funciones/HelpersHappgi.js';
+import {
+    ingresarAplicacion,
+    cerrarSesion,
+    abrirMaestros,
+    cerrarPestana
+} from '../../../../../../Funciones/HelpersHappgi.js';
 import { testHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
-import { miHappgiPosConfig } from '../../../../../../ParametrosPruebas/ParametrosPruebas.js';
-const CODIGO = '1010101010';
 
-async function ejecutarPruebaTercerosTesthappgi(t, config, ingresar) {
-    await ingresar(t, config)
-     //Se ingresa al maestro
-        await abrirMaestros(t, 'TERCEROS')
-        
-        //Se valida si está creado el registro y en caso de que si, lo elimina
-        .typeText(Selector('#gridTerceros .dx-texteditor-input').nth(1), CODIGO)
-        .wait(9000)
-        if(await Selector('#gridTerceros td').withText(CODIGO).exists){
-    await eliminarRegistroDesdeGrid(t, '#gridTerceros');
-        }
-        await t      
-        .click(Selector('#gridTerceros .dx-icon.dx-icon-add'))
-        //Se comienza con la inserción de datos para la creación del tercero
-        .typeText('#txtTercero_Id .dx-texteditor-input', CODIGO)
-        .pressKey('enter')
-        .click(Selector('#txtTercero_Tipo_Id .dx-lookup-field'))
-        .click(Selector('div').withText('CC - Cedula de Ciudadania').nth(9))//Cédula de ciudadanía
-         .click(Selector('#txtTercero_Tipo_Persona .dx-lookup-field'))
-        .click(Selector('[data-bind="dxControlsDescendantBindings: true"] div').withText('1 - Natural').nth(8))
-        //.click(Selector('#txt_lista_TipoPersonaTercero div').withText('Natural').nth(1))
-        .typeText('#txtTercero_PApellido .dx-texteditor-input', 'Monsalve')
-        .typeText('#txtTercero_SApellido .dx-texteditor-input', 'QA')
-        .typeText('#txtTercero_PNombre .dx-texteditor-input', 'Yesica')
-        .typeText('#txtTercero_Direccion .dx-texteditor-input', 'la Casa De Yesica')
-        .typeText('#txtTercero_Celular .dx-texteditor-input', '2.3') 
-        .typeText('#txtTercero_Email .dx-texteditor-input', 'correo@gmail.com')
-        .typeText('#txtTercero_Telefono .dx-texteditor-input','123123123')
-            //.typeText('#txtTercero_Telefono .dx-texteditor-input', '!"#$#$%&/')
-             //No permite el ingreso de letras pero si de caracteres como #$%
-            //Cuando se ingresa "." seguido de un número, permite guardar el tercero como decimal y lo mismo ocurre con ","
-            //a la hora de ingresar "." o ",", seguido de un entero, y luego otra vez "." o "," el sistema borra los números después de este
-             //El sistema permite el grabado de un tercero ingresando cualquier caracter
-        .typeText('#txtTercero_Fax .dx-texteditor-input','.,qwerty')
-        .doubleClick(Selector('#txtTercero_EmailFE .dx-texteditor-input'))
-        .pressKey('ctrl+a')
-        .pressKey('backspace')
-        .typeText('#txtTercero_EmailFE .dx-texteditor-input', 'correoFE@gmail.com')
-        //No permite guardarlo sin el formato de correo ni caracteres especiales
-        .typeText('#txtTercero_Web .dx-texteditor-input', 'notiene')
-        //El sistema está permitiendo el guardado del tercero con un sitio web inválido o sin el formato correcto
-        .click(Selector('#txtTercero_TipoTercero .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, '0 - GENERAL');
-    await t
-        .click(Selector('#txtTercero_Ciudad .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, 'ABREGO');
-    await t
-        .click(Selector('#txtTercero_Sector .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, '0 - GENERAL');
-    await t
-        .click(Selector('#txtTercero_Sucursal .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, '0 - GENERAL');
-    await t
-        .click(Selector('#txtTercero_Barrio .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, '0 - GENERAL');
-    await t
-        .click(Selector('#txtTercero_Vendedor .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, '0 - GENERAL');
-    await t
-        .typeText('#txtTercero_LineaNegocio .dx-texteditor-input','MiLineaNegocio')
-        .click(Selector('#txtTercero_CodigoPostalDIAN .dx-lookup-field-wrapper'))
-        ;
-    await seleccionarOpcion(t, '050005');
-    await t
-        .typeText('#txtTercero_Direccion2 .dx-texteditor-input','otra casa')
-        .click(Selector('#txtTercero_Estado .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, 'Inactivo');
-    await t
-        .click(Selector('#txtTercero_CausaRetiro .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, '0 - GENERAL');
-    await t
-        .typeText('#txtTercero_FechaRetiro','2024-10-27')
-//
-         .click('#tabs_tercero_Tributaria')
-        .click(Selector('#txtTercero_Regimen_Ventas .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, 'Ninguno');
-    await t
-        .click('#txtTercero_Resp05 .dx-checkbox-icon')
-        .click('#txtTercero_Resp07 .dx-checkbox-icon')
-        .click('#txtTercero_Resp09 .dx-checkbox-icon')
-        .click('#txtTercero_Resp13 .dx-checkbox-icon')
-        .click('#txtTercero_Resp15 .dx-checkbox-icon')
-        .click('#txtTercero_Resp35 .dx-checkbox-icon')
-        .click('#txtTercero_RetenedorIca .dx-checkbox-icon')
-        .click('#txtTercero_NoManejaBaseReteIva .dx-checkbox-icon')
-        .click('#txtTercero_NoManejaBaseReteFte .dx-checkbox-icon')
-        .click('#txtTercero_ContratoEstabilidadJuridica .dx-checkbox-icon')
-        .click(Selector('#txtTercero_Actividad_Economica .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, 'Acabado de productos textiles')
-//
-        .click('#TxtTerceros_Observaciones .dx-texteditor-input')
-        .typeText('#TxtTerceros_Observaciones .dx-texteditor-input', 'Prueba Tercero Observacion')
-        .typeText('#txtTercero_Cuenta .dx-texteditor-input', '24006124228')
-        .click(Selector('#txtTipo .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, 'Ahorros');
-    await t
-        .click(Selector('#txtTercero_Entidad .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, 'BANCOLOMBIA');
-    await t
-        .click(Selector('#txtTercero_CiudadBanco .dx-lookup-field'))
-        ;
-    await seleccionarOpcion(t, 'ABREGO');
-    await t
-        .typeText('#txtTercero_CodigoBanco .dx-texteditor-input', '11111')
-        //El sistema permite guardar un tercero activo con fecha de retiro
-        .click(Selector('#BtnGuardarTercero div').withText('Guardar'))
+/**
+ * Maestros > Terceros. Antes este archivo era una copia de Actividades Económicas; se reescribió el 14-dic-2026
+ * con el formulario real revisado en vivo (empresa 8902, AutPos).
+ * Valida que el grid cargue, los obligatorios (Identificación, Primer Apellido, Primer Nombre), las pestañas,
+ * el aviso de identificación repetida, el dígito de verificación (900900901 -> 8) y el nombre armado. No guarda:
+ * el grid de terceros no permite filtrar/eliminar mientras muestre "System.Web.Http.HttpError" (hallazgo 14-dic-2026),
+ * y un tercero creado quedaría sin poder borrarse desde la prueba.
+ */
+const TERCERO_EXISTENTE = '1000099598';
+const ID_NUEVO = '900900901';
+const DV_NUEVO = '8';
+const APELLIDO = 'PruebaQA';
+const NOMBRE = 'TerceroQA';
 
-    //Se valida la creación del tercero
-        .wait(4000)
-        .expect(Selector('#gridTerceros td').withText(CODIGO).exists).ok()
-    //Se edita el tercero
-        .click(Selector('#gridTerceros [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').nth(1))
-        .wait(2000)
-        .click('#txtTercero_Telefono .dx-texteditor-input')
-        .pressKey('ctrl+a')
-        .pressKey('backspace')
-        .typeText('#txtTercero_Telefono .dx-texteditor-input', '654321')
-        .click(Selector('#BtnGuardarTercero div').withText('Guardar'))
-    //Se elimina el tercero
-        .wait(3000);
-    await eliminarRegistroDesdeGrid(t, '#gridTerceros');
-    await cerrarPestana(t);
-    await cerrarSesion(t);
-
-}
-
-fixture `Prueba - Test Happgi`
+fixture `Prueba Terceros - Test Happgi`
     .page(testHappgiPosConfig.pagina);
 
-test('Prueba CRUD Terceros TestHappgi - Test Happgi', async t => {
-    await ejecutarPruebaTercerosTesthappgi(t, testHappgiPosConfig, ingresarAplicacion);
-});
-
-fixture `Prueba - MiHappgi`
-    .page(miHappgiPosConfig.pagina);
-
-test('Prueba CRUD Terceros TestHappgi - MiHappgi', async t => {
-    await ejecutarPruebaTercerosTesthappgi(t, miHappgiPosConfig, ingresarAplicacionMiHappgi);
+test('Prueba Terceros formulario - Test Happgi', async t => {
+    await ingresarAplicacion(t, testHappgiPosConfig);
+    await abrirMaestros(t, 'TERCEROS');
+    // El grid debe cargar sin error (14-dic-2026 mostraba "System.Web.Http.HttpError" en test.happgi.com)
+    await t
+        .wait(5000)
+        .expect(Selector('#gridTerceros .dx-error-row').filterVisible().exists).notOk('El grid de terceros muestra error')
+        .expect(Selector('#gridTerceros tr.dx-data-row').exists).ok('El grid de terceros no trajo registros', { timeout: 30000 })
+        .click(Selector('#gridTerceros .dx-icon.dx-icon-add'))
+        .expect(Selector('#frmTercero').filterVisible().exists).ok('No abrió el formulario de terceros', { timeout: 15000 })
+        // Validaciones de obligatorios
+        .click('#BtnGuardarTercero')
+        .expect(Selector('#summary_Terceros').innerText).contains('Identificación requerida', '', { timeout: 10000 })
+        .expect(Selector('#summary_Terceros').innerText).contains('Primer Apellido requerido')
+        .expect(Selector('#summary_Terceros').innerText).contains('Primer Nombre es requerido');
+    // Pestañas del formulario
+    for (const pestana of ['Tributaria', 'Parametros', 'General']) {
+        await t.click(`#tabs_tercero_${pestana}`).wait(800);
+    }
+    // Identificación existente: avisa y no deja crear otro
+    await t
+        .typeText('#txtTercero_Id .dx-texteditor-input', TERCERO_EXISTENTE)
+        .pressKey('tab')
+        .expect(Selector('.dx-toast-content').withText('Ya existe un tercero').exists).ok('No avisó que el tercero ya existe', { timeout: 15000 })
+        // Identificación nueva: calcula el dígito de verificación y arma el nombre (no se guarda)
+        .typeText('#txtTercero_Id .dx-texteditor-input', ID_NUEVO, { replace: true })
+        .pressKey('tab')
+        .wait(2000)
+        .expect(Selector('#txtTercero_Dv .dx-texteditor-input').value).eql(DV_NUEVO, 'No calculó el dígito de verificación', { timeout: 10000 })
+        .typeText('#txtTercero_PApellido .dx-texteditor-input', APELLIDO)
+        .typeText('#txtTercero_PNombre .dx-texteditor-input', NOMBRE)
+        .pressKey('tab')
+        .wait(1000)
+        .expect(Selector('#txtTercero_Nombre .dx-texteditor-input').value).match(new RegExp(`${APELLIDO}.*${NOMBRE}`), 'No armó el nombre del tercero')
+        .click('#BtnCancelarTercero');
+    await cerrarPestana(t);
+    await cerrarSesion(t);
 });

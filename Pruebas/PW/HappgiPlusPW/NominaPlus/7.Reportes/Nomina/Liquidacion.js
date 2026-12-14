@@ -10,14 +10,9 @@ import {
     ingresarAplicacionMiHappgi
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
 
-const REPORTES_LIQUIDACION = [
-    'Novedades',
-    'Relacion de Pagos',
-    'Ausentismo',
-    'Liquidacion',
-    'Prenomina',
-    'Novedades Turno'
-];
+// Plantillas de Reportes > Liquidación en 8902 (revisado en vivo el 14-dic-2026): solo existen Liquidacion y Prenomina.
+// Novedades, Relacion de Pagos, Ausentismo y Novedades Turno ya no aparecen en la lista.
+const REPORTES_LIQUIDACION = ['Liquidacion', 'Prenomina'];
 const GRID_SIN_DATOS = page => page.locator('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-empty .dx-datagrid-nodata');
 
 const generarReporteLiquidacion = async (page, nombreReporte) => {

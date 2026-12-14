@@ -73,7 +73,7 @@ const filtrarSaldoBodega = async page => {
     await page.waitForTimeout(2000);
 };
 
-const obtenerSaldoProducto = async () => {
+const obtenerSaldoProducto = async page => {
     const texto = await celdaSaldoBodega(page).first().innerText();
     return parseNumeroTexto(texto);
 };
@@ -111,7 +111,7 @@ async function ejecutarPrueba(page, config, ingresar) {
     await filtrarYEditarProducto(page);
     await filtrarSaldoBodega(page);
 
-    const valorSaldoProducto = await obtenerSaldoProducto();
+    const valorSaldoProducto = await obtenerSaldoProducto(page);
 
     await page.locator('#BtnGuardarProducto').first().click();
     await page.waitForTimeout(2000);
@@ -257,7 +257,7 @@ async function ejecutarPrueba(page, config, ingresar) {
     await filtrarYEditarProducto(page);
     await filtrarSaldoBodega(page);
 
-    const saldoFinal = await obtenerSaldoProducto();
+    const saldoFinal = await obtenerSaldoProducto(page);
 
     await expect(saldoFinal).toEqual(valorTomaFisica);
     await page.locator('#BtnGuardarProducto').first().click();

@@ -27,7 +27,7 @@ async function ejecutarPrueba(page, config, ingresar) {
         reemplazar: false
     });
 
-    await escribir(page.locator('#txtDescripcion .dx-texteditor-input'), PERFIL_DESCRIPCION, {
+    await escribir(page.locator('#txtDescripcionPerfil .dx-texteditor-input'), PERFIL_DESCRIPCION, {
         reemplazar: false
     });
 
@@ -63,11 +63,11 @@ async function ejecutarPrueba(page, config, ingresar) {
     await page.locator('#gridPerfiles [class^="dx-button-mode-contained dx-link dx-link-edit dx-i"]').first().click();
 
     await page.waitForTimeout(2000);
-    await page.locator('#txtDescripcion .dx-texteditor-input').first().click();
+    await page.locator('#txtDescripcionPerfil .dx-texteditor-input').first().click();
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
 
-    await escribir(page.locator('#txtDescripcion .dx-texteditor-input'), PERFIL_DESCRIPCION_ACTUALIZADA, {
+    await escribir(page.locator('#txtDescripcionPerfil .dx-texteditor-input'), PERFIL_DESCRIPCION_ACTUALIZADA, {
         reemplazar: false
     });
 

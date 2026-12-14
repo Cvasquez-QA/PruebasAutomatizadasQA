@@ -40,110 +40,21 @@ const MENSAJE_DESCARGA = 'El archivo que se descargó contiene el resultado d';
  *               'formulario' abre Editar y busca el valor en los campos (para columnas que no muestra el grid).
  */
 const CASOS = [
-    {
-        nombre: 'Actividades Eco',
-        archivo: 'TblActividadEco',
-        tabla: 'Actividad Eco',
-        maestro: 'Actividades Eco',
-        grupo: 'terceros',
-        registros: [
-            { codigo: '102030', creado: 'Prueba0', actualizado: 'Prueba0Nuevo' },
-            { codigo: '112233', creado: 'Prueba1', actualizado: 'Prueba1Nuevo' },
-            { codigo: '112033', creado: 'Prueba2', actualizado: 'Prueba2Nuevo' }
-        ]
-    },
-    {
-        nombre: 'Barrios',
-        archivo: 'TblBarrios',
-        tabla: 'Barrios',
-        maestro: 'Barrios',
-        grupo: 'localizacion',
-        registros: [{ codigo: '102030', creado: 'Pbarrio', actualizado: 'PbarrioN' }]
-    },
+    // 14-dic-2026: en Nómina, Herramientas > Archivos solo ofrece Ciudad, Conceptos Nom, Empleados, Empleados Contratos,
+    // Entidades y Zonas. Zonas no está en el menú Maestros de Nómina; Conceptos Nom y Empleados quedan pendientes de grabar.
     {
         nombre: 'Ciudades',
         archivo: 'TblCiudades',
         tabla: 'Ciudad',
         maestro: 'Ciudades',
-        grupo: 'localizacion',
         registros: [{ codigo: '102030', creado: 'PCiudad', actualizado: 'PCiudadN' }]
-    },
-    {
-        nombre: 'Clases',
-        archivo: 'TblClases',
-        tabla: 'Clases',
-        maestro: 'Clases',
-        grupo: 'productos',
-        registros: [{ codigo: '102030', creado: 'PClase', actualizado: 'PClaseN' }]
     },
     {
         nombre: 'Entidades',
         archivo: 'TblEntidades',
         tabla: 'Entidades',
-        maestro: 'Entidades Financieras',
-        grupo: 'impuestos',
+        maestro: 'EntidadesFin',
         registros: [{ codigo: '102030', creado: 'PEntidad', actualizado: 'PEntidadN' }]
-    },
-    {
-        nombre: 'Productos',
-        archivo: 'TblProductos',
-        tabla: 'Productos',
-        maestro: 'Productos',
-        grupo: 'productos',
-        registros: [{ codigo: '102030', creado: 'PProducto', actualizado: 'PProductoN' }]
-    },
-    {
-        // Se valida en Maestros > Terceros: se edita el tercero y en la pestaña "Precios"
-        // se ubica la fila del producto 01 con su precio (IntPrecio 10000 -> 20000).
-        nombre: 'Terceros Precio Producto',
-        archivo: 'TblProductosTercero',
-        tabla: 'Terceros Precio Producto',
-        maestro: 'Terceros',
-        grupo: 'terceros',
-        pestana: 'Precios',
-        registros: [{ codigo: '1000099598', producto: '01', creado: 10000, actualizado: 20000 }]
-    },
-    {
-        nombre: 'Sectores',
-        archivo: 'TblSectores',
-        tabla: 'Sectores',
-        maestro: 'Sectores',
-        grupo: 'localizacion',
-        registros: [{ codigo: '102030', creado: 'PSector', actualizado: 'PSectorN' }]
-    },
-    {
-        // Cambia StrDireccion; el grid de terceros no muestra la dirección, se valida en el formulario.
-        nombre: 'Terceros',
-        archivo: 'TblTerceros',
-        tabla: 'Terceros',
-        maestro: 'Terceros',
-        grupo: 'terceros',
-        validarEn: 'formulario',
-        registros: [{ codigo: '1000099596', creado: 'CR 51 b # 67 a -11', actualizado: 'CALLE 11A 15-23' }]
-    },
-    {
-        nombre: 'Tipos Tercero',
-        archivo: 'TblTiposTercero',
-        tabla: 'Tipos Tercero',
-        maestro: 'Tipos Tercero',
-        grupo: 'terceros',
-        registros: [{ codigo: '102030', creado: 'PTTercero', actualizado: 'PTTerceroN' }]
-    },
-    {
-        nombre: 'Vendedores',
-        archivo: 'TblVendedores',
-        tabla: 'Vendedores',
-        maestro: 'Vendedores',
-        grupo: 'terceros',
-        registros: [{ codigo: '102030', creado: 'PVendedor', actualizado: 'PVendedorN' }]
-    },
-    {
-        nombre: 'Zonas',
-        archivo: 'TblZonas',
-        tabla: 'Zonas',
-        maestro: 'Zonas',
-        grupo: 'localizacion',
-        registros: [{ codigo: '102030', creado: 'PZona', actualizado: 'PZonaN' }]
     }
 ];
 

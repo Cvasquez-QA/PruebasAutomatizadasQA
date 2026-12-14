@@ -12,7 +12,7 @@ const probarMovimientoLiquidacion = async (t, config, ingresar) => {
     await ingresar(t, config);
     await abrirMovimiento(t, 'LIQUIDACION');
     await t
-        .click('#txt_lista_NominaEmpleado .dx-lookup-field')
+        .click('#TxtLiquidacionNom_Empleado .dx-lookup-field')
         .typeText(Selector('[data-bind="dxControlsDescendantBindings: true"] .dx-texteditor-input'), config.idEmpleado)
         .wait(2000)
         .click(Selector('div').withText(`${config.idEmpleado} - ${config.nombreEmpleado}`).nth(9))

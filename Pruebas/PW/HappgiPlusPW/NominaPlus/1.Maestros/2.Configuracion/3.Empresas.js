@@ -8,12 +8,13 @@ import {
     ingresarAplicacion,
     ingresarAplicacionMiHappgi,
     seleccionarOpcion,
+    filtrarPor,
     salirIframe
 } from '../../../../../../Funciones/HelpersHappgiPW.js';
 //En mi happgi no se han publicado unos cambios, por lo que la pruebas fallan
 
 const CODIGO_EMPRESA = '1';
-const CIUDAD_EMPRESA = 'MEDELL�N';
+const CIUDAD_EMPRESA = 'MEDELLÍN';
 const CIUDAD_EMPRESA_EDITADA = 'AGUADAS';
 
 async function ejecutarPrueba(page, config, ingresar) {
