@@ -67,6 +67,7 @@ npm run tc -- chrome "Inconsistencias/InconsistenciasWeb/INC123-MixtoTerceroSucu
 | `Funciones/` | Helpers compartidos |
 | `ParametrosPruebas/` | Ambientes y usuarios de prueba |
 | `Ejecutables/` | `.bat` para corridas por partes |
+| `EjecutablesHeadless/` | Los mismos `.bat`, sin abrir el navegador |
 | `Reportes/` | Salidas locales (ignoradas por git) |
 
 ## Ejecutables (.bat)
@@ -88,6 +89,15 @@ Todos se pueden ejecutar con doble clic: cada uno se ubica solo en la raíz del 
 | `Ejecutables/TestCafe/Inconsistencias-Generales/`, `Otros/` | INC y corridas puntuales | varios |
 
 Los reportes quedan en la raíz, en `Reportes/<Producto>/<Módulo>/<parte>/<fecha>/` (PW: `Reportes/Hgi360PW`, `Reportes/Hgi360StandardPW`; TC: `Reportes/Hgi360`, `Reportes/Hgi360Standard`).
+
+## Ejecutables headless (sin abrir el navegador)
+
+`EjecutablesHeadless/` tiene una copia de todos los `.bat` de `Ejecutables/`, con la misma estructura de carpetas, que corren Chrome **sin ventana**. Se usan igual (doble clic, mismos argumentos) y dejan los reportes en las mismas rutas de `Reportes/`.
+
+- Playwright: `--config=EjecutablesHeadless/Playwright/playwright.headless.config.js` (HGI360) o `playwright.happgi.headless.config.js` (Happgi Plus/Lite). Estas configs leen la original y solo cambian `headless: true` y la ventana a 1920x1080.
+- TestCafe: navegador `"chrome:headless --window-size=1920,1080"` en vez de `chrome`.
+
+Ejemplo: `.\EjecutablesHeadless\Playwright\Hgi360Enterprise\Hgi360Enterpise-AdministrativoPW.bat`. Detalle en `EjecutablesHeadless/LEEME.md`. Si se cambia un `.bat` de `Ejecutables/`, hay que repetir el cambio en su copia headless.
 
 ## Problemas frecuentes
 
