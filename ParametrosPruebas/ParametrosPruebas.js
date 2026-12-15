@@ -540,6 +540,16 @@ export const testPosWebConfig = {
     pagina: 'https://test.hgi360.com'
 };
 
+// HGI360 Standard (empresa 8901, AutPos). Caja 10 - Caja Automatizacion existe en 8901 (revisado en vivo 14-dic-2026).
+export const testPos8901Config = {
+    ...testPosConfig,
+    empresa: '8901'
+};
+export const testPosWeb8901Config = {
+    ...testPosWebConfig,
+    empresa: '8901'
+};
+
 // PH (Propiedad Horizontal): completar usuario y clave del usuario de automatización de PH.
 export const testPhConfig = {
     ...testAdminConfig,

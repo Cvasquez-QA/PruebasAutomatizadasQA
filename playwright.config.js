@@ -14,7 +14,11 @@ module.exports = defineConfig({
         { name: 'enterprise-posgourmet', testDir: './Pruebas/PW/Hgi360EnterprisePW/PosGourmetWebPW', testIgnore: '**/Grabar/**' },
         { name: 'enterprise-pos', testDir: './Pruebas/PW/Hgi360EnterprisePW/PosWebPW', testIgnore: '**/Grabar/**' },
         // Hgi360 Standard (test.hgi360.com, empresa 8901; Pruebas/PW/Hgi360StandardPW, migrado desde Pruebas/TestCafe/Hgi360Standard)
-        { name: 'standard-administrativo', testDir: './Pruebas/PW/Hgi360StandardPW/Administrativo', testIgnore: '**/Grabar/**' }
+        { name: 'standard-administrativo', testDir: './Pruebas/PW/Hgi360StandardPW/Administrativo', testIgnore: '**/Grabar/**' },
+        // 14-dic-2026: resto de módulos de HGI360 Standard 8901 (Gourmet y PH no existen en Standard)
+        { name: 'standard-contable', testDir: './Pruebas/PW/Hgi360StandardPW/Contable', testIgnore: '**/Grabar/**' },
+        { name: 'standard-nomina', testDir: './Pruebas/PW/Hgi360StandardPW/Nomina', testIgnore: '**/Grabar/**' },
+        { name: 'standard-pos', testDir: './Pruebas/PW/Hgi360StandardPW/Pos', testIgnore: '**/Grabar/**' }
     ],
     timeout: 10 * 60 * 1000,
     expect: { timeout: 10000 },

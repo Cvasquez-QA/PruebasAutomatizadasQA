@@ -44,7 +44,7 @@ npm run pw:generales
 npm run pw:reporte
 ```
 
-Proyectos definidos en `playwright.config.js`: `generales`, `inconsistencias`, `enterprise-*`, `standard-administrativo`.
+Proyectos definidos en `playwright.config.js`: `generales`, `inconsistencias`, `enterprise-*` (administrativo, contable, nomina, ph, posgourmet, pos) y `standard-*` (administrativo, contable, nomina, pos). HappgiPlus y Happgi Lite usan `Ejecutables/Playwright/HappgiPlus/playwright.happgi.config.js` (`happgi-*`, `happgilite-*`).
 
 ## Ejecutar TestCafe
 
@@ -54,7 +54,7 @@ Usa el binario local del proyecto (no un TestCafe global):
 npm run tc -- chrome "Inconsistencias/InconsistenciasWeb/INC123-MixtoTerceroSucursalCausacion.js"
 
 # O por partes con los .bat
-.\Ejecutables\Ejecutar-AdministrativoHgi360Web-PorPartes.bat
+.\Ejecutables\TestCafe\Hgi360Enterprise\Ejecutar-AdministrativoHgi360Web-PorPartes.bat
 ```
 
 ## Estructura útil
@@ -68,6 +68,26 @@ npm run tc -- chrome "Inconsistencias/InconsistenciasWeb/INC123-MixtoTerceroSucu
 | `ParametrosPruebas/` | Ambientes y usuarios de prueba |
 | `Ejecutables/` | `.bat` para corridas por partes |
 | `Reportes/` | Salidas locales (ignoradas por git) |
+
+## Ejecutables (.bat)
+
+Todos se pueden ejecutar con doble clic: cada uno se ubica solo en la raíz del proyecto. Las carpetas que no existan se marcan como `[OMITIDA]` y no cuentan como fallo.
+
+| Carpeta | Producto | Bats |
+|------|------|------|
+| `Ejecutables/Playwright/Hgi360Enterprise/` | HGI360 Enterprise (8902) | `Hgi360Enterpise-{Administrativo,Contable,Nomina,PH,PosGourmet,Pos}PW.bat` |
+| `Ejecutables/Playwright/Hgi360Standard/` | HGI360 Standard (8901) | `Hgi360Standard-{Administrativo,Contable,Nomina,Pos}PW.bat` |
+| `Ejecutables/Playwright/HappgiPlus/` | Happgi Plus (8902) | `HappgiPlus-{Administrativo,Contable,Nomina,Pos}PW.bat` |
+| `Ejecutables/Playwright/HappgiLite/` | Happgi Lite (8901) | `HappgiLite-{Administrativo,Contable,Nomina,Generales}PW.bat` |
+| `Ejecutables/Playwright/Inconsistencias-Generales/` | INC y Generales HGI360 (test.hgi360.com) | `InconsistenciasPW.bat` (12 grupos, o `InconsistenciasPW.bat 3`), `InconsistenciasPW-Lista.bat` (INC puntuales o lista.txt), `GeneralesPW.bat` |
+| `Ejecutables/TestCafe/Hgi360Enterprise/` | HGI360 Enterprise (8902) | `Ejecutar-{Administrativo,Contable,Nomina,PH,PosGourmet,Pos}Hgi360Web-PorPartes.bat` |
+| `Ejecutables/TestCafe/Hgi360Standard/` | HGI360 Standard (8901) | `Ejecutar-{Administrativo,Contable,Nomina,Pos}Hgi360Standard-PorPartes.bat` |
+| `Ejecutables/TestCafe/HappgiPlus/` | Happgi Plus | `Ejecutar-*Happgi*-PorPartes.bat` |
+| `Ejecutables/TestCafe/HappgiLite/` | Happgi Lite | `Ejecutar-*HappgiLite-PorPartes.bat` |
+| `Ejecutables/TestCafe/Hgi360Legacy/` | HGI360 versión anterior | `Ejecutar-*Hgi360Legacy-PorPartes.bat` |
+| `Ejecutables/TestCafe/Inconsistencias-Generales/`, `Otros/` | INC y corridas puntuales | varios |
+
+Los reportes quedan en la raíz, en `Reportes/<Producto>/<Módulo>/<parte>/<fecha>/` (PW: `Reportes/Hgi360PW`, `Reportes/Hgi360StandardPW`; TC: `Reportes/Hgi360`, `Reportes/Hgi360Standard`).
 
 ## Problemas frecuentes
 

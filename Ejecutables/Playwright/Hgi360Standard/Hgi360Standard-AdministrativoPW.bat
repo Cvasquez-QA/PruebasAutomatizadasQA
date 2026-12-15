@@ -61,7 +61,7 @@ echo.
   echo ========================================
 ) > "%LOG%"
 
-call "%~dp0..\Hgi360Enterprise\_Limpiar-Chrome-Playwright.bat"
+call "%~dp0_Limpiar-Chrome-Playwright.bat"
 
 REM 14-dic-2026: depurado contra el menu real de Administrativo Standard (empresa 8901). Las carpetas que no existan se omiten ([OMITIDA]).
 REM ========== 1.Maestros ==========
@@ -77,7 +77,7 @@ echo ========================================
 call node_modules\.bin\playwright test --project=standard-administrativo "%BASE_SRC%/1.Maestros" %PW_OPTS% --reporter=list --output="%BASE_REP%/1.Maestros/%FECHA%/resultados"
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/1.Maestros/%FECHA%" /E /Q >nul 2>&1
-call "%~dp0..\Hgi360Enterprise\_Limpiar-Chrome-Playwright.bat"
+call "%~dp0_Limpiar-Chrome-Playwright.bat"
 :saltar1
 
 REM ========== 2.Movimientos ==========
@@ -93,7 +93,7 @@ echo ========================================
 call node_modules\.bin\playwright test --project=standard-administrativo "%BASE_SRC%/2.Movimientos" %PW_OPTS% --reporter=list --output="%BASE_REP%/2.Movimientos/%FECHA%/resultados"
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/2.Movimientos/%FECHA%" /E /Q >nul 2>&1
-call "%~dp0..\Hgi360Enterprise\_Limpiar-Chrome-Playwright.bat"
+call "%~dp0_Limpiar-Chrome-Playwright.bat"
 :saltar2
 
 REM ========== 3.Procesos ==========
@@ -109,7 +109,7 @@ echo ========================================
 call node_modules\.bin\playwright test --project=standard-administrativo "%BASE_SRC%/3.Procesos" %PW_OPTS% --reporter=list --output="%BASE_REP%/3.Procesos/%FECHA%/resultados"
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/3.Procesos/%FECHA%" /E /Q >nul 2>&1
-call "%~dp0..\Hgi360Enterprise\_Limpiar-Chrome-Playwright.bat"
+call "%~dp0_Limpiar-Chrome-Playwright.bat"
 :saltar3
 
 REM ========== 4.Herramientas ==========
@@ -125,7 +125,7 @@ echo ========================================
 call node_modules\.bin\playwright test --project=standard-administrativo "%BASE_SRC%/4.Herramientas" %PW_OPTS% --reporter=list --output="%BASE_REP%/4.Herramientas/%FECHA%/resultados"
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/4.Herramientas/%FECHA%" /E /Q >nul 2>&1
-call "%~dp0..\Hgi360Enterprise\_Limpiar-Chrome-Playwright.bat"
+call "%~dp0_Limpiar-Chrome-Playwright.bat"
 :saltar4
 
 REM ========== 5.Utilitarios ==========
@@ -141,7 +141,7 @@ echo ========================================
 call node_modules\.bin\playwright test --project=standard-administrativo "%BASE_SRC%/5.Utilitarios" %PW_OPTS% --reporter=list --output="%BASE_REP%/5.Utilitarios/%FECHA%/resultados"
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/5.Utilitarios/%FECHA%" /E /Q >nul 2>&1
-call "%~dp0..\Hgi360Enterprise\_Limpiar-Chrome-Playwright.bat"
+call "%~dp0_Limpiar-Chrome-Playwright.bat"
 :saltar5
 
 REM ========== 6.Reportes ==========
@@ -157,7 +157,7 @@ echo ========================================
 call node_modules\.bin\playwright test --project=standard-administrativo "%BASE_SRC%/6.Reportes" %PW_OPTS% --reporter=list --output="%BASE_REP%/6.Reportes/%FECHA%/resultados"
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/6.Reportes/%FECHA%" /E /Q >nul 2>&1
-call "%~dp0..\Hgi360Enterprise\_Limpiar-Chrome-Playwright.bat"
+call "%~dp0_Limpiar-Chrome-Playwright.bat"
 :saltar6
 
 REM ========== 7.Ayuda ==========
@@ -173,7 +173,7 @@ echo ========================================
 call node_modules\.bin\playwright test --project=standard-administrativo "%BASE_SRC%/7.Ayuda" %PW_OPTS% --reporter=list --output="%BASE_REP%/7.Ayuda/%FECHA%/resultados"
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/7.Ayuda/%FECHA%" /E /Q >nul 2>&1
-call "%~dp0..\Hgi360Enterprise\_Limpiar-Chrome-Playwright.bat"
+call "%~dp0_Limpiar-Chrome-Playwright.bat"
 :saltar7
 
 REM ========== 8.Facturacion Electronica ==========
@@ -189,7 +189,7 @@ echo ========================================
 call node_modules\.bin\playwright test --project=standard-administrativo "%BASE_SRC%/8.Facturacion Electronica" %PW_OPTS% --reporter=list --output="%BASE_REP%/8.Facturacion-Electronica/%FECHA%/resultados"
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/8.Facturacion-Electronica/%FECHA%" /E /Q >nul 2>&1
-call "%~dp0..\Hgi360Enterprise\_Limpiar-Chrome-Playwright.bat"
+call "%~dp0_Limpiar-Chrome-Playwright.bat"
 :saltar8
 
 REM ========== 9.IA ==========
@@ -205,7 +205,7 @@ echo ========================================
 call node_modules\.bin\playwright test --project=standard-administrativo "%BASE_SRC%/9.IA" %PW_OPTS% --reporter=list --output="%BASE_REP%/9.IA/%FECHA%/resultados"
 if errorlevel 1 set FAILED=1
 if exist "Reportes\playwright" robocopy "Reportes\playwright" "%BASE_REP%/9.IA/%FECHA%" /E /Q >nul 2>&1
-call "%~dp0..\Hgi360Enterprise\_Limpiar-Chrome-Playwright.bat"
+call "%~dp0_Limpiar-Chrome-Playwright.bat"
 :saltar9
 
 for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm:ss'"`) do set HORA_FIN=%%i
